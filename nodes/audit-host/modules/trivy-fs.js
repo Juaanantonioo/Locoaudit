@@ -394,6 +394,19 @@ async function escanearPorCarpetas(home, skipDirs, resolvedFrom, scanners = "vul
   }
   const porHijo = await escanearEnParalelo(pendientes, skipArgs, scanners, timeout, concurrencia);
 
+  // Secretos: en el primer arranque, varios Trivy a la vez descomprimen a la vez el paquete de comprobaciones de
+  // configuración y alguno falla con "init Rego scanner: load checks". Un fallo que no es de tiempo se reintenta
+  // una vez, de uno en uno: con el paquete ya descomprimido no hay carrera.
+  if (!isVuln) {
+    for (const p of pendientes) {
+      const hit = porHijo.get(p.name);
+      if (!hit.res.skipped || hit.res.kind !== "error") continue;
+      const t0 = Date.now();
+      const res = await ejecutarTrivy((file) => argumentosTrivyFs(file, p.child, skipArgs, scanners), timeout);
+      porHijo.set(p.name, { child: p.child, res, ms: Date.now() - t0 });
+    }
+  }
+
   // Secretos: una carpeta que agota el tiempo se reintenta por subcarpetas; sus ficheros sueltos van más abajo.
   if (!isVuln) {
     for (const p of pendientes) {
