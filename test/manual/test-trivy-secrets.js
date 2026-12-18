@@ -202,6 +202,23 @@ const sinMascara = desdeSecretosYConfig({
 ok(sinMascara.length === 1 && !JSON.stringify(sinMascara).includes("ghp_1234"),
    "un Match sin enmascarar no llega a la evidencia");
 
+// Regresión: Trivy puede enmascarar solo el prefijo y dejar a la vista el resto del valor (token de Slack).
+const mascaraParcial = desdeSecretosYConfig({
+  Results: [{ Target: "notas.txt", __root: "/home/ana", Secrets: [{
+    RuleID: "slack-access-token", Severity: "HIGH", Title: "Slack token", StartLine: 1,
+    Match: "slack bot: ***************-3991764397644-Exv6xhMPB0iiLJNCCJwNhtlJ",
+  }] }],
+  scan: { mode: "fs-by-children", target: "/home/ana" },
+}, { context: "host" });
+const txtParcial = JSON.stringify(mascaraParcial);
+ok(mascaraParcial.length === 1 && !txtParcial.includes("3991764397644") && !txtParcial.includes("Exv6x") && !txtParcial.includes("NhtlJ"),
+   "una máscara parcial de Trivy no deja a la vista el resto del valor");
+ok(/AWS_SECRET_ACCESS_KEY=\*+/.test(JSON.stringify(desdeSecretosYConfig({
+  Results: [{ Target: "e.env", __root: "/home/ana", Secrets: [{ RuleID: "aws-secret-access-key", Severity: "CRITICAL", Title: "AWS", StartLine: 3,
+    Match: "AWS_SECRET_ACCESS_KEY=****************************************" }] }],
+  scan: { mode: "fs-by-children", target: "/home/ana" } }, { context: "host" }))),
+   "el nombre de la variable se conserva junto a los asteriscos");
+
 const controlDesconocido = desdeSecretosYConfig({
   Results: [{ Target: "demo:1", __image: "demo:1", Misconfigurations: [{
     ID: "DS-9999", Severity: "MEDIUM", Title: "Some new check", Status: "FAIL",
