@@ -224,18 +224,10 @@ module.exports = function (RED) {
             ));
             return;
           }
-          if (lynisResolved.kind === "timeout") {
-            node.status({ fill: "red", shape: "ring", text: "Lynis agotó el tiempo" });
-            done(new Error(
-              `Lynis no terminó a tiempo. ${lynisResolved.reason}. ` +
-              "Ejecútalo a mano para ver dónde se detiene, o desactiva el módulo en las opciones del nodo."
-            ));
-            return;
-          }
-          if (lynisResolved.kind === "error") {
-            node.status({ fill: "red", shape: "ring", text: "Lynis falló" });
-            done(new Error(`Lynis no pudo completar la auditoría. ${lynisResolved.reason}`));
-            return;
+          // Un Lynis que se cuelga o falla no tira el resto de la auditoría: sale como comprobación no realizada
+          // (el normalizador la declara) y se siguen entregando los demás módulos. Solo falta de instalación es fatal.
+          if (lynisResolved.kind === "timeout" || lynisResolved.kind === "error") {
+            node.status({ fill: "yellow", shape: "ring", text: lynisResolved.kind === "timeout" ? "Lynis agotó el tiempo" : "Lynis falló" });
           }
           // 'unsupported' (p. ej. Windows sin WSL) no es un fallo: se sigue y el motivo va en scanMeta.lynis.
           avisarOmitido(node, "lynis", lynisResolved);
