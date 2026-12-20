@@ -1,26 +1,52 @@
 {
     "name": "locoaudit",
     "version": "1.1.1",
-    "description": "Framework modular de auditoría de seguridad para Node-RED — Host, Red, Imagen, llm",
+    "description": "Low-code security auditing for Node-RED: host, network and Docker image audits (Lynis, Trivy, Nmap) with normalized findings and dashboards for non-experts",
     "keywords": [
         "node-red",
         "security",
         "audit",
+        "low-code",
         "nmap",
         "trivy",
-        "vulnerability"
+        "lynis",
+        "vulnerability",
+        "hardening",
+        "dashboard"
     ],
     "license": "MIT",
-    "engines": {
-        "node": ">=18.0.0"
+    "author": "Juan Antonio Salvado García",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/Juaanantonioo/Locoaudit.git"
     },
+    "bugs": {
+        "url": "https://github.com/Juaanantonioo/Locoaudit/issues"
+    },
+    "homepage": "https://github.com/Juaanantonioo/Locoaudit#readme",
+    "engines": {
+        "node": ">=22.9.0"
+    },
+    "scripts": {
+        "test": "node test/run-all.js"
+    },
+    "files": [
+        "nodes/",
+        "lib/",
+        "launcher/",
+        "examples/",
+        "docs/",
+        "scripts/",
+        "README.md",
+        "LICENSE"
+    ],
     "node-red": {
-        "version": ">=3.0.0",
+        "version": ">=4.0.0",
         "nodes": {
-            "audit-host":     "nodes/audit-host/audit-host.js",
-            "audit-network":  "nodes/audit-network/audit-network.js",
-            "audit-image":    "nodes/audit-image/audit-image.js",
-            "llm-config":     "nodes/llm-config/llm-config.js"
+            "audit-host": "nodes/audit-host/audit-host.js",
+            "audit-network": "nodes/audit-network/audit-network.js",
+            "audit-image": "nodes/audit-image/audit-image.js",
+            "llm-config": "nodes/llm-config/llm-config.js"
         }
     },
     "dependencies": {}

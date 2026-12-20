@@ -348,7 +348,7 @@ console.log("\n── 5 · Las órdenes llevan los escáneres pedidos ───�
   require.cache[EXEC_PATH].exports.ejecutarAFichero = async (build) => {
     const args = build("/tmp/salida.json");
     const target = args[args.length - 1];
-    vistos.push(path.relative(tmpHome, target));
+    vistos.push(path.relative(tmpHome, target).split(path.sep).join("/"));
     if (/Desktop$|enorme$/.test(target)) return { skipped: true, kind: "timeout", reason: "límite superado" };
     return { Results: [{ Target: ".env", Secrets: [] }] };
   };

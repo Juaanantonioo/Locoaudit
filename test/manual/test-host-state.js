@@ -191,7 +191,7 @@ function testNeverGreenWhenDead() {
 /** Evalúa los computed del ui_template de red (examples/) como getters, sin Vue. */
 function loadDashboardVm(scanMeta, ports, summary) {
   const file = path.join(__dirname, "..", "..", "examples", "dashboard-network-template.html");
-  const html = fs.readFileSync(file, "utf8");
+  const html = fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n");
   const from = html.indexOf("<script>\nexport default");
   const to   = html.lastIndexOf("</script>");
   const body = html.slice(from + "<script>".length, to).replace("export default", "return");

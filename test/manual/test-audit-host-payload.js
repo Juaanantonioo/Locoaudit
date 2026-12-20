@@ -128,6 +128,8 @@ const CONFIG_BASE = {
   // Explícito porque el módulo va activo por defecto.
   trivySystemPkgs: false,
   enableSecrets: false,
+  // Activo por defecto y consulta el equipo real (Windows Update, apt…): aquí no se prueba.
+  enableUpdates: false,
 };
 
 (async () => {
@@ -430,9 +432,10 @@ const CONFIG_BASE = {
      "trivy-rootfs con kind 'error' → 'failed'",
      modsFallo.find((m) => m.id === "trivy-rootfs").status);
 
-  // pending-updates sigue activo en CONFIG_BASE y cubre el caso "se ejecutó".
-  ok(mods.find((m) => m.id === "pending-updates").status === "ok",
-     "y el que se ejecutó → 'ok'", mods.find((m) => m.id === "pending-updates").status);
+  // Un módulo que sí se ejecuta (CPU y memoria: local y sin herramientas externas) sale 'ok'.
+  const rCpu = await ejecutar(Object.assign({}, CONFIG_BASE, { enableCpu: true, enableTrivy: false }));
+  const modCpu = rCpu.msg && rCpu.msg.payload.scanMeta.modules.find((m) => m.id === "cpu-memory");
+  ok(modCpu && modCpu.status === "ok", "y el que se ejecutó → 'ok'", modCpu && modCpu.status);
 
   // Los módulos que no dejan finding al apagarse constan igual.
   const sinFinding = ["cpu-memory", "disk-storage", "sw-inventory", "security-events"];
