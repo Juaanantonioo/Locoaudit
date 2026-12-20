@@ -124,5 +124,6 @@
   "host.updates.winError": "LoCoAudit no ha podido consultar las actualizaciones pendientes: Windows Update devolvió el error {code}.",
   "host.updates.winLabel": "{shell} -File <consulta a Windows Update>",
   "host.updates.winNoPowershell": "LoCoAudit no ha encontrado PowerShell (`powershell` ni `pwsh`), que es la única vía nativa para consultar las actualizaciones pendientes de Windows.",
-  "host.updates.winNotElevated": "Windows no permite consultar las actualizaciones pendientes sin permisos de administrador en este equipo. LoCoAudit no se ejecuta elevado por decisión de diseño: si quieres ese dato, cierra Node-RED y vuelve a abrirlo como administrador. Que aquí no aparezca ninguna actualización no significa que el equipo esté al día."
+  "host.updates.winNotElevated": "Windows no permite consultar las actualizaciones pendientes sin permisos de administrador en este equipo. LoCoAudit no se ejecuta elevado por decisión de diseño: si quieres ese dato, cierra Node-RED y vuelve a abrirlo como administrador. Que aquí no aparezca ninguna actualización no significa que el equipo esté al día.",
+  "host.trivyFs.extraRulesTruncated": "Las reglas adicionales de secretos se detuvieron tras {n} ficheros (límite de tiempo o de ficheros): parte de la carpeta no se comprobó con ellas."
 }

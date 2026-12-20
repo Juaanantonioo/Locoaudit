@@ -124,5 +124,6 @@
   "host.updates.winError": "LoCoAudit could not query pending updates: Windows Update returned error {code}.",
   "host.updates.winLabel": "{shell} -File <Windows Update query>",
   "host.updates.winNoPowershell": "LoCoAudit did not find PowerShell (`powershell` or `pwsh`), which is the only native way to query pending Windows updates.",
-  "host.updates.winNotElevated": "Windows does not allow querying pending updates without administrator permissions on this machine. LoCoAudit does not run elevated by design: if you want that data, close Node-RED and reopen it as administrator. The absence of updates here does not mean the machine is up to date."
+  "host.updates.winNotElevated": "Windows does not allow querying pending updates without administrator permissions on this machine. LoCoAudit does not run elevated by design: if you want that data, close Node-RED and reopen it as administrator. The absence of updates here does not mean the machine is up to date.",
+  "host.trivyFs.extraRulesTruncated": "The extra secret rules stopped after {n} files (time or file limit): part of the folder was not checked by them."
 }

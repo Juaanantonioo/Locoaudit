@@ -190,5 +190,10 @@
   "normalizer.c.nse.unknown": "desconocido",
   "normalizer.c.nse.noVersion.title.one": "{n} puerto abierto sin versión identificable",
   "normalizer.c.nse.noVersion.title.other": "{n} puertos abiertos sin versión identificable",
-  "normalizer.c.nse.noVersion.evidence": "Estos servicios no anunciaron versión, así que no había nada que consultar en la base de datos de CVE: {lista}. No es un fallo del análisis: un servicio puede ocultar su versión a propósito, y eso no dice nada sobre si es vulnerable."
+  "normalizer.c.nse.noVersion.evidence": "Estos servicios no anunciaron versión, así que no había nada que consultar en la base de datos de CVE: {lista}. No es un fallo del análisis: un servicio puede ocultar su versión a propósito, y eso no dice nada sobre si es vulnerable.",
+  "normalizer.c.secret.rule.npm-access-token": "Token de acceso de npm",
+  "normalizer.c.secret.rule.google-api-key": "Clave de API de Google",
+  "normalizer.c.secret.rule.docker-config-auth": "Credenciales de registro de Docker",
+  "normalizer.c.secret.rule.netrc-password": "Contraseña en .netrc",
+  "normalizer.c.secret.rule.git-credentials": "Contraseña en .git-credentials"
 }

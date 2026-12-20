@@ -190,5 +190,10 @@
   "normalizer.c.nse.unknown": "unknown",
   "normalizer.c.nse.noVersion.title.one": "{n} open port without an identifiable version",
   "normalizer.c.nse.noVersion.title.other": "{n} open ports without an identifiable version",
-  "normalizer.c.nse.noVersion.evidence": "These services did not advertise a version, so there was nothing to look up in the CVE database: {lista}. This is not an analysis failure: a service may hide its version on purpose, and that says nothing about whether it is vulnerable."
+  "normalizer.c.nse.noVersion.evidence": "These services did not advertise a version, so there was nothing to look up in the CVE database: {lista}. This is not an analysis failure: a service may hide its version on purpose, and that says nothing about whether it is vulnerable.",
+  "normalizer.c.secret.rule.npm-access-token": "npm access token",
+  "normalizer.c.secret.rule.google-api-key": "Google API key",
+  "normalizer.c.secret.rule.docker-config-auth": "Docker registry credentials",
+  "normalizer.c.secret.rule.netrc-password": "Password in .netrc",
+  "normalizer.c.secret.rule.git-credentials": "Password in .git-credentials"
 }

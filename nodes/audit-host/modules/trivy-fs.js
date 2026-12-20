@@ -10,6 +10,7 @@ const { execSync, execFileSync } = require("child_process");
 const { ejecutarAFichero, ejecutar, existeComando } = require("../../../lib/executor");
 const { clasificarCarpeta } = require("./local-fs");
 const { t } = require("../../../lib/i18n");
+const { escanearReglasExtra } = require("./secret-rules");
 
 const TIMEOUT_MS = 120000;
 // Por hijo: así una carpeta que no responde se lleva su tiempo, no el del escaneo entero.
@@ -230,7 +231,19 @@ async function ejecutarTrivyFs(opts = {}) {
 /** Secretos y configuraciones inseguras en el mismo ámbito que ejecutarTrivyFs. Pasada aparte: si se corta,
  *  la de vulnerabilidades no pierde su resultado. */
 async function ejecutarTrivySecretos(opts = {}) {
-  return ejecutarTrivyFs({ skipDirs: SECRET_SKIP_DIRS, ...opts, scanners: "secret,misconfig" });
+  const res = await ejecutarTrivyFs({ skipDirs: SECRET_SKIP_DIRS, ...opts, scanners: "secret,misconfig" });
+  if (res.skipped || opts.extraRules === false) return res;
+
+  // Reglas propias para lo que Trivy no detecta (tokens de npm, claves de Google, auth de Docker…).
+  const { target } = resolverObjetivo(opts.target);
+  const skip = Array.isArray(opts.skipDirs) && opts.skipDirs.length ? opts.skipDirs : SECRET_SKIP_DIRS;
+  const extra = escanearReglasExtra(target, skip);
+  res.Results = (res.Results || []).concat(extra.Results);
+  res.scan = Object.assign(res.scan || {}, { extraRules: { filesScanned: extra.filesScanned, truncated: extra.truncated } });
+  if (extra.truncated && res.scan.children) {
+    res.scan.children.skipped.push({ name: "extra-rules", kind: "error", reason: t("host.trivyFs.extraRulesTruncated", { n: extra.filesScanned }) });
+  }
+  return res;
 }
 
 /** Orden de Trivy como array, sin shell; "--" evita que una carpeta que empiece por "-" se lea como opción.
