@@ -26,7 +26,7 @@ const RULES = [
   { id: "npm-access-token", severity: "CRITICAL", re: /\bnpm_[A-Za-z0-9]{36}\b/g },
   { id: "npm-access-token", severity: "CRITICAL", only: /(^|\/)\.npmrc$/,
     re: /_authToken\s*=\s*(?!\$\{)([A-Za-z0-9\-_.=+/]{16,})/g, group: 1 },
-  { id: "google-api-key", severity: "HIGH", re: /\bAIza[0-9A-Za-z_-]{35}\b/g },
+  { id: "google-api-key", severity: "HIGH", re: /\bAIza[0-9A-Za-z_-]{35}(?![0-9A-Za-z_-])/g },
   { id: "docker-config-auth", severity: "HIGH", only: /(^|\/)\.docker\/config\.json$/,
     re: /"auth"\s*:\s*"([A-Za-z0-9+/=]{8,})"/g, group: 1 },
   { id: "netrc-password", severity: "HIGH", only: /(^|\/)\.netrc$/,

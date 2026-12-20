@@ -24,6 +24,8 @@ const GITCRED = "p4ss" + rep(10);
 put("Projects/web/src/a.js", `const t = "${NPM}";\n`);
 put("Projects/web/.npmrc", `//registry.npmjs.org/:_authToken=${NPMRC}\n`);
 put("Projects/web/maps.js", `const KEY = "${GAPI}";\n`);
+const GAPI_DASH = "AIza" + rep(34, 9) + "-";                  // una clave puede terminar en "-": \b no sirve de cierre
+put("Projects/web/maps2.js", `const KEY = "${GAPI_DASH}";\n`);
 put(".docker/config.json", `{"auths":{"r.example.com":{"auth":"${DOCKER}"}}}\n`);
 put(".netrc", `machine example.com login bob password ${NETRC}\n`);
 put(".git-credentials", `https://bob:${GITCRED}@github.com\n`);
@@ -45,6 +47,7 @@ console.log("\n1 · Aciertos");
 ok(tiene("Projects/web/src/a.js", "npm-access-token"), "token npm_ en un fichero de código");
 ok(tiene("Projects/web/.npmrc", "npm-access-token"), "_authToken de .npmrc");
 ok(tiene("Projects/web/maps.js", "google-api-key"), "clave de Google");
+ok(tiene("Projects/web/maps2.js", "google-api-key"), "clave de Google que termina en guion");
 ok(tiene(".docker/config.json", "docker-config-auth"), "auth de ~/.docker/config.json");
 ok(tiene(".netrc", "netrc-password"), "contraseña de .netrc");
 ok(tiene(".git-credentials", "git-credentials"), "contraseña de .git-credentials");
