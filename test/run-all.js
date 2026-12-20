@@ -3,6 +3,7 @@
 /**
  * run-all.js: ejecuta todas las pruebas de test/manual y sale con 1 si alguna falla.
  * Una prueba falla si termina con código distinto de 0 o imprime una línea con "✗".
+ * Las pruebas comprueban textos en castellano, así que se ejecutan con LCAUDIT_LANG=es salvo que se indique otro.
  * Uso: node test/run-all.js [filtro]      (npm test)
  */
 
@@ -19,7 +20,7 @@ const ficheros = fs.readdirSync(dir)
 let fallidas = 0;
 for (const f of ficheros) {
   const t0 = Date.now();
-  const r = spawnSync(process.execPath, [path.join(dir, f)], { encoding: "utf8", timeout: 180000, maxBuffer: 1 << 26 });
+  const r = spawnSync(process.execPath, [path.join(dir, f)], { encoding: "utf8", timeout: 180000, maxBuffer: 1 << 26, env: { ...process.env, LCAUDIT_LANG: process.env.LCAUDIT_LANG || "es" } });
   const salida = `${r.stdout || ""}${r.stderr || ""}`;
   const lineasFallo = salida.split("\n").filter((l) => l.includes("✗"));
   const ok = r.status === 0 && lineasFallo.length === 0;
