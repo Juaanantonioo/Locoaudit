@@ -19,7 +19,7 @@
     },
     "mode": {
       "label": "Scan mode",
-      "rapido": "Fast — Ports 1-1024 + management services. Seconds locally. Does not cover high ports.",
+      "rapido": "Quick — Ports 1-1024 + management services. Seconds locally. Does not cover high ports.",
       "standard": "Standard — Ports 1-3000. Recommended.",
       "full": "Full — All ports (1-65535). Very SLOW: can exceed an hour if the machine has a firewall.",
       "custom": "Custom — Define yourself which ports to audit."

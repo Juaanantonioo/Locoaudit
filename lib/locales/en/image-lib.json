@@ -65,7 +65,7 @@
   "image.scanErr.noSpace": "No disk space to download the image. Free up space with 'docker image prune' and retry.",
   "image.scanErr.notFound": "Image or tag not found (neither locally nor in the registry). Check the name and the tag.",
   "image.scanErr.rateLimit": "Registry download limit reached (Docker Hub rate limit). Log in with 'docker login' or retry later.",
-  "image.scanErr.timeout": "The scan exceeded the time limit (large image: the download can take several minutes). Increase the 'Timeout per image' in the node configuration.",
+  "image.scanErr.timeout": "The scan exceeded the time limit (large image: the download can take several minutes). Increase the 'Timeout (s)' in the node configuration.",
   "image.scanFail.fix": "See the error detail above: it states the cause (timeout, size, network, credentials, busy cache or name) and how to resolve it.",
   "image.scanFail.title": "Could not scan image \"{ref}\"",
   "image.scanFail.unknownRef": "unknown",

@@ -72,7 +72,7 @@
   "ui.network.nofix.noStep": "LoCoAudit has no specific step for this finding.",
   "ui.network.notice.causes": "Possible causes: the machine is off, the IP address is wrong, there is no network route to it (another subnet) or a VPN is up that changes the path.",
   "ui.network.notice.check": "First check that it responds: ping {host}",
-  "ui.network.notice.forced": " (It was scanned anyway because the \"Scan even if the host does not respond\" option is enabled.)",
+  "ui.network.notice.forced": " (It was scanned anyway because the \"Scan even if the machine does not respond\" option is enabled.)",
   "ui.network.notice.noPorts": "No ports were scanned: the absence of findings does NOT mean the machine is protected.",
   "ui.network.notice.noReply": "{host} did not respond to the preliminary check.",
   "ui.network.notice.noRoute": "This machine does not know how to reach {host}: it is not that it fails to answer, there is no network route to it.",
