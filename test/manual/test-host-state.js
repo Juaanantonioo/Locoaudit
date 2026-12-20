@@ -204,6 +204,7 @@ function loadDashboardVm(scanMeta, ports, summary) {
     tn: comp.methods.tn,
     auditData: {
       auditType: "network",
+      language: "es",      // sin esto el panel toma el idioma del navegador (navigator.language) y el test depende de la máquina
       scanMeta,
       summary: summary || { maxSeverity: "info", counts: {} },
       raw: { ports: ports || [] },

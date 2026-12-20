@@ -322,8 +322,9 @@ console.log("\n── 5 · Las órdenes llevan los escáneres pedidos ───�
   const { ejecutarTrivyFs, ejecutarTrivySecretos } = require("../../nodes/audit-host/modules/trivy-fs");
   const { ejecutarTrivyImagen } = require("../../nodes/audit-image/modules/cve-checker");
 
-  await ejecutarTrivyFs({ target: "/tmp" });
-  await ejecutarTrivySecretos({ target: "/tmp" });
+  const CARPETA = require("os").tmpdir();   // una carpeta que exista en cualquier sistema
+  await ejecutarTrivyFs({ target: CARPETA });
+  await ejecutarTrivySecretos({ target: CARPETA });
   await ejecutarTrivyImagen([{ id: "demo:1", repository: "", tag: "" }]);
 
   const fsVuln = ordenes.find((o) => Array.isArray(o) && o.includes("vuln"));
@@ -333,7 +334,7 @@ console.log("\n── 5 · Las órdenes llevan los escáneres pedidos ───�
   ok(fsVuln && !fsVuln.includes("memory"), "la pasada de vulnerabilidades sigue igual", JSON.stringify(fsVuln));
   ok(fsSec && fsSec.includes("--cache-backend") && fsSec.includes("memory"),
      "la de secretos usa caché en memoria y no compite por la de disco", JSON.stringify(fsSec));
-  ok(fsSec && fsSec[fsSec.length - 2] === "--" && fsSec[fsSec.length - 1] === "/tmp",
+  ok(fsSec && fsSec[fsSec.length - 2] === "--" && fsSec[fsSec.length - 1] === CARPETA,
      "y conserva el -- antes de la carpeta", JSON.stringify(fsSec));
   ok(imagen && /--scanners vuln,secret/.test(imagen) && /--image-config-scanners misconfig,secret/.test(imagen),
      "trivy image busca vulnerabilidades, secretos y configuración de la imagen", imagen);
