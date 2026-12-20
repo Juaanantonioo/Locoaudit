@@ -16,6 +16,7 @@ LoCoAudit añade nodos que se arrastran a un flujo de Node-RED, se conectan y se
 - [Instalación con el asistente](#instalación-con-el-asistente)
 - [Instalación en Windows](#instalación-en-windows)
 - [Instalación manual](#instalación-manual)
+- [Idioma](#idioma)
 - [Herramientas externas](#herramientas-externas)
 - [Primeros pasos](#primeros-pasos)
 - [Cómo leer los resultados](#cómo-leer-los-resultados)
@@ -186,6 +187,22 @@ Arrancado así, Node-RED usa su configuración de fábrica: escucha en todas las
 
 ---
 
+## Idioma
+
+Los nodos hablan **inglés por defecto**. El castellano es opcional y afecta a todo lo que ve el usuario: el editor de Node-RED, los hallazgos, el dashboard, los informes exportados y las respuestas del asistente de IA.
+
+El idioma se resuelve en este orden:
+
+1. La propiedad **Idioma** del nodo (`language`), en la pestaña de cada nodo de auditoría.
+2. La variable de entorno `LCAUDIT_LANG` (`en` o `es`).
+3. Inglés.
+
+El idioma elegido viaja en `msg.payload.language`, y el dashboard lo usa para pintarse en el mismo idioma que los hallazgos. El editor de Node-RED usa además el idioma del navegador (`en-US` o `es-ES`).
+
+Los textos están en catálogos planos, `lib/locales/en/*.json` y `lib/locales/es/*.json`. Para añadir un idioma se copia una de esas carpetas, se traduce y se ejecuta `node scripts/build-i18n-ui.js` para regenerar los textos de los dashboards. `npm test` comprueba que ambos catálogos tienen las mismas claves y los mismos parámetros.
+
+---
+
 ## Herramientas externas
 
 Ninguna es obligatoria para que Node-RED arranque, pero cada módulo necesita la suya para producir resultados.
@@ -318,8 +335,10 @@ test/
 ### Ejecutar las pruebas
 
 ```bash
-for f in test/manual/test-*.js; do node "$f" || echo "FALLÓ: $f"; done
+npm test
 ```
+
+`npm test` ejecuta todas las pruebas con el idioma fijado en castellano (`LCAUDIT_LANG=es`), porque las aserciones comprueban ese texto. La integración continua (`.github/workflows/ci.yml`) lo repite en Ubuntu, macOS y Windows con Node.js 22.
 
 Las pruebas no necesitan Nmap, Trivy ni Lynis instalados. Usan salidas reales capturadas en `test/fixtures/` o datos construidos para cada caso, así que son deterministas y se ejecutan en cualquier sistema. Algunas comprobaciones, como las de PowerShell, solo se ejecutan en Windows.
 
