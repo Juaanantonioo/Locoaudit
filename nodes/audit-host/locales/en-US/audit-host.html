@@ -1,0 +1,56 @@
+<script type="text/html" data-help-name="audit-host">
+    <p>
+        Security audit of the local host. Collects CPU, memory, disk and installed
+        software information and runs optional security tools (Lynis, Trivy).
+        Optionally audits recent security events (SSH logins, sudo/su usage and
+        active sessions) within a configurable time window — a snapshot, not
+        continuous monitoring.
+    </p>
+
+    <h3>Input</h3>
+    <p>Any message triggers the audit. The content of <code>msg</code> does not matter.</p>
+
+    <h3>Output</h3>
+    <dl class="message-properties">
+        <dt>payload.findings <span class="property-type">array</span></dt>
+        <dd>Array of findings with schema <code>{ id, title, severity, evidence, fix, category, source, timestamp }</code>.</dd>
+
+        <dt>payload.summary <span class="property-type">object</span></dt>
+        <dd>Counters per severity and the maximum severity detected.</dd>
+
+        <dt>payload.host <span class="property-type">object</span></dt>
+        <dd>Operating system information: hostname, platform, arch, uptime.</dd>
+
+        <dt>payload.scanMeta <span class="property-type">object</span></dt>
+        <dd>Modules executed and total duration in ms.</dd>
+
+        <dt>payload.raw <span class="property-type">object</span></dt>
+        <dd>Raw data from each module for traceability.</dd>
+
+        <dt>payload.timestamp <span class="property-type">string</span></dt>
+        <dd>ISO 8601 timestamp of the start of the audit.</dd>
+    </dl>
+
+    <h3>Severities</h3>
+    <ul>
+        <li><strong>critical</strong> — disk from 95 %, critical vulnerabilities</li>
+        <li><strong>high</strong> — disk from 90 %, memory from 95 %, load from 1.5 per core</li>
+        <li><strong>medium</strong> — disk from 85 %, memory from 85 %, load from 0.8 per core</li>
+        <li><strong>low</strong> — pending updates with none of them being security updates</li>
+        <li><strong>info</strong> — informational data with no risk detected. On macOS memory is always informational.</li>
+    </ul>
+
+    <h3>External tools</h3>
+    <p>
+        If an enabled module needs <strong>Lynis</strong> or <strong>Trivy</strong> and they are
+        not installed, the node stops with an error explaining how to install them or
+        disable the module. On Windows, Lynis and the system packages analysis
+        do not run and show as not applicable.
+    </p>
+
+    <h3>More information</h3>
+    <p>
+        <a href="https://cisofy.com/lynis/">Lynis</a> ·
+        <a href="https://trivy.dev/">Trivy</a>
+    </p>
+</script>

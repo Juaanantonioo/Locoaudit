@@ -113,7 +113,7 @@ const fakeDoc = {
   querySelector: (sel) => $el.querySelector(sel),
 };
 
-const thisObj = { $el, auditData: { auditType: "host", host: { hostname: "mac.local", platform: "darwin" } } };
+const thisObj = { $el, t: (k) => k, auditData: { auditType: "host", host: { hostname: "mac.local", platform: "darwin" } } };
 const run = new Function("document", BODY);
 const html = run.call(thisObj, fakeDoc);
 const body = html.slice(html.indexOf("</style>"));

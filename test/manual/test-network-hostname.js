@@ -83,7 +83,7 @@ ok(pill("192.168.0.40", "") === null && pill("192.168.0.40", undefined) === null
    "cadena vacía o undefined se tratan como 'sin dato'");
 
 // "Nombre" cuelga de un v-if="etiquetaNombreHost"; el hueco de 200 caracteres cubre el <span> intermedio.
-ok(/v-if="etiquetaNombreHost"[\s\S]{0,200}?>\s*Nombre\s*</.test(tpl),
+ok(/v-if="etiquetaNombreHost"[\s\S]{0,200}?>\s*\{\{\s*t\('ui\.network\.meta\.name'\)\s*\}\}\s*</.test(tpl),
    "el campo Nombre del dashboard va con v-if, igual que Puertos y Duración");
 
 console.log(`\n${"─".repeat(60)}`);

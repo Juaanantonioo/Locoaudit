@@ -18,27 +18,14 @@ const { tieneVersion }              = require("./modules/nse-catalog");
 const { normalizarRed }        = require("../../lib/normalizer");
 const { resumir }               = require("../../lib/severity-map");
 const { crearHallazgo }           = require("../../lib/finding-schema");
+const i18n = require("../../lib/i18n");
+const { t, tn } = i18n;
 
 // Instrucciones concretas por sistema; en Linux van los tres gestores porque no se sondea la distribución.
 function instruccionesNmap(platform) {
-  if (platform === "darwin") {
-    return "1. Instala Homebrew si no lo tienes: /bin/bash -c \"$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)\"\n" +
-           "2. Instala Nmap: brew install nmap\n" +
-           "3. Comprueba que responde: nmap --version\n" +
-           "4. Vuelve a lanzar la auditoría desde Node-RED.";
-  }
-  if (platform === "win32") {
-    return "1. Instala Nmap: winget install -e --id Insecure.Nmap\n" +
-           "2. Cierra y vuelve a abrir la terminal (y Node-RED) para que tome el PATH.\n" +
-           "3. Comprueba que responde: nmap --version\n" +
-           "4. Vuelve a lanzar la auditoría desde Node-RED.";
-  }
-  return "1. Instala Nmap con el gestor de tu distribución:\n" +
-         "   · Debian/Ubuntu: sudo apt install nmap\n" +
-         "   · Arch/Manjaro:  sudo pacman -S nmap\n" +
-         "   · Fedora/RHEL:   sudo dnf install nmap\n" +
-         "2. Comprueba que responde: nmap --version\n" +
-         "3. Vuelve a lanzar la auditoría desde Node-RED.";
+  if (platform === "darwin") return t("network.nmap.install.darwin");
+  if (platform === "win32") return t("network.nmap.install.win32");
+  return t("network.nmap.install.linux");
 }
 
 module.exports = function (RED) {
@@ -55,7 +42,8 @@ module.exports = function (RED) {
     const llmConfigId = (node.llmConfig && node.llmConfig.id) || null;
 
     node.on("input", async function (msg, send, done) {
-      node.status({ fill: "blue", shape: "dot", text: "Escaneando..." });
+      if (config.language) i18n.setLocale(config.language);
+      node.status({ fill: "blue", shape: "dot", text: t("network.status.scanning") });
 
       const scanMode       = config.scanMode    || "standard";
       // En modo personalizado lo que llega a nmap es la lista normalizada, nunca el texto del campo.
@@ -106,13 +94,14 @@ module.exports = function (RED) {
           summary:   resumir([errFinding]),
           source:    "audit-network",
           auditType: "network",
+          language: i18n.locale(),
           llmConfigId,
           host: { hostname: os.hostname(), platform: process.platform },
           scanMeta: { modulesRun: [], portSource: "none", portsScanned: 0, portsOpen: 0, durationMs: 0, scanMode, ...extraMeta },
           raw:       { ports: [] },
           timestamp: new Date().toISOString(),
         };
-        node.status({ fill: "yellow", shape: "ring", text: "Configuración incorrecta" });
+        node.status({ fill: "yellow", shape: "ring", text: t("network.status.badConfig") });
         send(msg);
         done();
       }
@@ -129,16 +118,14 @@ module.exports = function (RED) {
           const escrito = String(valor).trim().slice(0, 80);
           let sufijo;
           if (escrito) {
-            sufijo = ` Valor indicado: «${escrito}».`;
+            sufijo = t("network.cfg.valueGiven", { value: escrito });
           } else {
             sufijo = "";
           }
           enviarErrorConfig({
-            title:    "Configuración incorrecta: la dirección del equipo no es válida",
-            evidence: `${targetCheck.reason}` + sufijo +
-                      " No se ha escaneado nada: la ausencia de puertos NO significa que el equipo esté protegido.",
-            fix:      "Indica en el nodo audit-network la dirección IPv4 de un único equipo. Ejemplo: 192.168.1.10\n" +
-                      "Para auditar este mismo equipo, elige \"Este equipo\" en Objetivo.",
+            title:    t("network.cfg.target.title"),
+            evidence: `${targetCheck.reason}` + sufijo + t("network.cfg.notScanned"),
+            fix:      t("network.cfg.target.fix"),
             extraMeta: { scanStatus: "not-run", target: null, customTarget: null },
           });
           return;
@@ -148,17 +135,15 @@ module.exports = function (RED) {
         if (scanMode === "custom" && !portCheck.ok) {
           if (portCheck.empty) {
             enviarErrorConfig({
-              title:    "Configuración incorrecta: lista de puertos vacía",
-              evidence: "El modo personalizado requiere una lista de puertos.",
-              fix:      "Configura los puertos en el nodo audit-network. Ejemplo: 22,80,443",
+              title:    t("network.cfg.portsEmpty.title"),
+              evidence: t("network.cfg.portsEmpty.evidence"),
+              fix:      t("network.cfg.portsEmpty.fix"),
             });
           } else {
             enviarErrorConfig({
-              title:    "Configuración incorrecta: la lista de puertos no es válida",
-              evidence: `${portCheck.reason} No se ha escaneado nada: la ausencia de puertos NO ` +
-                        "significa que el equipo esté protegido.",
-              fix:      "Indica en el nodo audit-network puertos del 1 al 65535 separados por comas, " +
-                        "y rangos con guion. Ejemplo: 22,80,443,8000-8080",
+              title:    t("network.cfg.portsInvalid.title"),
+              evidence: `${portCheck.reason}` + t("network.cfg.portsInvalid.notScanned"),
+              fix:      t("network.cfg.portsInvalid.fix"),
               extraMeta: { scanStatus: "not-run" },
             });
           }
@@ -183,15 +168,15 @@ module.exports = function (RED) {
         const targetIsLocal = esObjetivoLocal(target);
         let textoInicial;
         if (targetIsLocal) {
-          textoInicial = "Escaneando...";
+          textoInicial = t("network.status.scanning");
         } else {
-          textoInicial = "Comprobando el equipo...";
+          textoInicial = t("network.status.checkingHost");
         }
         node.status({ fill: "blue", shape: "dot", text: textoInicial });
         const discovery = await comprobarAlcance({ target, isLocal: targetIsLocal });
         if (discovery.method === "nmap-sn") {
           modulesRun.push("host-discovery");
-          node.log(`[audit-network] descubrimiento: ${discovery.detail}`);
+          node.log(t("network.log.discovery", { detail: discovery.detail }));
         }
 
         // Con 'unknown' se escanea igual y se avisa: mejor un escaneo de más que cancelar por error.
@@ -201,11 +186,11 @@ module.exports = function (RED) {
         const skipScan = targetState === "unreachable" && !forceScan;
 
         if (skipScan) {
-          node.log(`[audit-network] ${target} no alcanzable: se omite el escaneo de puertos`);
+          node.log(t("network.log.skipped", { target }));
           portSource = "none";
         } else {
           try {
-            node.status({ fill: "blue", shape: "dot", text: "Escaneando..." });
+            node.status({ fill: "blue", shape: "dot", text: t("network.status.scanning") });
             // No se usa --host-timeout: cortaría antes de los puertos altos y daría un falso 0.
             let puertosPedidos;
             if (portCheck.ok) {
@@ -226,29 +211,29 @@ module.exports = function (RED) {
             // Si no se puede preguntar, se escanea sin scripts y checked=false llega al informe.
             let nseScripts = [];
             if (nseEnabled) {
-              node.status({ fill: "blue", shape: "dot", text: "Comprobando scripts..." });
+              node.status({ fill: "blue", shape: "dot", text: t("network.status.checkingScripts") });
               const nmapPath = await existeComando("nmap");
               if (nmapPath) {
                 nseAvailability = await existeScript(nmapPath);
                 nseScripts = [...nseAvailability.available];
                 if (nseAvailability.missing.length) {
-                  node.warn(`[audit-network] scripts NSE no instalados: ${nseAvailability.missing.join(", ")}`);
+                  node.warn(t("network.log.nseMissing", { list: nseAvailability.missing.join(", ") }));
                 }
-                node.log(`[audit-network] NSE: ${nseScripts.length} script(s) disponibles`);
+                node.log(t("network.log.nseAvailable", { n: nseScripts.length }));
               } else {
                 nseAvailability = { checked: false, available: new Set(), missing: [],
-                                    reason: "no se encontró el comando nmap para preguntarle" };
+                                    reason: t("network.nse.noNmapToAsk") };
               }
             }
 
-            node.status({ fill: "blue", shape: "dot", text: "Escaneando..." });
+            node.status({ fill: "blue", shape: "dot", text: t("network.status.scanning") });
             const nmapResult = await ejecutarNmap({ target, scanMode, customPorts, timeout: nmapTimeout, nseScripts });
             if (!nmapResult.skipped) {
               openPorts  = nmapResult.ports;
               portSource = "nmap";
               nmapScan   = nmapResult.scan || null;
               modulesRun.push("nmap");
-              node.log("[audit-network] escáner: nmap");
+              node.log(t("network.log.scanner"));
             } else if (nmapResult.inconclusive) {
               // nmap está, pero el escaneo no terminó; el aviso se añade más abajo.
               scanInconclusive = true;
@@ -257,28 +242,28 @@ module.exports = function (RED) {
               modulesRun.push("nmap");
             } else {
               nmapMissing = true;
-              node.warn(`[audit-network] nmap no disponible (${nmapResult.reason})`);
+              node.warn(t("network.log.nmapUnavailable", { reason: nmapResult.reason }));
             }
           } catch (err) {
             nmapError = err.message;
-            node.warn(`[audit-network] nmap-wrapper falló: ${err.message}`);
+            node.warn(t("network.log.wrapperFailed", { error: err.message }));
           }
         }
 
         // Se decide por la causa, no por el texto del error. Un resultado vacío aquí no significaría "sin puertos".
         if (nmapMissing) {
-          node.status({ fill: "red", shape: "ring", text: "Nmap no instalado" });
+          node.status({ fill: "red", shape: "ring", text: t("network.status.nmapMissing") });
           done(new Error(
-            "Nmap no se encontró instalado en el sistema y audit-network lo necesita para escanear los puertos.\n" +
+            t("network.err.nmapMissing") + "\n" +
             instruccionesNmap(process.platform)
           ));
           return;
         }
         if (nmapError) {
-          node.status({ fill: "red", shape: "ring", text: "Nmap falló" });
+          node.status({ fill: "red", shape: "ring", text: t("network.status.nmapFailed") });
           done(new Error(
-            `Nmap está instalado pero no pudo completar el escaneo. ${nmapError}\n` +
-            "Ejecútalo a mano contra el objetivo para ver dónde falla y vuelve a lanzar la auditoría."
+            t("network.err.nmapFailed", { error: nmapError }) + "\n" +
+            t("network.err.nmapFailedHint")
           ));
           return;
         }
@@ -290,7 +275,7 @@ module.exports = function (RED) {
             ports = await completarPuertos(openPorts);
             modulesRun.push("service-detect");
           } catch (err) {
-            node.warn(`[audit-network] service-detect falló: ${err.message}`);
+            node.warn(t("network.log.serviceDetectFailed", { error: err.message }));
           }
         }
 
@@ -323,7 +308,7 @@ module.exports = function (RED) {
           for (const p of ports) {
             p.nseSummary = resumirPuerto(p, { canaryOk, states: estadoScripts(p, nseAvailability) });
           }
-          node.log(`[audit-network] canario de vulners: ${nseCanary.state}`);
+          node.log(t("network.log.canary", { state: nseCanary.state }));
         }
 
         let nse;
@@ -358,28 +343,23 @@ module.exports = function (RED) {
           let aviso;
           let consejo;
           if (skipScan) {
-            aviso = "No se ha escaneado ningún puerto: la ausencia de hallazgos NO significa " +
-                          "que el equipo esté seguro, significa que no se ha podido analizar.";
-            consejo = "Si sabes que está encendido y solo filtra el descubrimiento, activa " +
-                          "\"Escanear aunque el equipo no responda\" en el nodo audit-network.";
+            aviso = t("network.unreachable.skipped.notice");
+            consejo = t("network.unreachable.skipped.advice");
           } else {
-            aviso = "Se ha escaneado de todas formas porque está activada la opción " +
-                          "\"Escanear aunque el equipo no responda\", pero el resultado puede " +
-                          "estar incompleto.";
-            consejo = "Si el equipo está encendido, revisa su cortafuegos: está filtrando " +
-                          "tanto el descubrimiento como el escaneo.";
+            aviso = t("network.unreachable.forced.notice");
+            consejo = t("network.unreachable.forced.advice");
           }
           findings.unshift(crearHallazgo({
             id:       "NET-HOST-UNREACHABLE",
-            title:    `No se ha podido contactar con ${target}: la auditoría no se ha realizado`,
+            title:    t("network.unreachable.title", { target }),
             severity: "info",
             evidence: `${discovery.detail} ` +
                       aviso,
             // Sin numerar: la lista del dashboard ya numera. Las líneas "$ " se pintan como orden.
-            fix:      "Comprueba que el equipo está encendido y conectado a la red.\n" +
-                      `Verifica que la dirección IP es correcta: ${target}\n` +
-                      "Si usas VPN, comprueba que no desvía por el túnel el tráfico de tu red local.\n" +
-                      "Prueba a contactarlo desde una terminal:\n" +
+            fix:      t("network.unreachable.fix.powered") + "\n" +
+                      t("network.unreachable.fix.ip", { target }) + "\n" +
+                      t("network.unreachable.fix.vpn") + "\n" +
+                      t("network.unreachable.fix.terminal") + "\n" +
                       `$ ping ${target}\n` +
                       consejo,
             category: "network",
@@ -391,13 +371,10 @@ module.exports = function (RED) {
           scanStatus = "inconclusive";
           findings.unshift(crearHallazgo({
             id:       "NET-SCAN-WARN",
-            title:    "Escaneo no concluyente: el resultado NO garantiza que no haya puertos abiertos",
+            title:    t("network.inconclusive.title"),
             severity: "medium",
-            evidence: `El escaneo de ${target} no terminó (timeout o interrupción). ` +
-                      "No se puede afirmar que el host esté seguro con estos datos.",
-            fix:      "El equipo puede tener un cortafuegos que hace esperar a cada puerto filtrado. " +
-                      "Repite la auditoría con el modo Rápido o con un rango de puertos personalizado " +
-                      "más pequeño. Si tienes activado el análisis NSE, también puedes subir su tiempo extra.",
+            evidence: t("network.inconclusive.evidence", { target }),
+            fix:      t("network.inconclusive.fix"),
             category: "network",
             source:   "nmap",
           }));
@@ -405,11 +382,10 @@ module.exports = function (RED) {
           // No se supo si el objetivo existe; se escaneó igual, pero no se pinta verde.
           findings.unshift(crearHallazgo({
             id:       "NET-SCAN-WARN",
-            title:    "No se ha podido comprobar si el equipo está accesible",
+            title:    t("network.unknown.title"),
             severity: "medium",
-            evidence: `${discovery.detail} El escaneo se ha realizado de todas formas, ` +
-                      "pero si el equipo no existe el resultado de 0 puertos no significa nada.",
-            fix:      `Comprueba manualmente que el equipo responde: ping ${target}`,
+            evidence: `${discovery.detail} ` + t("network.unknown.evidence"),
+            fix:      t("network.unknown.fix", { target }),
             category: "network",
             source:   "nmap",
           }));
@@ -439,7 +415,7 @@ module.exports = function (RED) {
         } else if (scanMode === "custom") {
           rango = customPorts.trim();
         } else {
-          rango = `1-1024 + catálogo (${Object.keys(PORT_CATALOG).length} puertos conocidos)`;
+          rango = t("network.portRange.default", { n: Object.keys(PORT_CATALOG).length });
         }
         let objetivoPropio;
         if (target !== "127.0.0.1") {
@@ -477,6 +453,7 @@ module.exports = function (RED) {
           summary,
           source:    "audit-network",
           auditType: "network",
+          language: i18n.locale(),
           llmConfigId,
           host: {
             hostname: os.hostname(),
@@ -560,19 +537,13 @@ module.exports = function (RED) {
         }
         let textoEstado;
         if (targetState === "unreachable") {
-          textoEstado = `${target} no accesible — sin auditar`;
+          textoEstado = t("network.status.unreachable", { target });
         } else if (scanStatus === "inconclusive") {
-          textoEstado = "escaneo no concluyente";
+          textoEstado = t("network.status.inconclusive");
         } else if (targetState === "unknown") {
-          textoEstado = `${openPorts.length} puertos · accesibilidad sin confirmar`;
+          textoEstado = t("network.status.unknown", { n: openPorts.length });
         } else {
-          let etiqueta;
-          if (openPorts.length === 1) {
-            etiqueta = "puerto abierto";
-          } else {
-            etiqueta = "puertos abiertos";
-          }
-          textoEstado = `${openPorts.length} ${etiqueta} · riesgo: ${maxSev}`;
+          textoEstado = tn("network.status.open", openPorts.length, { risk: maxSev });
         }
         node.status({
           fill:  color,
@@ -583,7 +554,7 @@ module.exports = function (RED) {
         send(msg);
         done();
       } catch (err) {
-        node.status({ fill: "red", shape: "ring", text: "Error" });
+        node.status({ fill: "red", shape: "ring", text: t("network.status.error") });
         done(err);
       }
     });

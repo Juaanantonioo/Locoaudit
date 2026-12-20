@@ -1,0 +1,37 @@
+{
+  "llm-config": {
+    "name": {
+      "label": "Name",
+      "placeholder": "Local LLM"
+    },
+    "url": {
+      "label": "Ollama URL"
+    },
+    "model": {
+      "label": "Model",
+      "manual": "Model (manual)"
+    },
+    "reload": {
+      "title": "Query the installed models again"
+    },
+    "check": {
+      "button": "Test connection"
+    },
+    "info": "Configures the connection to a local language model served by <strong>Ollama</strong>. This node enables the <code>/locoaudit/chat</code> endpoint, which the findings panel uses so the user can ask questions about each finding and get explanations in plain language. It does not run system commands.",
+    "js": {
+      "badUrl": "Invalid URL. It must start with http:// or https://. Type the model by hand in the meantime.",
+      "noUrl": "Enter the Ollama URL to see the installed models.",
+      "querying": "Querying models at ",
+      "available": "__n__ model(s) available in Ollama.",
+      "notInstalled": " — not installed",
+      "listError": "Could not get the list of models.",
+      "manualHint": "<br>You can type the model by hand to save the configuration.",
+      "noModels": "Ollama responds, but no model is installed. Install one from the terminal, for example: <code>ollama pull qwen3:8b</code>, and press ↻. In the meantime you can type the name by hand.",
+      "listFailed": "Could not query the list from the Node-RED editor.",
+      "checking": "Checking…",
+      "modelOk": "Model <b>%MODEL%</b> available.",
+      "unknownError": "Unknown error.",
+      "checkFailed": "Could not query the status from the editor."
+    }
+  }
+}

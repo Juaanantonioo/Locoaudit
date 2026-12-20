@@ -6,6 +6,7 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const { ejecutar, existeComando } = require("../../../lib/executor");
+const { t } = require("../../../lib/i18n");
 
 // Informe y log en un directorio mkdtemp (0700, nombre impredecible) que se borra al terminar.
 const TMP_PREFIX = "lcaudit-lynis-";
@@ -106,14 +107,14 @@ async function ejecutarLynis(opts = {}) {
     return {
       skipped: true,
       kind: "unsupported",
-      reason: "Lynis no funciona en Windows sin WSL",
+      reason: t("host.lynis.unsupported"),
     };
   }
 
   // La ruta encontrada: en Debian lynis está en /usr/sbin, fuera del PATH.
   const lynisPath = await existeComando("lynis");
   if (!lynisPath) {
-    return { skipped: true, kind: "not-installed", reason: "Lynis no está instalado en este equipo" };
+    return { skipped: true, kind: "not-installed", reason: t("host.lynis.notInstalled") };
   }
 
   // Fallar al crear el directorio es "no se pudo auditar", no "sin hallazgos".
@@ -124,7 +125,7 @@ async function ejecutarLynis(opts = {}) {
     return {
       skipped: true,
       kind: "error",
-      reason: `No se ha podido crear el directorio temporal para el informe de Lynis: ${err.message}`,
+      reason: t("host.lynis.tmpFailed", { error: err.message }),
     };
   }
 
@@ -156,7 +157,7 @@ async function ejecutarEnCarpeta(lynisPath, tmpDir, opts = {}) {
       return {
         skipped: true,
         kind: "timeout",
-        reason: `Lynis superó el límite de ${timeoutMs / 1000} s sin terminar`,
+        reason: t("host.lynis.timeout", { seconds: timeoutMs / 1000 }),
       };
     }
     // Con advertencias sale con código distinto de cero: decide si se escribió el report.
@@ -164,7 +165,7 @@ async function ejecutarEnCarpeta(lynisPath, tmpDir, opts = {}) {
       return {
         skipped: true,
         kind: "error",
-        reason: `Lynis terminó con error y no dejó informe: ${err.message || "sin detalle del sistema"}`,
+        reason: t("host.lynis.errorNoReport", { detail: err.message || t("host.lynis.noDetail") }),
       };
     }
   }
@@ -184,7 +185,7 @@ async function ejecutarEnCarpeta(lynisPath, tmpDir, opts = {}) {
     return {
       skipped: true,
       kind: "error",
-      reason: `Lynis terminó pero no se ha encontrado un informe de esta ejecución ni en ${reportFile} ni en ${fallback}`,
+      reason: t("host.lynis.reportNotFound", { reportFile, fallback }),
     };
   }
 
@@ -195,7 +196,7 @@ async function ejecutarEnCarpeta(lynisPath, tmpDir, opts = {}) {
     return {
       skipped: true,
       kind: "error",
-      reason: `No se ha podido leer el informe de Lynis en ${reportPath}: ${readErr.message}`,
+      reason: t("host.lynis.readFailed", { path: reportPath, error: readErr.message }),
     };
   }
 
@@ -203,7 +204,7 @@ async function ejecutarEnCarpeta(lynisPath, tmpDir, opts = {}) {
     return {
       skipped: true,
       kind: "error",
-      reason: `El informe de Lynis en ${reportPath} está incompleto (sin fecha de fin ni índice de hardening): la pasada no terminó`,
+      reason: t("host.lynis.incomplete", { path: reportPath }),
     };
   }
 

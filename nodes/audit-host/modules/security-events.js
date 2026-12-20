@@ -11,6 +11,7 @@ const {
   correlacionarInicios,
 } = require("../../../lib/win-logons");
 const { conFicheroTemporal } = require("../../../lib/utils");
+const { t } = require("../../../lib/i18n");
 
 const LOG_TIMEOUT_MS = 60000;   // `log show` en macOS puede tardar
 const CMD_TIMEOUT_MS = 15000;   // journalctl / who / last / lastb
@@ -271,8 +272,7 @@ async function recogerLinux(windowHours, sources, partial) {
       partial.push({
         source: "journalctl",
         kind: "no-permission",
-        reason: "journalctl avisa de que no se ven los mensajes de otros usuarios ni del sistema: " +
-                "faltan permisos de lectura del journal (grupos adm o systemd-journal)",
+        reason: t("host.events.journalDenied"),
       });
     }
     // Solo cuenta como fuente si alguna consulta llegó a ver el journal completo.
@@ -297,14 +297,14 @@ async function recogerLinux(windowHours, sources, partial) {
       }
       partial.push({
         source: "auth.log",
-        reason: `no legible: ${err.message}`,
+        reason: t("host.events.authLogUnreadable", { error: err.message }),
         ...permiso,
       });
     }
   } else {
     partial.push({
       source: "journalctl/auth.log",
-      reason: "ni journalctl ni /var/log/auth.log disponibles",
+      reason: t("host.events.noJournalNoAuthLog"),
     });
   }
 
@@ -323,7 +323,7 @@ async function recogerLinux(windowHours, sources, partial) {
       }
       sources.push("lastb");
     } catch (err) {
-      partial.push({ source: "lastb", reason: "requiere permisos (normal sin root)" });
+      partial.push({ source: "lastb", reason: t("host.events.lastbPerms") });
     }
   }
 
@@ -360,7 +360,7 @@ async function recogerMac(windowHours, sources, partial) {
       logsChecked = true;
     }
   } else {
-    partial.push({ source: "log", reason: "comando `log` no disponible" });
+    partial.push({ source: "log", reason: t("host.events.logCmdMissing") });
   }
 
   return { ssh: leerSshd(sshText), sudo: leerSudo(sudoText), logsChecked };
@@ -615,7 +615,7 @@ async function recogerWindows(windowHours, sources, partial) {
   if (!psCmd) {
     partial.push({
       source: "Get-WinEvent",
-      reason: "ni powershell ni pwsh disponibles en el PATH",
+      reason: t("host.events.noPowershell"),
     });
   } else {
     // Fichero temporal y no -EncodedCommand ni -Command: el límite de 8191 caracteres falla en silencio.
@@ -638,7 +638,7 @@ async function recogerWindows(windowHours, sources, partial) {
       // Ni se pudo crear el fichero: fuente no disponible, no un dato de auditoría.
       partial.push({
         source: "Get-WinEvent(Security)",
-        reason: `no se pudo escribir el script temporal: ${err.message || err}`,
+        reason: t("host.events.tmpScriptFailed", { error: err.message || err }),
       });
     }
     if (out) {
@@ -649,9 +649,9 @@ async function recogerWindows(windowHours, sources, partial) {
         if (parsed.sshLogError) {
           let motivo;
           if (parsed.sshLogError === "EventLogNotFoundException") {
-            motivo = "el canal no existe: OpenSSH Server no está instalado";
+            motivo = t("host.events.sshChannelMissing");
           } else {
-            motivo = `no se pudo leer (${parsed.sshLogError})`;
+            motivo = t("host.events.sshUnreadable", { error: parsed.sshLogError });
           }
           partial.push({
             source: "Get-WinEvent(OpenSSH/Operational)",
@@ -666,8 +666,7 @@ async function recogerWindows(windowHours, sources, partial) {
           windows.securityLogDenied = true;
           partial.push({
             source: "Get-WinEvent(Security)",
-            reason: "sin permisos de lectura sobre el canal Security: no se ha " +
-                    "podido comprobar si hubo accesos, fallos de login o elevaciones",
+            reason: t("host.events.securityDenied"),
           });
         } else {
           Object.assign(windows, {
@@ -681,15 +680,14 @@ async function recogerWindows(windowHours, sources, partial) {
       } catch (err) {
         partial.push({
           source: "Get-WinEvent(Security)",
-          reason: `salida no parseable: ${err.message}`,
+          reason: t("host.events.unparseable", { error: err.message }),
         });
       }
     }
   }
 
   // query user y qwinsta no vienen en Windows Home: se comprueban antes para no mostrar un error que parezca una avería.
-  const SIN_RDS = "no disponible en esta edición de Windows " +
-                  "(herramientas de Servicios de Escritorio Remoto no instaladas)";
+  const SIN_RDS = t("host.events.noRds");
   let sessionsChecked = false;
 
   if (await existeComando("query")) {
@@ -768,7 +766,7 @@ function listaDeEventos(result) {
     let sufijo;
     let marca;
     if (priv) {
-      sufijo = " · con una cuenta que tiene privilegios de administrador (4672)";
+      sufijo = t("host.events.privSuffix");
       marca = { privileged: true };
     } else {
       sufijo = "";
@@ -776,18 +774,18 @@ function listaDeEventos(result) {
     }
     agregar(
       a.timestamp, "ssh-accepted", a.user, a.ip,
-      `Login SSH correcto (${a.method || "?"})` + sufijo,
+      t("host.events.sshAccepted", { method: a.method || "?" }) + sufijo,
       marca
     );
   }
-  for (const f of ssh.failed) agregar(f.timestamp, "ssh-failed", f.user, f.ip, "Intento de login SSH fallido");
+  for (const f of ssh.failed) agregar(f.timestamp, "ssh-failed", f.user, f.ip, t("host.events.sshFailed"));
   for (const s of sudo.ok) agregar(s.timestamp, "sudo", s.user, null, s.command || "sudo");
   for (const f of sudo.failed) {
     let texto;
     if (f.target) {
-      texto = `Fallo de autenticación su → ${f.target}`;
+      texto = t("host.events.suFailed", { target: f.target });
     } else {
-      texto = "Fallo de autenticación sudo";
+      texto = t("host.events.sudoFailed");
     }
     agregar(f.timestamp, "sudo-failed", f.user, null, texto);
   }
@@ -799,37 +797,36 @@ function listaDeEventos(result) {
       if (corr.absorbedRemote.has(i)) continue;
       let texto;
       if (l.logonType === 10) {
-        texto = "Login remoto RDP (4624)";
+        texto = t("host.events.rdpLogon");
       } else {
-        texto = "Login remoto de red (4624)";
+        texto = t("host.events.netLogon");
       }
       agregar(l.timestamp, "logon-remote", l.user, l.ip, texto);
     }
     for (const [i, f] of ((win.failed || [])).entries()) {
       if (corr.absorbedFailed.has(i)) continue;
-      agregar(f.timestamp, "logon-failed", f.user, f.ip, `Login fallido (4625, tipo ${f.logonType})`);
+      agregar(f.timestamp, "logon-failed", f.user, f.ip, t("host.events.loginFailed", { type: f.logonType }));
     }
     for (const [i, p] of ((win.privileged || [])).entries()) {
       if (corr.absorbedPriv.has(i)) continue;
       let texto;
       if (p.remote) {
-        texto = "Acceso remoto con una cuenta que tiene privilegios de administrador (4672)";
+        texto = t("host.events.privRemote");
       } else {
-        texto = "Acceso local con una cuenta que tiene privilegios de administrador (4672)";
+        texto = t("host.events.privLocal");
       }
       agregar(p.timestamp, "logon-privileged", p.user, p.ip, texto);
     }
   }
 
   for (const s of sessions) {
-    let sufijo;
+    let texto;
     if (s.origin) {
-      sufijo = " (remota)";
+      texto = t("host.events.sessionRemote", { tty: s.tty || "?" });
     } else {
-      sufijo = " (local)";
+      texto = t("host.events.sessionLocal", { tty: s.tty || "?" });
     }
-    agregar(s.since, "session", s.user, s.origin,
-      `Sesión activa en ${s.tty || "?"}${sufijo}`);
+    agregar(s.since, "session", s.user, s.origin, texto);
   }
 
   events.sort((a, b) => fechaAEpoch(b.ts) - fechaAEpoch(a.ts));
@@ -861,7 +858,7 @@ async function ejecutarEventos(windowHours = 24) {
     return {
       skipped: true,
       kind: "unsupported",
-      reason: `plataforma ${platform} no soportada (los eventos de seguridad requieren Linux, macOS o Windows)`,
+      reason: t("host.events.unsupportedPlatform", { platform }),
       windowHours: hours,
       platform,
     };
@@ -893,7 +890,7 @@ async function ejecutarEventos(windowHours = 24) {
         sessionsChecked = true;
       }
     } else {
-      partial.push({ source: "who", reason: "comando `who` no disponible" });
+      partial.push({ source: "who", reason: t("host.events.whoMissing") });
     }
   }
 
@@ -908,18 +905,17 @@ async function ejecutarEventos(windowHours = 24) {
     } else {
       tipo = "error";
     }
-    let prefijo;
+    const lista = partial.map((p) => `${p.source} (${p.reason})`).join("; ");
+    let motivoOmision;
     if (sources.length) {
-      prefijo = "no se ha podido leer ningún log de autenticación: ";
+      motivoOmision = t("host.events.noAuthLog", { list: lista });
     } else {
-      prefijo = "ninguna fuente de eventos disponible: ";
+      motivoOmision = t("host.events.noSource", { list: lista });
     }
     return {
       skipped: true,
       kind: tipo,
-      reason:
-        prefijo +
-        partial.map((p) => `${p.source} (${p.reason})`).join("; "),
+      reason: motivoOmision,
       windowHours: hours,
       platform,
       partial,

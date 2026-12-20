@@ -1,0 +1,95 @@
+<script type="text/html" data-help-name="audit-network">
+    <p>
+        Auditoría de red del host. Escanea puertos TCP abiertos, detecta servicios expuestos
+        e identifica los procesos que los usan.
+    </p>
+
+    <h3>Requisito: Nmap</h3>
+    <p>
+        <a href="https://nmap.org/">Nmap</a> es la única fuente de puertos del nodo
+        (el antiguo escáner nativo se eliminó). Si no está instalado, el nodo falla y
+        Node-RED muestra el error con el comando de instalación de tu
+        sistema — <code>brew install nmap</code>, <code>sudo apt install nmap</code>,
+        <code>sudo pacman -S nmap</code>, <code>sudo dnf install nmap</code> o
+        <code>winget install -e --id Insecure.Nmap</code>.
+    </p>
+    <p>
+        La identificación de proceso, PID y dirección de escucha vía
+        <code>lsof</code>/<code>netstat</code> se ejecuta <strong>siempre</strong> sobre
+        localhost: las recomendaciones distinguen un servicio en loopback de uno expuesto
+        y un daemon del sistema de una aplicación de terceros, y necesitan esos datos.
+        No se aplica a targets remotos, donde atribuiría el puerto a un proceso local ajeno.
+    </p>
+
+    <h3>Entrada</h3>
+    <p>Cualquier mensaje dispara la auditoría. El contenido de <code>msg</code> no importa.</p>
+
+    <h3>Salida</h3>
+    <dl class="message-properties">
+        <dt>payload.findings <span class="property-type">array</span></dt>
+        <dd>Array de findings con schema <code>{ id, title, severity, evidence, fix, category, source, timestamp }</code>.</dd>
+
+        <dt>payload.summary <span class="property-type">object</span></dt>
+        <dd>Contadores por severidad y severidad máxima detectada.</dd>
+
+        <dt>payload.scanMeta <span class="property-type">object</span></dt>
+        <dd>Módulos ejecutados, fuente del escáner, puertos analizados, duración en ms, modo de escaneo y target si es remoto.</dd>
+
+        <dt>payload.raw <span class="property-type">object</span></dt>
+        <dd>Lista de puertos abiertos con detalle de proceso, PID y dirección de escucha (targets locales).</dd>
+
+        <dt>payload.timestamp <span class="property-type">string</span></dt>
+        <dd>Timestamp ISO 8601 del inicio de la auditoría.</dd>
+    </dl>
+
+    <h3>Modos de escaneo</h3>
+    <ul>
+        <li><strong>Rápido</strong> — puertos 1-1024 más los del catálogo de servicios conocidos que queden por encima.</li>
+        <li><strong>Estándar</strong> — puertos 1-3000 más los del catálogo.</li>
+        <li><strong>Completo</strong> — los 65535 puertos. Contra un equipo con cortafuegos puede tardar más de una hora.</li>
+        <li><strong>Personalizado</strong> — define exactamente qué puertos auditar, del 1 al 65535. Formato: <code>22,80,443</code> o rangos <code>8000-8080</code>. El tiempo máximo crece con el número de puertos.</li>
+    </ul>
+
+    <h3>Análisis de vulnerabilidades y configuración (opcional, apagado)</h3>
+    <p>
+        Añade al escaneo cinco scripts de Nmap (NSE), nombrados uno a uno y nunca por categoría:
+        <code>vulners</code>, <code>ssl-cert</code>, <code>ssl-enum-ciphers</code>,
+        <code>ssh2-enum-algos</code> y <code>banner</code>. Producen tres familias de hallazgos:
+        <code>NET-VULN-*</code> (CVE conocidos de la versión anunciada),
+        <code>NET-TLS-*</code> (nota A-F del cifrado y datos del certificado) y
+        <code>NET-SVC-*</code> (algoritmos que ofrece el servidor SSH).
+    </p>
+    <p>
+        <strong>Consulta una base de datos externa:</strong> <code>vulners</code> busca en la de
+        vulners.com los CVE de cada servicio a partir de su nombre y versión, sin incluir la
+        dirección del equipo auditado. Necesita conexión a internet, y la casilla lo indica en su
+        propio texto. No se ejecuta con privilegios: nada de <code>-O</code>, nada de
+        <code>sudo</code>.
+    </p>
+    <p>
+        <strong>Lo que no se puede comprobar se dice.</strong> Un script que no está instalado, una
+        versión que el servicio no anuncia o una base de CVE que no consta que respondiera generan
+        hallazgos <code>NET-NSE-SKIP-*</code>, y el detalle estructurado viaja en
+        <code>scanMeta.nse</code>. En particular, en un equipo bien mantenido los puertos saldrán
+        como <em>sin comprobar</em> y no como <em>limpios</em>: <code>vulners</code> solo deja
+        rastro cuando encuentra algo, así que su silencio no distingue "no hay CVE" de "no se pudo
+        preguntar", y LoCoAudit no da por limpio lo que no consta.
+    </p>
+    <p>
+        El tiempo configurado se <strong>suma</strong> al del modo de escaneo, para que el análisis
+        no le reste margen al descubrimiento de puertos.
+    </p>
+
+    <h3>Severidades</h3>
+    <ul>
+        <li><strong>high</strong> — FTP, Telnet, RDP, VNC, puertos de backdoor</li>
+        <li><strong>medium</strong> — SSH, bases de datos expuestas, servidores de correo</li>
+        <li><strong>info</strong> — HTTP, HTTPS, servidores de desarrollo locales, servicios macOS</li>
+        <li><strong>low</strong> — puerto abierto no reconocido en el catálogo</li>
+    </ul>
+
+    <h3>Más información</h3>
+    <p>
+        <a href="https://nmap.org/book/man.html">Manual de referencia de Nmap</a>
+    </p>
+</script>

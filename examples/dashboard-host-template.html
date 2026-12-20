@@ -8,14 +8,14 @@
            stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.6-3.6"></path>
       </svg>
-      <h3 class="lca-state-title">Esperando auditoría de tu equipo…</h3>
-      <p class="lca-state-desc">Pulsa el botón de inicio en Node-RED para analizar tu equipo.</p>
+      <h3 class="lca-state-title">{{ t('ui.host.idle.title') }}</h3>
+      <p class="lca-state-desc">{{ t('ui.host.idle.desc') }}</p>
     </div>
 
     <!-- ── Escaneando ── -->
     <div v-show="state === 'scanning'" class="lca-state-center">
       <div class="lca-spinner"></div>
-      <p class="lca-state-desc">Analizando tu equipo…</p>
+      <p class="lca-state-desc">{{ t('ui.host.scanning') }}</p>
     </div>
 
     <!-- ── Resultados ── -->
@@ -60,7 +60,7 @@
       <!-- La barra toma el color del riesgo real; claseRiesgo es la misma que pinta el badge. -->
       <div class="header-card" :class="claseRiesgo">
         <div class="header-main">
-          <div class="header-eyebrow">LoCoAudit · Auditoría de host</div>
+          <div class="header-eyebrow">{{ t('ui.host.eyebrow') }}</div>
           <div class="host-name">
             <svg class="icon"><use href="#lca-i-monitor"></use></svg>
             <span class="host-name-text">{{ auditData.host && auditData.host.hostname }}</span>
@@ -71,46 +71,46 @@
               {{ etiquetaRiesgo }}
             </span>
             <!-- Mismo recuento que la sección de hallazgos, adelantado a la cabecera. -->
-            <span class="risk-note"><template v-if="aRevisar.total > 0">{{ aRevisar.total + ' requieren tu atención' }}</template><template v-else>Nada que arreglar</template></span>
+            <span class="risk-note"><template v-if="aRevisar.total > 0">{{ tn('ui.host.needAttention', aRevisar.total, {n: aRevisar.total}) }}</template><template v-else>{{ t('ui.host.nothingToFix') }}</template></span>
           </div>
 
           <!-- Rejilla clave/valor: etiqueta pequeña sobre valor. -->
           <div class="meta-grid">
             <div class="meta-item">
-              <span class="meta-key">Plataforma</span>
+              <span class="meta-key">{{ t('ui.host.meta.platform') }}</span>
               <span class="meta-val">{{ auditData.host && auditData.host.platform }} · {{ auditData.host && auditData.host.arch }}</span>
             </div>
             <div class="meta-item">
-              <span class="meta-key">Versión</span>
+              <span class="meta-key">{{ t('ui.host.meta.version') }}</span>
               <span class="meta-val meta-val-mono">{{ auditData.host && auditData.host.release }}</span>
             </div>
             <div class="meta-item">
-              <span class="meta-key">Activo</span>
+              <span class="meta-key">{{ t('ui.host.meta.uptime') }}</span>
               <span class="meta-val">{{ tiempoActivo }}</span>
             </div>
             <div class="meta-item">
-              <span class="meta-key">Análisis</span>
+              <span class="meta-key">{{ t('ui.host.meta.scan') }}</span>
               <span class="meta-val">{{ horaEscaneo }}</span>
             </div>
             <div class="meta-item" v-if="auditData.scanMeta && auditData.scanMeta.durationMs">
-              <span class="meta-key">Duración</span>
+              <span class="meta-key">{{ t('ui.host.meta.duration') }}</span>
               <span class="meta-val">{{ formatearDuracion(auditData.scanMeta.durationMs) }}</span>
             </div>
             <div class="meta-item" v-if="etiquetaModulos">
-              <span class="meta-key">Módulos</span>
+              <span class="meta-key">{{ t('ui.host.meta.modules') }}</span>
               <span class="meta-val">{{ etiquetaModulos }}</span>
             </div>
             <div class="meta-item" v-if="controlesLynis">
-              <span class="meta-key">Controles</span>
+              <span class="meta-key">{{ t('ui.host.meta.controls') }}</span>
               <span class="meta-val">{{ controlesLynis }}</span>
             </div>
             <div class="meta-item meta-item-actions">
-              <span class="meta-key">Exportar</span>
+              <span class="meta-key">{{ t('ui.host.meta.export') }}</span>
               <span class="dl-group">
-                <button class="dl-btn" @click="descargarHtml" title="Descargar informe HTML (imprimible a PDF)">
+                <button class="dl-btn" @click="descargarHtml" :title="t('ui.host.dl.html')">
                   <svg class="icon icon-sm"><use href="#lca-i-download"></use></svg> HTML
                 </button>
-                <button class="dl-btn" @click="descargarJson" title="Descargar datos JSON">
+                <button class="dl-btn" @click="descargarJson" :title="t('ui.host.dl.json')">
                   <svg class="icon icon-sm"><use href="#lca-i-download"></use></svg> JSON
                 </button>
               </span>
@@ -138,10 +138,10 @@
                     :stroke-dasharray="trazoIndicador + ' ' + (276 - trazoIndicador)"
                     stroke-dashoffset="-27.5" stroke-linecap="round"></circle>
             <text x="55" y="51" text-anchor="middle" class="gauge-score">{{ indiceLynis }}</text>
-            <text x="55" y="63" text-anchor="middle" class="gauge-sub">de 100</text>
+            <text x="55" y="63" text-anchor="middle" class="gauge-sub">{{ t('ui.host.gauge.of') }}</text>
           </svg>
           <span class="gauge-verdict">
-            Lynis · <template v-if="indiceLynis >= 55">Aceptable</template><template v-else-if="indiceLynis >= 30">Mejorable</template><template v-else>Deficiente</template>
+            Lynis · <template v-if="indiceLynis >= 55">{{ t('ui.host.verdict.good') }}</template><template v-else-if="indiceLynis >= 30">{{ t('ui.host.verdict.fair') }}</template><template v-else>{{ t('ui.host.verdict.poor') }}</template>
           </span>
           <span v-if="lineaMetaLynis" class="gauge-meta">{{ lineaMetaLynis }}</span>
         </div>
@@ -157,47 +157,47 @@
                :class="{ 'active': filterSev === 'critical', 'zero': !aRevisar.counts.critical }"
                @click="alternarFiltroSeveridad('critical')" @keydown.enter.prevent="alternarFiltroSeveridad('critical')"
                @keydown.space.prevent="alternarFiltroSeveridad('critical')"
-               title="Filtrar por severidad Crítico">
-            <span class="sev-cell-label">Crítico</span>
+               :title="t('ui.host.filterBySev', {sev: t('ui.host.sev.critical')})">
+            <span class="sev-cell-label">{{ t('ui.host.sev.critical') }}</span>
             <span class="sev-cell-num">{{ aRevisar.counts.critical || 0 }}</span>
-            <span class="sev-cell-sub">Acción inmediata</span>
+            <span class="sev-cell-sub">{{ t('ui.host.sevsub.critical') }}</span>
           </div>
           <div class="sev-cell high" role="button" tabindex="0"
                :aria-pressed="pulsado('high')"
                :class="{ 'active': filterSev === 'high', 'zero': !aRevisar.counts.high }"
                @click="alternarFiltroSeveridad('high')" @keydown.enter.prevent="alternarFiltroSeveridad('high')"
                @keydown.space.prevent="alternarFiltroSeveridad('high')"
-               title="Filtrar por severidad Alto">
-            <span class="sev-cell-label">Alto</span>
+               :title="t('ui.host.filterBySev', {sev: t('ui.host.sev.high')})">
+            <span class="sev-cell-label">{{ t('ui.host.sev.high') }}</span>
             <span class="sev-cell-num">{{ aRevisar.counts.high || 0 }}</span>
-            <span class="sev-cell-sub">Resolver esta semana</span>
+            <span class="sev-cell-sub">{{ t('ui.host.sevsub.high') }}</span>
           </div>
           <div class="sev-cell medium" role="button" tabindex="0"
                :aria-pressed="pulsado('medium')"
                :class="{ 'active': filterSev === 'medium', 'zero': !aRevisar.counts.medium }"
                @click="alternarFiltroSeveridad('medium')" @keydown.enter.prevent="alternarFiltroSeveridad('medium')"
                @keydown.space.prevent="alternarFiltroSeveridad('medium')"
-               title="Filtrar por severidad Medio">
-            <span class="sev-cell-label">Medio</span>
+               :title="t('ui.host.filterBySev', {sev: t('ui.host.sev.medium')})">
+            <span class="sev-cell-label">{{ t('ui.host.sev.medium') }}</span>
             <span class="sev-cell-num">{{ aRevisar.counts.medium || 0 }}</span>
-            <span class="sev-cell-sub">Cuando puedas</span>
+            <span class="sev-cell-sub">{{ t('ui.host.sevsub.medium') }}</span>
           </div>
           <div class="sev-cell low" role="button" tabindex="0"
                :aria-pressed="pulsado('low')"
                :class="{ 'active': filterSev === 'low', 'zero': !aRevisar.counts.low }"
                @click="alternarFiltroSeveridad('low')" @keydown.enter.prevent="alternarFiltroSeveridad('low')"
                @keydown.space.prevent="alternarFiltroSeveridad('low')"
-               title="Filtrar por severidad Bajo">
-            <span class="sev-cell-label">Bajo</span>
+               :title="t('ui.host.filterBySev', {sev: t('ui.host.sev.low')})">
+            <span class="sev-cell-label">{{ t('ui.host.sev.low') }}</span>
             <span class="sev-cell-num">{{ aRevisar.counts.low || 0 }}</span>
-            <span class="sev-cell-sub">Opcional</span>
+            <span class="sev-cell-sub">{{ t('ui.host.sevsub.low') }}</span>
           </div>
           <!-- Sin role="button": no filtra, no es interactiva. -->
           <div class="sev-cell informative" v-if="informativos.total > 0"
-               title="Hallazgos que no requieren ninguna acción por tu parte">
-            <span class="sev-cell-label">Informativos</span>
+               :title="t('ui.host.info.title')">
+            <span class="sev-cell-label">{{ t('ui.host.info.label') }}</span>
             <span class="sev-cell-num">{{ informativos.total }}</span>
-            <span class="sev-cell-sub">Solo para tu información</span>
+            <span class="sev-cell-sub">{{ t('ui.host.info.sub') }}</span>
           </div>
         </div>
         <!-- Dentro de la misma caja que los recuentos: un cero solo tranquiliza si consta que se miró. -->
@@ -205,8 +205,7 @@
           <svg class="icon icon-sm"><use href="#lca-i-alert"></use></svg>
           <span>
             <strong>{{ comprobacionesFallidas.length }}</strong>
-            <template v-if="comprobacionesFallidas.length === 1"> comprobación no se ha completado</template><template v-else> comprobaciones no se han completado</template>:
-            estos recuentos no cubren todo tu equipo.
+            {{ tn('ui.host.gap', comprobacionesFallidas.length) }}
           </span>
         </div>
       </div>
@@ -219,7 +218,7 @@
       <div class="lca-notice lvl-1 is-ok" v-if="estadoSinHallazgos === 'clean'">
         <svg class="icon lca-notice-icon"><use href="#lca-i-check-circle"></use></svg>
         <div class="lca-notice-main">
-          <div class="lca-notice-title">No hay nada que tengas que arreglar en tu equipo</div>
+          <div class="lca-notice-title">{{ t('ui.host.clean.title') }}</div>
           <div class="lca-notice-body" v-for="(frase, i) in motivosSinHallazgos" :key="i" v-html="frase"></div>
           <!-- Un módulo apagado es decisión del usuario: se menciona en tono sobrio, sin alarma. -->
           <div class="lca-notice-foot" v-if="notaDesactivados">
@@ -232,20 +231,17 @@
       <div class="lca-notice lvl-1 is-warn" v-if="estadoSinHallazgos === 'partial'">
         <svg class="icon lca-notice-icon"><use href="#lca-i-alert"></use></svg>
         <div class="lca-notice-main">
-          <div class="lca-notice-title">No hay nada que arreglar <u>entre lo que sí se ha podido comprobar</u></div>
+          <div class="lca-notice-title">{{ t('ui.host.partial.titleA') }} <u>{{ t('ui.host.partial.titleB') }}</u></div>
           <div class="lca-notice-body">
             <strong>{{ comprobacionesFallidas.length }}</strong>
-            <template v-if="comprobacionesFallidas.length === 1"> comprobación se ha intentado y no ha podido completarse</template><template v-else> comprobaciones se han intentado y no han podido completarse</template>,
-            así que esta conclusión no cubre todo tu equipo.
+            {{ tn('ui.host.partial.body', comprobacionesFallidas.length) }}
           </div>
           <ul class="lca-notice-list">
             <li v-for="f in comprobacionesFallidas" :key="f.id">{{ f.title }}</li>
           </ul>
           <div class="lca-notice-body" v-for="(frase, i) in motivosSinHallazgos" :key="'b' + i" v-html="frase"></div>
           <div class="lca-notice-body">
-            <strong>Revisa el alcance del análisis</strong> aquí debajo: dice exactamente qué se ha
-            mirado y qué no. Cero hallazgos en una comprobación que no se ejecutó no significa que
-            esa parte esté limpia, significa que nadie la ha mirado.
+            <strong>{{ t('ui.host.partial.reviewA') }}</strong> {{ t('ui.host.partial.reviewB') }}
           </div>
           <!-- Apagado y caído van en listas separadas aunque coincidan. -->
           <div class="lca-notice-foot" v-if="notaDesactivados">
@@ -270,7 +266,7 @@
           <!-- Una línea por módulo, con el estado delante. -->
           <ul class="lca-notice-list is-stated">
             <li v-for="it in omitidas.items" :key="it.id" :class="'chk-' + it.estado">
-              <span class="lca-notice-state"><template v-if="it.estado === 'failed'">no se pudo</template><template v-else-if="it.estado === 'not-applicable'">no aplica</template><template v-else>desactivada</template></span>
+              <span class="lca-notice-state"><template v-if="it.estado === 'failed'">{{ t('ui.host.state.failed') }}</template><template v-else-if="it.estado === 'not-applicable'">{{ t('ui.host.state.na') }}</template><template v-else>{{ t('ui.host.state.disabled') }}</template></span>
               <span class="lca-notice-name">{{ it.title }}</span>
             </li>
           </ul>
@@ -281,11 +277,11 @@
       <div class="lca-notice lvl-2 is-warn" v-if="excluidasPorError.length">
         <svg class="icon lca-notice-icon"><use href="#lca-i-alert"></use></svg>
         <div class="lca-notice-main">
-          <div class="lca-notice-title">Una parte de tu carpeta personal no se ha podido analizar</div>
+          <div class="lca-notice-title">{{ t('ui.host.excl.title') }}</div>
           <div class="lca-notice-body">
-            Que no aparezca ningún hallazgo de
+            {{ t('ui.host.excl.a') }}
             <strong>{{ excluidasPorError.map(function(s){ return s.name; }).join(', ') }}</strong>
-            no quiere decir que esté limpia: quiere decir que no se ha podido comprobar.
+            {{ t('ui.host.excl.b') }}
           </div>
         </div>
       </div>
@@ -322,52 +318,52 @@
       <div class="scope-card" v-if="escaneoTrivy || avisoPaquetes || modulos.length">
         <div class="scope-header">
           <svg class="icon"><use href="#lca-i-search"></use></svg>
-          <span class="scope-title">Alcance del análisis</span>
+          <span class="scope-title">{{ t('ui.host.scope.title') }}</span>
           <button class="scope-toggle" v-if="escaneoTrivy" @click="scopeOpen = !scopeOpen">
-            <template v-if="scopeOpen">Ocultar detalle</template><template v-else>Ver detalle</template>
+            <template v-if="scopeOpen">{{ t('ui.host.scope.hide') }}</template><template v-else>{{ t('ui.host.scope.show') }}</template>
           </button>
         </div>
 
         <div class="scope-grid" v-if="escaneoTrivy">
           <div class="scope-item">
-            <span class="scope-key">Carpeta</span>
+            <span class="scope-key">{{ t('ui.host.scope.folder') }}</span>
             <span class="scope-val"><code>{{ escaneoTrivy.target }}</code></span>
           </div>
           <div class="scope-item" v-if="carpetasAnalizadas.length">
-            <span class="scope-key">Subcarpetas analizadas</span>
+            <span class="scope-key">{{ t('ui.host.scope.subfolders') }}</span>
             <span class="scope-val">{{ carpetasAnalizadas.length }}</span>
           </div>
           <div class="scope-item" v-if="excluidasAProposito.length">
-            <span class="scope-key">Excluidas</span>
+            <span class="scope-key">{{ t('ui.host.scope.excluded') }}</span>
             <span class="scope-val">{{ excluidasAProposito.length }}</span>
           </div>
           <div class="scope-item scope-item-warn" v-if="excluidasPorError.length">
-            <span class="scope-key">Sin analizar</span>
+            <span class="scope-key">{{ t('ui.host.scope.unanalyzed') }}</span>
             <span class="scope-val">{{ excluidasPorError.length }}</span>
           </div>
           <div class="scope-item" v-if="escaneoTrivy.durationMs">
             <!-- Hay dos duraciones (carpeta y paquetes), de ahí la etiqueta. -->
-            <span class="scope-key"><template v-if="paquetesSistema && paquetesSistema.durationMs">Duración carpeta</template><template v-else>Duración</template></span>
+            <span class="scope-key"><template v-if="paquetesSistema && paquetesSistema.durationMs">{{ t('ui.host.scope.durFolder') }}</template><template v-else>{{ t('ui.host.meta.duration') }}</template></span>
             <span class="scope-val">{{ formatearDuracion(escaneoTrivy.durationMs) }}</span>
           </div>
           <!-- Cifra y fuente: sw-inventory cuenta otra cosa con otra herramienta y no se cuadran. -->
           <div class="scope-item" v-if="paquetesSistema" :class="{ 'scope-item-warn': paquetesSistema.status !== 'scanned' }">
-            <span class="scope-key">Paquetes del sistema</span>
+            <span class="scope-key">{{ t('ui.host.scope.syspkgs') }}</span>
             <span class="scope-val">
               <template v-if="paquetesSistema.status === 'scanned'">
-                <template v-if="paquetesSistema.packages != null">{{ paquetesSistema.packages + ' analizados' }}</template><template v-else>analizados</template> <template v-if="paquetesSistema.osFamily"> · {{ paquetesSistema.osFamily }}<template v-if="paquetesSistema.osName">{{ ' ' + paquetesSistema.osName }}</template><template v-else></template></template>
+                <template v-if="paquetesSistema.packages != null">{{ t('ui.host.scope.nAnalyzed', {n: paquetesSistema.packages}) }}</template><template v-else>{{ t('ui.host.scope.analyzed') }}</template> <template v-if="paquetesSistema.osFamily"> · {{ paquetesSistema.osFamily }}<template v-if="paquetesSistema.osName">{{ ' ' + paquetesSistema.osName }}</template><template v-else></template></template>
                 <template v-if="paquetesSistema.trivyVersion"> · Trivy {{ paquetesSistema.trivyVersion }}</template>
               </template>
-              <template v-else>no analizados</template>
+              <template v-else>{{ t('ui.host.scope.notAnalyzed') }}</template>
             </span>
           </div>
           <!-- Inventario de sw-inventory, con su propia fuente. -->
           <div class="scope-item" v-if="paquetesSoftware && paquetesSoftware.packages != null">
-            <span class="scope-key">Inventario de software</span>
-            <span class="scope-val">{{ paquetesSoftware.packages }} paquetes<template v-if="paquetesSoftware.source"> · según {{ paquetesSoftware.source }}</template></span>
+            <span class="scope-key">{{ t('ui.host.scope.swinv') }}</span>
+            <span class="scope-val">{{ t('ui.host.scope.nPackages', {n: paquetesSoftware.packages}) }}<template v-if="paquetesSoftware.source"> · {{ t('ui.host.scope.perSource', {source: paquetesSoftware.source}) }}</template></span>
           </div>
           <div class="scope-item" v-if="paquetesSistema && paquetesSistema.durationMs">
-            <span class="scope-key">Duración sistema</span>
+            <span class="scope-key">{{ t('ui.host.scope.durSystem') }}</span>
             <span class="scope-val">{{ formatearDuracion(paquetesSistema.durationMs) }}</span>
           </div>
           <div class="scope-item" v-if="escaneoTrivy.trivyVersion">
@@ -378,12 +374,12 @@
 
         <!-- Los siete módulos, para saber después si una ausencia fue decisión o fallo. -->
         <div class="scope-modules" v-if="modulos.length">
-          <div class="scope-detail-title">Módulos del análisis</div>
+          <div class="scope-detail-title">{{ t('ui.host.scope.modules') }}</div>
           <div class="scope-modules-grid">
             <span class="scope-module" v-for="m in modulos" :key="m.id" :class="'mod-' + m.status">
               <svg class="icon icon-sm scope-module-ico"><use :href="iconoModulo(m)"></use></svg>
               {{ m.label }}
-              <span class="scope-module-state"><template v-if="m.status === 'ok'">analizado</template><template v-else-if="m.status === 'failed'">no se pudo</template><template v-else-if="m.status === 'not-applicable'">no aplica</template><template v-else>no solicitado</template></span>
+              <span class="scope-module-state"><template v-if="m.status === 'ok'">{{ t('ui.host.mod.ok') }}</template><template v-else-if="m.status === 'failed'">{{ t('ui.host.state.failed') }}</template><template v-else-if="m.status === 'not-applicable'">{{ t('ui.host.state.na') }}</template><template v-else>{{ t('ui.host.mod.notRequested') }}</template></span>
             </span>
           </div>
         </div>
@@ -391,26 +387,26 @@
         <!-- Excluidas a propósito (decisión) y fallidas (hueco del informe), por separado. -->
         <div class="scope-detail" v-show="scopeOpen && escaneoTrivy">
           <div class="scope-detail-block" v-if="excluidasAProposito.length">
-            <div class="scope-detail-title">Excluidas a propósito ({{ excluidasAProposito.length }})</div>
+            <div class="scope-detail-title">{{ t('ui.host.scope.exclPurpose', {n: excluidasAProposito.length}) }}</div>
             <div class="scope-detail-item" v-for="(s, i) in excluidasAProposito" :key="'c-' + i">
               <code>{{ s.name }}</code> — {{ s.reason }}
             </div>
             <div class="scope-detail-note">
-              Solo contienen ficheros temporales o descargados. No hay nada que actualizar en ellas.
+              {{ t('ui.host.scope.exclNote') }}
             </div>
           </div>
           <div class="scope-detail-block" v-if="excluidasPorError.length">
-            <div class="scope-detail-title warn">No se han podido analizar ({{ excluidasPorError.length }})</div>
+            <div class="scope-detail-title warn">{{ t('ui.host.scope.errTitle', {n: excluidasPorError.length}) }}</div>
             <div class="scope-detail-item" v-for="(s, i) in excluidasPorError" :key="'e-' + i">
               <code>{{ s.name }}</code> — {{ motivoCorto(s.reason) }}
-              <span v-if="s.durationMs"> (tras {{ formatearDuracion(s.durationMs) }})</span>
+              <span v-if="s.durationMs"> {{ t('ui.host.scope.after', {d: formatearDuracion(s.durationMs)}) }}</span>
             </div>
             <div class="scope-detail-note warn">
-              Su contenido NO está incluido en este informe.
+              {{ t('ui.host.scope.errNote') }}
             </div>
           </div>
           <div class="scope-detail-block" v-if="carpetasAnalizadas.length">
-            <div class="scope-detail-title">Analizadas ({{ carpetasAnalizadas.length }})</div>
+            <div class="scope-detail-title">{{ t('ui.host.scope.doneTitle', {n: carpetasAnalizadas.length}) }}</div>
             <div class="scope-detail-item scope-detail-flow">
               <code v-for="(s, i) in carpetasAnalizadas" :key="'s-' + i">{{ s.name }}</code>
             </div>
@@ -423,7 +419,7 @@
 
         <!-- Donut SVG puro -->
         <div class="chart-card">
-          <div class="chart-title">Distribución por Severidad</div>
+          <div class="chart-title">{{ t('ui.host.chart.sev') }}</div>
           <div class="donut-wrap">
             <svg class="donut-svg" viewBox="0 0 140 140">
               <!-- track -->
@@ -436,7 +432,7 @@
                       :stroke-dashoffset="seg.dashoffset"></circle>
               <!-- El anillo mezcla todas las severidades; el número central cuenta solo los accionables. -->
               <text x="70" y="65" text-anchor="middle" class="donut-total">{{ aRevisar.total }}</text>
-              <text x="70" y="79" text-anchor="middle" class="donut-sub">de {{ totalHallazgos }} · a revisar</text>
+              <text x="70" y="79" text-anchor="middle" class="donut-sub">{{ t('ui.host.chart.donutSub', {n: totalHallazgos}) }}</text>
             </svg>
             <div class="donut-legend">
               <div class="legend-item" v-for="seg in segmentosDonut" :key="'leg-'+seg.key">
@@ -450,7 +446,7 @@
 
         <!-- Barras horizontales por categoría -->
         <div class="chart-card">
-          <div class="chart-title">Hallazgos por Categoría</div>
+          <div class="chart-title">{{ t('ui.host.chart.cat') }}</div>
           <div class="hbar-list">
             <div class="hbar-item" v-for="bar in barrasCategoria" :key="bar.key">
               <span class="hbar-label">{{ bar.label }}</span>
@@ -471,12 +467,12 @@
         <!-- RAM -->
         <div class="metric-card" v-if="datosRam">
           <div class="metric-header">
-            <span class="metric-title">Memoria RAM</span>
+            <span class="metric-title">{{ t('ui.host.m.ram') }}</span>
             <svg class="icon"><use :href="iconoRam()"></use></svg>
           </div>
           <div class="ram-macos-note" v-if="datosRam.platform === 'darwin'">
             <svg class="icon icon-sm"><use href="#lca-i-shield"></use></svg>
-            Gestión unificada macOS — memoria compartida
+            {{ t('ui.host.m.macNote') }}
           </div>
           <div class="metric-bar-section">
             <div class="metric-figure">
@@ -487,11 +483,11 @@
             </div>
             <div class="metric-foot">
               <div class="metric-foot-item" v-if="datosRam.pct !== null">
-                <span class="metric-foot-key">En uso</span>
+                <span class="metric-foot-key">{{ t('ui.host.m.inUse') }}</span>
                 <span class="metric-foot-val">{{ datosRam.pct }}%</span>
               </div>
               <div class="metric-foot-item">
-                <span class="metric-foot-key">Total</span>
+                <span class="metric-foot-key">{{ t('ui.host.m.total') }}</span>
                 <span class="metric-foot-val">{{ datosRam.totalGiB }} GiB</span>
               </div>
             </div>
@@ -501,7 +497,7 @@
         <!-- CPU -->
         <div class="metric-card" v-if="datosCpu">
           <div class="metric-header">
-            <span class="metric-title">Carga de CPU</span>
+            <span class="metric-title">{{ t('ui.host.m.cpu') }}</span>
             <svg class="icon"><use href="#lca-i-cpu"></use></svg>
           </div>
           <div class="metric-bar-section">
@@ -527,17 +523,17 @@
             </div>
             <div class="metric-foot">
               <div class="metric-foot-item" v-if="datosCpu.loadAvg">
-                <span class="metric-foot-key">Estimación</span>
-                <span class="metric-foot-val">load avg 1m vs. {{ datosCpu.cores }} núcleos</span>
+                <span class="metric-foot-key">{{ t('ui.host.m.estimate') }}</span>
+                <span class="metric-foot-val">{{ t('ui.host.m.loadVs', {cores: datosCpu.cores}) }}</span>
               </div>
               <div class="metric-foot-item" v-else>
-                <span class="metric-foot-key">Medición</span>
-                <span class="metric-foot-val" v-if="datosCpu.usagePercent !== null">uso durante {{ datosCpu.muestraS }} s</span>
-                <span class="metric-foot-val" v-else>No se pudo medir</span>
+                <span class="metric-foot-key">{{ t('ui.host.m.measure') }}</span>
+                <span class="metric-foot-val" v-if="datosCpu.usagePercent !== null">{{ t('ui.host.m.usageFor', {s: datosCpu.muestraS}) }}</span>
+                <span class="metric-foot-val" v-else>{{ t('ui.host.m.cantMeasure') }}</span>
               </div>
               <div class="metric-foot-item">
-                <span class="metric-foot-key">Procesador</span>
-                <span class="metric-foot-val">{{ datosCpu.cores }} núcleos · {{ datosCpu.model }}</span>
+                <span class="metric-foot-key">{{ t('ui.host.m.processor') }}</span>
+                <span class="metric-foot-val">{{ t('ui.host.m.coresModel', {cores: datosCpu.cores, model: datosCpu.model}) }}</span>
               </div>
             </div>
             <div class="cpu-loads" v-if="datosCpu.loadAvg">
@@ -560,7 +556,7 @@
         <!-- Disco: la misma anatomía, repetida por partición. -->
         <div class="metric-card" v-if="datosDisco && datosDisco.length > 0">
           <div class="metric-header">
-            <span class="metric-title">Almacenamiento</span>
+            <span class="metric-title">{{ t('ui.host.m.storage') }}</span>
             <svg class="icon"><use href="#lca-i-disk"></use></svg>
           </div>
           <div class="disk-parts-container">
@@ -576,11 +572,11 @@
               </div>
               <div class="metric-foot">
                 <div class="metric-foot-item">
-                  <span class="metric-foot-key">Usados</span>
+                  <span class="metric-foot-key">{{ t('ui.host.m.used') }}</span>
                   <span class="metric-foot-val">{{ p.usedGB }} GB</span>
                 </div>
                 <div class="metric-foot-item">
-                  <span class="metric-foot-key">Libres</span>
+                  <span class="metric-foot-key">{{ t('ui.host.m.free') }}</span>
                   <span class="metric-foot-val">{{ p.freeGB }} GB</span>
                 </div>
               </div>
@@ -592,13 +588,13 @@
       <!-- ══ FINDINGS ══ -->
       <div class="findings-section">
         <div class="section-header">
-          <span class="section-title">Hallazgos de Seguridad</span>
+          <span class="section-title">{{ t('ui.host.f.title') }}</span>
           <!-- Accionables e informativos por separado; las cifras las decide el backend (summary). -->
           <span class="section-pills">
-            <span class="pill pill-action" v-if="aRevisar.total > 0">{{ aRevisar.total }} requieren tu atención</span>
-            <span class="pill pill-calm" v-else>Nada que arreglar</span>
-            <span class="pill" v-if="informativos.total > 0">{{ informativos.total }} informativos</span>
-            <span class="pill">{{ gruposActivos }} categorías</span>
+            <span class="pill pill-action" v-if="aRevisar.total > 0">{{ tn('ui.host.needAttention', aRevisar.total, {n: aRevisar.total}) }}</span>
+            <span class="pill pill-calm" v-else>{{ t('ui.host.nothingToFix') }}</span>
+            <span class="pill" v-if="informativos.total > 0">{{ t('ui.host.f.nInfo', {n: informativos.total}) }}</span>
+            <span class="pill">{{ t('ui.host.f.nCats', {n: gruposActivos}) }}</span>
           </span>
         </div>
 
@@ -618,7 +614,7 @@
                 <div class="finding-row" @click="alternarHallazgo(g.key + '-' + fi)">
                   <!-- Declarado: el CVSS no describe este equipo, así que no se pinta su severidad en la fila. -->
                   <span v-if="esDeclarado(f)" class="origin-badge declared"
-                        title="Versión anotada en un fichero de dependencias. No hay software instalado con esa versión en tu equipo.">Declarado</span>
+                        :title="t('ui.host.f.declTitle')">{{ t('ui.host.f.declared') }}</span>
                   <template v-else>
                     <span class="sev-badge" :class="claseSeveridad(f.severity)">{{ etiquetaSeveridad(f.severity) }}</span>
                     <!-- Sin píldora "Instalado": es el caso por defecto; solo se marca la excepción. -->
@@ -626,7 +622,7 @@
                   <!-- La subcategoría (grupo de control de Lynis) gana a la categoría cuando existe. -->
                   <span class="cat-badge">{{ f.subcategory || etiquetaCategoria(f.category) }}</span>
                   <span class="finding-title">{{ f.title }}</span>
-                  <span v-if="esDeclarado(f)" class="finding-note">anotado en un lockfile · nada que actualizar</span>
+                  <span v-if="esDeclarado(f)" class="finding-note">{{ t('ui.host.f.declNote') }}</span>
                   <!-- La clase contiene "chevron" para que el toggle del export también gire la flecha. -->
                   <svg class="icon icon-sm finding-chevron" :class="{open: openFindings[g.key + '-' + fi]}"><use href="#lca-i-chevron"></use></svg>
                 </div>
@@ -634,26 +630,26 @@
                   <div class="detail-stack" v-if="f.evidence || f.fix">
                     <!-- La evidencia se muestra aunque no haya fix. -->
                     <div class="detail-col" v-if="f.evidence">
-                      <div class="detail-col-title">Evidencia</div>
+                      <div class="detail-col-title">{{ t('ui.host.f.evidence') }}</div>
                       <pre class="detail-evidence">{{ formatearEvidencia(f.evidence) }}</pre>
 
                       <!-- Tira de metadatos: datos estructurados de Trivy (findings CVE) -->
                       <div v-if="tieneMeta(f)" class="meta-strip">
                         <div v-if="f.pkg" class="meta-cell">
-                          <span class="meta-label"><svg class="icon icon-sm"><use href="#lca-i-package"></use></svg> Paquete</span>
+                          <span class="meta-label"><svg class="icon icon-sm"><use href="#lca-i-package"></use></svg>{{ t('ui.host.f.package') }}</span>
                           <span class="meta-value">{{ f.pkg }}</span>
                         </div>
                         <div v-if="f.installedVersion" class="meta-cell">
-                          <span class="meta-label"><svg class="icon icon-sm"><use href="#lca-i-tag"></use></svg> Instalada</span>
+                          <span class="meta-label"><svg class="icon icon-sm"><use href="#lca-i-tag"></use></svg>{{ t('ui.host.f.installed') }}</span>
                           <span class="meta-value meta-mono">{{ f.installedVersion }}</span>
                         </div>
                         <div v-if="f.fixedVersion" class="meta-cell">
-                          <span class="meta-label"><svg class="icon icon-sm"><use href="#lca-i-check"></use></svg> Corregida</span>
+                          <span class="meta-label"><svg class="icon icon-sm"><use href="#lca-i-check"></use></svg>{{ t('ui.host.f.fixed') }}</span>
                           <span class="meta-value meta-mono meta-fixed">{{ f.fixedVersion }}</span>
                         </div>
                         <div v-else-if="f.pkg" class="meta-cell">
-                          <span class="meta-label"><svg class="icon icon-sm"><use href="#lca-i-check"></use></svg> Corregida</span>
-                          <span class="meta-value meta-nofix">sin parche</span>
+                          <span class="meta-label"><svg class="icon icon-sm"><use href="#lca-i-check"></use></svg>{{ t('ui.host.f.fixed') }}</span>
+                          <span class="meta-value meta-nofix">{{ t('ui.host.f.noPatch') }}</span>
                         </div>
                         <div v-if="f.cvss != null" class="meta-cell">
                           <span class="meta-label"><svg class="icon icon-sm"><use href="#lca-i-gauge"></use></svg> CVSS</span>
@@ -668,43 +664,43 @@
                         </div>
                         <!-- Metadatos de control (Lynis): el código va como dato secundario. -->
                         <div v-if="f.control" class="meta-cell">
-                          <span class="meta-label"><svg class="icon icon-sm"><use href="#lca-i-tag"></use></svg> Control Lynis</span>
+                          <span class="meta-label"><svg class="icon icon-sm"><use href="#lca-i-tag"></use></svg>{{ t('ui.host.f.lynisControl') }}</span>
                           <span class="meta-value meta-mono">{{ f.control }}</span>
                         </div>
                         <div v-if="f.lynisType" class="meta-cell">
-                          <span class="meta-label"><svg class="icon icon-sm"><use href="#lca-i-alert"></use></svg> Tipo</span>
+                          <span class="meta-label"><svg class="icon icon-sm"><use href="#lca-i-alert"></use></svg>{{ t('ui.host.f.type') }}</span>
                           <span class="meta-value">{{ etiquetaTipoLynis(f) }}</span>
                         </div>
                         <div v-if="f.detail" class="meta-cell">
-                          <span class="meta-label"><svg class="icon icon-sm"><use href="#lca-i-search"></use></svg> Detalle</span>
+                          <span class="meta-label"><svg class="icon icon-sm"><use href="#lca-i-search"></use></svg>{{ t('ui.host.f.detail') }}</span>
                           <span class="meta-value meta-mono">{{ f.detail }}</span>
                         </div>
                         <div v-if="f.actionType === 'reboot'" class="meta-cell">
-                          <span class="meta-label"><svg class="icon icon-sm"><use href="#lca-i-refresh"></use></svg> Requiere</span>
-                          <span class="meta-value">Reiniciar el equipo</span>
+                          <span class="meta-label"><svg class="icon icon-sm"><use href="#lca-i-refresh"></use></svg>{{ t('ui.host.f.requires') }}</span>
+                          <span class="meta-value">{{ t('ui.host.f.reboot') }}</span>
                         </div>
                         <!-- Lynis no puntúa sus controles: se indica que el nivel lo pone LoCoAudit. -->
                         <div v-if="f.severitySource === 'locoaudit'" class="meta-cell"
-                             title="Lynis no asigna severidad a sus controles. Este nivel lo establece LoCoAudit según el tipo de control (AUTH, FIRE, NETW…) y según si es un aviso o una sugerencia.">
-                          <span class="meta-label"><svg class="icon icon-sm"><use href="#lca-i-scale"></use></svg> Severidad</span>
+                             :title="t('ui.host.f.sevTitle')">
+                          <span class="meta-label"><svg class="icon icon-sm"><use href="#lca-i-scale"></use></svg>{{ t('ui.host.f.severity') }}</span>
                           <span class="meta-value">
                             {{ etiquetaSeveridad(f.severity) }}
-                            <span class="meta-muted">· criterio de LoCoAudit</span>
+                            <span class="meta-muted">{{ t('ui.host.f.criterion') }}</span>
                           </span>
                         </div>
                         <div class="meta-cell">
-                          <span class="meta-label"><svg class="icon icon-sm"><use href="#lca-i-search"></use></svg> Fuente</span>
+                          <span class="meta-label"><svg class="icon icon-sm"><use href="#lca-i-search"></use></svg>{{ t('ui.host.f.source') }}</span>
                           <span class="meta-value">{{ etiquetaOrigen(f.source) }}</span>
                         </div>
                         <div class="meta-cell">
                           <span class="meta-label"><svg class="icon icon-sm"><use href="#lca-i-link"></use></svg> Advisory</span>
-                          <a v-if="f.primaryUrl" class="meta-value meta-link" :href="f.primaryUrl" target="_blank" rel="noopener">{{ f.advisoryLabel || 'Ver' }} <svg class="icon icon-sm"><use href="#lca-i-external"></use></svg></a>
-                          <span v-else class="meta-value meta-muted" title="Trivy no aporta una URL pública fiable para este hallazgo">no disponible</span>
+                          <a v-if="f.primaryUrl" class="meta-value meta-link" :href="f.primaryUrl" target="_blank" rel="noopener">{{ f.advisoryLabel || t('ui.host.f.view') }} <svg class="icon icon-sm"><use href="#lca-i-external"></use></svg></a>
+                          <span v-else class="meta-value meta-muted" :title="t('ui.host.f.noUrlTitle')">{{ t('ui.host.f.unavailable') }}</span>
                         </div>
                       </div>
                     </div>
                     <div class="detail-col" v-if="f.fix">
-                      <div class="detail-col-title">Resolución</div>
+                      <div class="detail-col-title">{{ t('ui.host.f.resolution') }}</div>
                       <!-- Una rama por alternativa excluyente; dentro de cada rama, pasos en orden (<ol>). -->
                       <template v-if="!f.isCommand">
                         <!-- v-for sobre un array de un elemento: parsea el fix una sola vez. -->
@@ -724,7 +720,7 @@
                                   <button @click.stop="copiarComando(st.cmd)"
                                           :class="{ copied: copiedKey === st.cmd }"
                                           class="command-btn">
-                                    <svg class="icon icon-sm" v-if="copiedKey === st.cmd"><use href="#lca-i-check"></use></svg><template v-if="copiedKey === st.cmd"> Copiado</template><template v-else>Copiar</template>
+                                    <svg class="icon icon-sm" v-if="copiedKey === st.cmd"><use href="#lca-i-check"></use></svg><template v-if="copiedKey === st.cmd">{{ t('ui.host.f.copied') }}</template><template v-else>{{ t('ui.host.f.copy') }}</template>
                                   </button>
                                 </span>
                               </li>
@@ -734,36 +730,36 @@
                         </div>
                       </template>
                       <p v-if="f.isCommand" class="cmd-intro">
-                        Comando sugerido<span class="cmd-origin">{{ etiquetaOrigen(f.source) }}</span>:
+                        {{ t('ui.host.f.suggestedCmd') }}<span class="cmd-origin">{{ etiquetaOrigen(f.source) }}</span>:
                       </p>
                       <div v-if="f.isCommand" class="command-box">
                         <code class="command-text">{{ f.command || f.fix }}</code>
                         <button @click.stop="copiarComando(f.command || f.fix)"
                                 :class="{ copied: copiedKey === (f.command || f.fix) }"
                                 class="command-btn">
-                          <svg class="icon icon-sm" v-if="copiedKey === (f.command || f.fix)"><use href="#lca-i-check"></use></svg><template v-if="copiedKey === (f.command || f.fix)"> Copiado</template><template v-else>Copiar</template>
+                          <svg class="icon icon-sm" v-if="copiedKey === (f.command || f.fix)"><use href="#lca-i-check"></use></svg><template v-if="copiedKey === (f.command || f.fix)">{{ t('ui.host.f.copied') }}</template><template v-else>{{ t('ui.host.f.copy') }}</template>
                         </button>
                       </div>
                       <p v-if="notaSolucion(f)" class="cmd-note">{{ notaSolucion(f) }}</p>
                       <!-- Una sola nota neutra por ficha; el ámbar se reserva para la severidad Media. -->
                       <div v-if="solucionConComando(f)" class="cmd-note cmd-note-safety">
                         <svg class="icon icon-sm"><use href="#lca-i-shield"></use></svg>
-                        <span>LoCoAudit no ejecuta estos comandos: cópialos y revísalos antes de ejecutarlos.<template v-if="solucionConSudo(f)"> Requieren privilegios de administrador.</template></span>
+                        <span>{{ t('ui.host.f.safety') }}<template v-if="solucionConSudo(f)">{{ t('ui.host.f.sudo') }}</template></span>
                       </div>
                     </div>
                   </div>
                   <!-- Sin pasos: tres textos distintos, porque "no requiere acción" no siempre es cierto. -->
                   <div v-if="!f.fix" class="nofix-note">
                     <template v-if="f.noAction">
-                      Este hallazgo es informativo. No requiere acción inmediata.
+                      {{ t('ui.host.f.infoNoAction') }}
                     </template>
                     <template v-else-if="f.primaryUrl">
-                      LoCoAudit no tiene un paso concreto para este control.
-                      <a :href="f.primaryUrl" target="_blank" rel="noopener">Consulta su ficha oficial <svg class="icon icon-sm"><use href="#lca-i-external"></use></svg></a>
+                      {{ t('ui.host.f.noStep') }}
+                      <a :href="f.primaryUrl" target="_blank" rel="noopener">{{ t('ui.host.f.officialPage') }} <svg class="icon icon-sm"><use href="#lca-i-external"></use></svg></a>
                     </template>
                     <template v-else>
                       <!-- Informativos nativos (CPU, memoria, disco...): aquí "no requiere acción" sí es cierto. -->
-                      Este hallazgo es informativo. No requiere acción inmediata.
+                      {{ t('ui.host.f.infoNoAction') }}
                     </template>
                   </div>
 
@@ -771,13 +767,13 @@
                   <div class="lca-chat-wrap" v-if="llmAvailable === true">
                     <button class="ai-ask-btn" @click.stop="alternarChat(claveChat(f, g.key, fi), f)">
                       <svg class="icon icon-sm"><use href="#lca-i-sparkles"></use></svg>
-                      <template v-if="chatOpen[claveChat(f, g.key, fi)]"> Cerrar asistente</template><template v-else> Preguntar a la IA</template>
+                      <template v-if="chatOpen[claveChat(f, g.key, fi)]">{{ t('ui.host.chat.close') }}</template><template v-else>{{ t('ui.host.chat.ask') }}</template>
                     </button>
                     <div class="lca-chat" v-if="chatOpen[claveChat(f, g.key, fi)]">
                       <!-- Cabecera con el modelo, para saber quién ha escrito la respuesta. -->
                       <div class="lca-chat-head">
                         <svg class="icon icon-sm"><use href="#lca-i-sparkles"></use></svg>
-                        <span class="lca-chat-head-title">Asistente</span>
+                        <span class="lca-chat-head-title">{{ t('ui.host.chat.assistant') }}</span>
                         <span class="lca-chat-model" v-if="llmModel">{{ llmModel }}</span>
                       </div>
                       <div class="lca-chat-msgs">
@@ -791,7 +787,7 @@
                                 <button @click.stop="copiarComando(seg.code)"
                                         :class="{ copied: copiedKey === seg.code }"
                                         class="command-btn">
-                                  <svg class="icon icon-sm" v-if="copiedKey === seg.code"><use href="#lca-i-check"></use></svg><template v-if="copiedKey === seg.code"> Copiado</template><template v-else>Copiar</template>
+                                  <svg class="icon icon-sm" v-if="copiedKey === seg.code"><use href="#lca-i-check"></use></svg><template v-if="copiedKey === seg.code">{{ t('ui.host.f.copied') }}</template><template v-else>{{ t('ui.host.f.copy') }}</template>
                                 </button>
                               </div>
                             </template>
@@ -805,18 +801,17 @@
                       </div>
                       <div class="lca-chat-input">
                         <input type="text" v-model="chatInput[claveChat(f, g.key, fi)]"
-                               placeholder="Escribe tu pregunta…"
+                               :placeholder="t('ui.host.chat.placeholder')"
                                :disabled="chatLoading[claveChat(f, g.key, fi)]"
                                @keydown.enter.prevent="enviarChat(claveChat(f, g.key, fi), f)">
                         <button class="chat-send-btn"
                                 :disabled="chatLoading[claveChat(f, g.key, fi)]"
-                                @click.stop="enviarChat(claveChat(f, g.key, fi), f)">Enviar</button>
+                                @click.stop="enviarChat(claveChat(f, g.key, fi), f)">{{ t('ui.host.chat.send') }}</button>
                       </div>
                       <!-- El aviso va al pie y no en un modal: se lee después de la
                            respuesta, que es cuando el usuario decide si actuar. -->
                       <div class="lca-chat-foot">
-                        Un modelo de lenguaje puede equivocarse. Contrasta lo que te diga
-                        con la evidencia del hallazgo antes de ejecutar nada.
+                        {{ t('ui.host.chat.disclaimer') }}
                       </div>
                     </div>
                   </div>
@@ -829,15 +824,15 @@
               <div v-if="g.key === 'system-logs' && eventosSeguridad" class="seclog">
 
                 <!-- (a) Intentos de acceso — SSH OK/fallido, sudo, su, logins -->
-                <div class="seclog-title">Intentos de acceso (últimas {{ eventosSeguridad.windowHours }} h)</div>
+                <div class="seclog-title">{{ t('ui.host.log.attempts', {h: eventosSeguridad.windowHours}) }}</div>
                 <div v-if="eventosAcceso.length === 0" class="seclog-empty">
-                  Sin intentos en la ventana analizada ({{ eventosSeguridad.windowHours }} h).
+                  {{ t('ui.host.log.noAttempts', {h: eventosSeguridad.windowHours}) }}
                 </div>
                 <div v-else>
                   <div class="seclog-table-wrap">
                     <table class="seclog-table">
                       <thead>
-                        <tr><th>Hora</th><th>Tipo</th><th>Usuario</th><th>Origen</th><th>Detalle</th></tr>
+                        <tr><th>{{ t('ui.host.log.time') }}</th><th>{{ t('ui.host.log.type') }}</th><th>{{ t('ui.host.log.user') }}</th><th>{{ t('ui.host.log.origin') }}</th><th>{{ t('ui.host.log.detail') }}</th></tr>
                       </thead>
                       <tbody>
                         <tr v-for="(ev, ei) in eventosAcceso" :key="'acc-' + ei">
@@ -851,24 +846,22 @@
                     </table>
                   </div>
                   <div v-if="eventosSeguridad.truncated" class="seclog-truncated">
-                    Mostrando los {{ eventosSeguridad.events.length }} eventos más recientes.
+                    {{ t('ui.host.log.showing', {n: eventosSeguridad.events.length}) }}
                   </div>
                 </div>
 
                 <!-- (b) Sesiones activas ahora (`who`); la hora es la de inicio de sesión. -->
-                <div class="seclog-title seclog-title-sessions">Sesiones activas ahora</div>
+                <div class="seclog-title seclog-title-sessions">{{ t('ui.host.log.sessions') }}</div>
                 <div v-if="eventosSesion.length === 0" class="seclog-empty">
-                  <template v-if="sesionesRevisadas">Sin sesiones remotas activas.</template>
+                  <template v-if="sesionesRevisadas">{{ t('ui.host.log.noSessions') }}</template>
                   <template v-else>
-                    No se ha podido comprobar quién tiene la sesión abierta: este
-                    equipo no dispone de la herramienta que lo consulta. La lista
-                    vacía no significa que no haya nadie conectado.
+                    {{ t('ui.host.log.sessionsUnknown') }}
                   </template>
                 </div>
                 <div v-else class="seclog-table-wrap">
                   <table class="seclog-table">
                     <thead>
-                      <tr><th>Inicio de sesión</th><th>Tipo</th><th>Usuario</th><th>Origen</th><th>Detalle</th></tr>
+                      <tr><th>{{ t('ui.host.log.login') }}</th><th>{{ t('ui.host.log.type') }}</th><th>{{ t('ui.host.log.user') }}</th><th>{{ t('ui.host.log.origin') }}</th><th>{{ t('ui.host.log.detail') }}</th></tr>
                     </thead>
                     <tbody>
                       <tr v-for="(ev, ei) in eventosSesion" :key="'ses-' + ei">
@@ -890,27 +883,27 @@
         <div v-if="grupos.filter(function(g){ return g.items.length > 0; }).length === 0"
              class="lca-state-center lca-state-inline">
           <svg class="icon icon-xl lca-state-ico"><use href="#lca-i-check-circle"></use></svg>
-          <h3 class="lca-state-title">¡Sin hallazgos!</h3>
-          <p class="lca-state-desc">No se encontraron problemas en esta auditoría.</p>
+          <h3 class="lca-state-title">{{ t('ui.host.f.none') }}</h3>
+          <p class="lca-state-desc">{{ t('ui.host.f.noneDesc') }}</p>
         </div>
       </div>
 
       <!-- Pie: herramienta, fuentes y marca temporal, con las versiones ya mostradas arriba. -->
       <div class="report-foot" v-if="auditData.scanMeta">
         <div class="report-foot-item">
-          <span class="report-foot-key">Herramienta</span>
-          <span class="report-foot-val">LoCoAudit · auditoría de host</span>
+          <span class="report-foot-key">{{ t('ui.host.foot.tool') }}</span>
+          <span class="report-foot-val">{{ t('ui.host.foot.toolVal') }}</span>
         </div>
         <div class="report-foot-item" v-if="herramientas">
-          <span class="report-foot-key">Fuentes</span>
+          <span class="report-foot-key">{{ t('ui.host.foot.sources') }}</span>
           <span class="report-foot-val">{{ herramientas }}</span>
         </div>
         <div class="report-foot-item" v-if="(auditData.scanMeta.modulesRun || []).length">
-          <span class="report-foot-key">Módulos</span>
+          <span class="report-foot-key">{{ t('ui.host.meta.modules') }}</span>
           <span class="report-foot-val">{{ (auditData.scanMeta.modulesRun || []).join(', ') }}</span>
         </div>
         <div class="report-foot-item">
-          <span class="report-foot-key">Generado</span>
+          <span class="report-foot-key">{{ t('ui.host.foot.generated') }}</span>
           <span class="report-foot-val">{{ horaEscaneo }}</span>
         </div>
       </div>
@@ -921,6 +914,8 @@
 
 <script>
 export default {
+  /*LCA:I18N:START*/LCA_I18N: {"en":{"ui.host.aOfB":"{a} of {b}","ui.host.cat.cpu":"Processor (CPU)","ui.host.cat.disk":"Storage","ui.host.cat.memory":"RAM","ui.host.cat.misconfig":"Project configuration","ui.host.cat.network":"Network & Firewall","ui.host.cat.other":"Other","ui.host.cat.secret":"Secrets in files","ui.host.cat.system":"System & Updates","ui.host.cat.system-logs":"System Logs","ui.host.cat.vulnerability":"Vulnerabilities","ui.host.catShort.disk":"Disk","ui.host.catShort.logs":"Logs","ui.host.catShort.misconfig":"Config.","ui.host.catShort.network":"Network","ui.host.catShort.other":"Other","ui.host.catShort.secret":"Secret","ui.host.catShort.system":"System","ui.host.catShort.vulnerability":"Vulnerab.","ui.host.chart.cat":"Findings by Category","ui.host.chart.donutSub":"of {n} · to review","ui.host.chart.sev":"Distribution by Severity","ui.host.chat.ask":" Ask the AI","ui.host.chat.assistant":"Assistant","ui.host.chat.close":" Close assistant","ui.host.chat.disclaimer":"A language model can be wrong. Check what it tells you against the finding's evidence before running anything.","ui.host.chat.placeholder":"Type your question…","ui.host.chat.preset":"Explain this finding in simple terms: what it means, why it matters and how I fix it.","ui.host.chat.send":"Send","ui.host.chat.unknownError":"Unknown assistant error.","ui.host.chat.unreachable":"Could not reach the assistant: {msg}","ui.host.clean.title":"There is nothing for you to fix on your machine","ui.host.disabledNote.one":"{n} check was not run because you disabled it:","ui.host.disabledNote.other":"{n} checks were not run because you disabled them:","ui.host.dl.html":"Download HTML report (printable to PDF)","ui.host.dl.json":"Download JSON data","ui.host.ev.logonFailed":"Login failed","ui.host.ev.logonPrivileged":"Admin account","ui.host.ev.logonRemote":"Remote login","ui.host.ev.session":"Session","ui.host.ev.sshFailed":"SSH failed","ui.host.ev.sudoFailed":"sudo failed","ui.host.excl.a":"No findings appearing for","ui.host.excl.b":"does not mean it is clean: it means it could not be checked.","ui.host.excl.title":"Part of your home folder could not be analyzed","ui.host.eyebrow":"LoCoAudit · Host audit","ui.host.f.copied":" Copied","ui.host.f.copy":"Copy","ui.host.f.criterion":"· LoCoAudit's criterion","ui.host.f.declNote":"noted in a lockfile · nothing to update","ui.host.f.declTitle":"Version noted in a dependency file. No software with that version is installed on your machine.","ui.host.f.declared":"Declared","ui.host.f.detail":" Detail","ui.host.f.evidence":"Evidence","ui.host.f.fixed":" Fixed","ui.host.f.infoNoAction":"This finding is informational. It requires no immediate action.","ui.host.f.installed":" Installed","ui.host.f.lynisControl":" Lynis control","ui.host.f.nCats":"{n} categories","ui.host.f.nInfo":"{n} informational","ui.host.f.noPatch":"no patch","ui.host.f.noStep":"LoCoAudit has no specific step for this control.","ui.host.f.noUrlTitle":"Trivy does not provide a reliable public URL for this finding","ui.host.f.none":"No findings!","ui.host.f.noneDesc":"No problems were found in this audit.","ui.host.f.officialPage":"See its official page","ui.host.f.package":" Package","ui.host.f.reboot":"Restart the machine","ui.host.f.requires":" Requires","ui.host.f.resolution":"Resolution","ui.host.f.safety":"LoCoAudit does not run these commands: copy them and review them before running them.","ui.host.f.sevTitle":"Lynis does not assign severity to its controls. LoCoAudit sets this level based on the control type (AUTH, FIRE, NETW…) and on whether it is a warning or a suggestion.","ui.host.f.severity":" Severity","ui.host.f.source":" Source","ui.host.f.sudo":" They require administrator privileges.","ui.host.f.suggestedCmd":"Suggested command","ui.host.f.title":"Security Findings","ui.host.f.type":" Type","ui.host.f.unavailable":"not available","ui.host.f.view":"View","ui.host.filterBySev":"Filter by severity: {sev}","ui.host.foot.generated":"Generated","ui.host.foot.sources":"Sources","ui.host.foot.tool":"Tool","ui.host.foot.toolVal":"LoCoAudit · host audit","ui.host.gap.one":" check did not complete: these counts do not cover your whole machine.","ui.host.gap.other":" checks did not complete: these counts do not cover your whole machine.","ui.host.gauge.of":"out of 100","ui.host.idle.desc":"Press the start button in Node-RED to analyze your machine.","ui.host.idle.title":"Waiting for your machine's audit…","ui.host.info.label":"Informational","ui.host.info.sub":"For your information only","ui.host.info.title":"Findings that need no action on your part","ui.host.log.attempts":"Access attempts (last {h} h)","ui.host.log.detail":"Detail","ui.host.log.login":"Login time","ui.host.log.noAttempts":"No attempts in the analyzed window ({h} h).","ui.host.log.noSessions":"No active remote sessions.","ui.host.log.origin":"Origin","ui.host.log.sessions":"Active sessions now","ui.host.log.sessionsUnknown":"Could not check who has a session open: this machine does not have the tool that queries it. An empty list does not mean nobody is connected.","ui.host.log.showing":"Showing the {n} most recent events.","ui.host.log.time":"Time","ui.host.log.type":"Type","ui.host.log.user":"User","ui.host.lynis.controls":"{n} controls","ui.host.lynisType.suggestion":"Lynis suggestion","ui.host.lynisType.warning":"Lynis warning","ui.host.m.cantMeasure":"Could not be measured","ui.host.m.coresModel":"{cores} cores · {model}","ui.host.m.cpu":"CPU load","ui.host.m.estimate":"Estimate","ui.host.m.free":"Free","ui.host.m.inUse":"In use","ui.host.m.loadVs":"load avg 1m vs. {cores} cores","ui.host.m.macNote":"macOS unified memory management — shared memory","ui.host.m.measure":"Measurement","ui.host.m.processor":"Processor","ui.host.m.ram":"RAM","ui.host.m.storage":"Storage","ui.host.m.total":"Total","ui.host.m.usageFor":"usage over {s} s","ui.host.m.used":"Used","ui.host.meta.controls":"Controls","ui.host.meta.duration":"Duration","ui.host.meta.export":"Export","ui.host.meta.modules":"Modules","ui.host.meta.platform":"Platform","ui.host.meta.scan":"Scan","ui.host.meta.uptime":"Uptime","ui.host.meta.version":"Version","ui.host.mod.notRequested":"not requested","ui.host.mod.ok":"analyzed","ui.host.needAttention.one":"{n} needs your attention","ui.host.needAttention.other":"{n} need your attention","ui.host.nothingToFix":"Nothing to fix","ui.host.origin.lynis":"based on Lynis","ui.host.origin.native":"LoCoAudit recommendation","ui.host.origin.nmap":"based on Nmap detection","ui.host.origin.trivy":"based on Trivy's analysis","ui.host.partial.body.one":" check was attempted but could not be completed, so this conclusion does not cover your whole machine.","ui.host.partial.body.other":" checks were attempted but could not be completed, so this conclusion does not cover your whole machine.","ui.host.partial.reviewA":"Review the scope of the analysis","ui.host.partial.reviewB":"below: it says exactly what was checked and what was not. Zero findings in a check that did not run does not mean that part is clean; it means nobody looked at it.","ui.host.partial.titleA":"There is nothing to fix","ui.host.partial.titleB":"among what could be checked","ui.host.pkg.cause.generic":"Trivy analyzed this machine and did not recognize its package database{manager}. ","ui.host.pkg.cause.os":"Trivy read this machine as {family} \"{name}\", a version that is not in its security advisory database. This happens with Debian and Ubuntu derivatives, such as Kali or Linux Mint, and with development versions. ","ui.host.pkg.distroUses":" (your distribution uses {mgr})","ui.host.pkg.failed.body":"It was attempted but did not finish: {reason}.","ui.host.pkg.failed.noReason":"reason not available","ui.host.pkg.failed.title":"The system packages analysis failed","ui.host.pkg.failed.warning":"Your home folder was analyzed, and the findings below cover it. What is missing is the software installed by the system.","ui.host.pkg.mac.body":"macOS has no system package manager that Trivy can read. Homebrew installs your own software, not the operating system's. Your home folder was analyzed.","ui.host.pkg.mac.hint":"macOS security updates are managed by Apple: check them in System Settings → General → Software Update.","ui.host.pkg.mac.title":"System packages are not analyzed on macOS","ui.host.pkg.notrun.body":"The option is disabled in the node, so the software installed by the system is not included in this report. Whether Trivy can read this machine's packages can only be known by running it: Trivy's report is what says so, and here it was never requested.","ui.host.pkg.notrun.hint":"To include it, tick \"Also audit system packages\" again in the audit-host node configuration. It is enabled by default and takes several minutes.","ui.host.pkg.notrun.title":"Only your home folder was analyzed","ui.host.pkg.notrun.warning":"Not checked: that is not the same as being clean.","ui.host.pkg.pacmanTip":"Keep them up to date yourself with: sudo pacman -Syu","ui.host.pkg.requested":"You enabled it in the node configuration, but it could not be done.","ui.host.pkg.scanned.covers":"The report covers ","ui.host.pkg.scanned.coversFolder":"The report covers {folder}{sub} and ","ui.host.pkg.scanned.fullest":"This is the most complete coverage LoCoAudit can offer on this machine.","ui.host.pkg.scanned.osSoftware":"the software installed by the operating system","ui.host.pkg.scanned.subfolders":" ({n} subfolders)","ui.host.pkg.scanned.sys":"{n} system packages ({os}{version}, per Trivy)","ui.host.pkg.scanned.titleBoth":"Your home folder and the system packages were analyzed","ui.host.pkg.scanned.titleSys":"The system packages were analyzed","ui.host.pkg.theSystem":"the system","ui.host.pkg.unsupported.body":"Your home folder was analyzed and the findings below cover it, but all the software installed by the system was left out.","ui.host.pkg.unsupported.title":"System packages were not analyzed","ui.host.pkg.unsupported.warning":"This does not mean those packages are free of vulnerabilities: it means they could not be checked.","ui.host.pkg.win.body":"Trivy does not analyze software installed on Windows. Your user home folder was analyzed.","ui.host.pkg.win.hint":"Keep the system up to date with Windows Update and check your programs with: winget upgrade --all","ui.host.pkg.win.title":"System packages are not analyzed on Windows","ui.host.pkg.yourManager":"your package manager","ui.host.reason.agg.one":"There is \u003cstrong>1 summary\u003c/strong> of vulnerabilities that you cannot act on. Each one explains in its card what it is about and why there is nothing to do.","ui.host.reason.agg.other":"There are \u003cstrong>{n} summaries\u003c/strong> of vulnerabilities that you cannot act on. Each one explains in its card what it is about and why there is nothing to do.","ui.host.reason.inv.one":"There is \u003cstrong>1 informational finding\u003c/strong> about the state of your machine (processor, memory, storage, installed software). It is data, not a problem.","ui.host.reason.inv.other":"There are \u003cstrong>{n} informational findings\u003c/strong> about the state of your machine (processor, memory, storage, installed software). They are data, not problems.","ui.host.reason.listed":"They are listed so you know what is on your machine, not as pending tasks.","ui.host.risk.critical":"Critical Risk","ui.host.risk.high":"High Risk","ui.host.risk.info":"All good","ui.host.risk.low":"Low Risk","ui.host.risk.medium":"Moderate Risk","ui.host.scanning":"Analyzing your machine…","ui.host.scope.after":"(after {d})","ui.host.scope.analyzed":"analyzed","ui.host.scope.doneTitle":"Analyzed ({n})","ui.host.scope.durFolder":"Folder duration","ui.host.scope.durSystem":"System duration","ui.host.scope.errNote":"Their contents are NOT included in this report.","ui.host.scope.errTitle":"Could not be analyzed ({n})","ui.host.scope.exclNote":"They only contain temporary or downloaded files. There is nothing to update in them.","ui.host.scope.exclPurpose":"Deliberately excluded ({n})","ui.host.scope.excluded":"Excluded","ui.host.scope.folder":"Folder","ui.host.scope.hide":"Hide details","ui.host.scope.modules":"Analysis modules","ui.host.scope.nAnalyzed":"{n} analyzed","ui.host.scope.nPackages":"{n} packages","ui.host.scope.notAnalyzed":"not analyzed","ui.host.scope.perSource":"per {source}","ui.host.scope.show":"Show details","ui.host.scope.subfolders":"Subfolders analyzed","ui.host.scope.swinv":"Software inventory","ui.host.scope.syspkgs":"System packages","ui.host.scope.title":"Scope of the analysis","ui.host.scope.unanalyzed":"Not analyzed","ui.host.sev.critical":"Critical","ui.host.sev.high":"High","ui.host.sev.info":"Info","ui.host.sev.low":"Low","ui.host.sev.medium":"Medium","ui.host.sevsub.critical":"Immediate action","ui.host.sevsub.high":"Fix this week","ui.host.sevsub.low":"Optional","ui.host.sevsub.medium":"When you can","ui.host.simple.date":"Date:","ui.host.simple.duration":"Duration:","ui.host.simple.findings":"Findings:","ui.host.simple.generated":"Generated by LoCoAudit ·","ui.host.simple.h1":"LoCoAudit · {type} audit","ui.host.simple.none":"No findings.","ui.host.simple.th.evidence":"Evidence","ui.host.simple.th.fix":"Recommendation","ui.host.simple.th.origin":"Origin","ui.host.simple.th.severity":"Severity","ui.host.simple.th.title":"Title","ui.host.simple.type.default":"Audit","ui.host.simple.type.host":"Host","ui.host.simple.type.image":"Image","ui.host.simple.type.network":"Network","ui.host.state.disabled":"disabled","ui.host.state.failed":"could not run","ui.host.state.na":"not applicable","ui.host.sysnote.pending":"Your system has pending updates. Update it as a whole, not package by package, and restart if a new kernel is installed. Then audit again.","ui.host.sysnote.uptodate":"Your system is up to date. Vulnerabilities marked \"no fix\" do not have a patch from your distribution yet, so there is nothing more you can do than keep the system up to date.","ui.host.verdict.fair":"Needs improvement","ui.host.verdict.good":"Acceptable","ui.host.verdict.poor":"Poor","ui.report.copied":"Copied","ui.report.title.audit":"Audit","ui.report.title.host":"Host","ui.report.title.image":"Image","ui.report.title.network":"Network"},"es":{"ui.host.aOfB":"{a} de {b}","ui.host.cat.cpu":"Procesador (CPU)","ui.host.cat.disk":"Almacenamiento","ui.host.cat.memory":"Memoria RAM","ui.host.cat.misconfig":"Configuración de proyectos","ui.host.cat.network":"Red & Firewall","ui.host.cat.other":"Otros","ui.host.cat.secret":"Secretos en ficheros","ui.host.cat.system":"Sistema & Actualizaciones","ui.host.cat.system-logs":"Logs del sistema","ui.host.cat.vulnerability":"Vulnerabilidades","ui.host.catShort.disk":"Disco","ui.host.catShort.logs":"Logs","ui.host.catShort.misconfig":"Config.","ui.host.catShort.network":"Red","ui.host.catShort.other":"Otros","ui.host.catShort.secret":"Secreto","ui.host.catShort.system":"Sistema","ui.host.catShort.vulnerability":"Vulnerab.","ui.host.chart.cat":"Hallazgos por Categoría","ui.host.chart.donutSub":"de {n} · a revisar","ui.host.chart.sev":"Distribución por Severidad","ui.host.chat.ask":" Preguntar a la IA","ui.host.chat.assistant":"Asistente","ui.host.chat.close":" Cerrar asistente","ui.host.chat.disclaimer":"Un modelo de lenguaje puede equivocarse. Contrasta lo que te diga con la evidencia del hallazgo antes de ejecutar nada.","ui.host.chat.placeholder":"Escribe tu pregunta…","ui.host.chat.preset":"Explícame este hallazgo de forma sencilla: qué significa, por qué importa y cómo lo soluciono.","ui.host.chat.send":"Enviar","ui.host.chat.unknownError":"Error desconocido del asistente.","ui.host.chat.unreachable":"No se pudo contactar con el asistente: {msg}","ui.host.clean.title":"No hay nada que tengas que arreglar en tu equipo","ui.host.disabledNote.one":"{n} comprobación no se ha ejecutado porque la desactivaste:","ui.host.disabledNote.other":"{n} comprobaciones no se han ejecutado porque las desactivaste:","ui.host.dl.html":"Descargar informe HTML (imprimible a PDF)","ui.host.dl.json":"Descargar datos JSON","ui.host.ev.logonFailed":"Login fallido","ui.host.ev.logonPrivileged":"Cuenta admin","ui.host.ev.logonRemote":"Login remoto","ui.host.ev.session":"Sesión","ui.host.ev.sshFailed":"SSH fallido","ui.host.ev.sudoFailed":"sudo fallido","ui.host.excl.a":"Que no aparezca ningún hallazgo de","ui.host.excl.b":"no quiere decir que esté limpia: quiere decir que no se ha podido comprobar.","ui.host.excl.title":"Una parte de tu carpeta personal no se ha podido analizar","ui.host.eyebrow":"LoCoAudit · Auditoría de host","ui.host.f.copied":" Copiado","ui.host.f.copy":"Copiar","ui.host.f.criterion":"· criterio de LoCoAudit","ui.host.f.declNote":"anotado en un lockfile · nada que actualizar","ui.host.f.declTitle":"Versión anotada en un fichero de dependencias. No hay software instalado con esa versión en tu equipo.","ui.host.f.declared":"Declarado","ui.host.f.detail":" Detalle","ui.host.f.evidence":"Evidencia","ui.host.f.fixed":" Corregida","ui.host.f.infoNoAction":"Este hallazgo es informativo. No requiere acción inmediata.","ui.host.f.installed":" Instalada","ui.host.f.lynisControl":" Control Lynis","ui.host.f.nCats":"{n} categorías","ui.host.f.nInfo":"{n} informativos","ui.host.f.noPatch":"sin parche","ui.host.f.noStep":"LoCoAudit no tiene un paso concreto para este control.","ui.host.f.noUrlTitle":"Trivy no aporta una URL pública fiable para este hallazgo","ui.host.f.none":"¡Sin hallazgos!","ui.host.f.noneDesc":"No se encontraron problemas en esta auditoría.","ui.host.f.officialPage":"Consulta su ficha oficial","ui.host.f.package":" Paquete","ui.host.f.reboot":"Reiniciar el equipo","ui.host.f.requires":" Requiere","ui.host.f.resolution":"Resolución","ui.host.f.safety":"LoCoAudit no ejecuta estos comandos: cópialos y revísalos antes de ejecutarlos.","ui.host.f.sevTitle":"Lynis no asigna severidad a sus controles. Este nivel lo establece LoCoAudit según el tipo de control (AUTH, FIRE, NETW…) y según si es un aviso o una sugerencia.","ui.host.f.severity":" Severidad","ui.host.f.source":" Fuente","ui.host.f.sudo":" Requieren privilegios de administrador.","ui.host.f.suggestedCmd":"Comando sugerido","ui.host.f.title":"Hallazgos de Seguridad","ui.host.f.type":" Tipo","ui.host.f.unavailable":"no disponible","ui.host.f.view":"Ver","ui.host.filterBySev":"Filtrar por severidad {sev}","ui.host.foot.generated":"Generado","ui.host.foot.sources":"Fuentes","ui.host.foot.tool":"Herramienta","ui.host.foot.toolVal":"LoCoAudit · auditoría de host","ui.host.gap.one":" comprobación no se ha completado: estos recuentos no cubren todo tu equipo.","ui.host.gap.other":" comprobaciones no se han completado: estos recuentos no cubren todo tu equipo.","ui.host.gauge.of":"de 100","ui.host.idle.desc":"Pulsa el botón de inicio en Node-RED para analizar tu equipo.","ui.host.idle.title":"Esperando auditoría de tu equipo…","ui.host.info.label":"Informativos","ui.host.info.sub":"Solo para tu información","ui.host.info.title":"Hallazgos que no requieren ninguna acción por tu parte","ui.host.log.attempts":"Intentos de acceso (últimas {h} h)","ui.host.log.detail":"Detalle","ui.host.log.login":"Inicio de sesión","ui.host.log.noAttempts":"Sin intentos en la ventana analizada ({h} h).","ui.host.log.noSessions":"Sin sesiones remotas activas.","ui.host.log.origin":"Origen","ui.host.log.sessions":"Sesiones activas ahora","ui.host.log.sessionsUnknown":"No se ha podido comprobar quién tiene la sesión abierta: este equipo no dispone de la herramienta que lo consulta. La lista vacía no significa que no haya nadie conectado.","ui.host.log.showing":"Mostrando los {n} eventos más recientes.","ui.host.log.time":"Hora","ui.host.log.type":"Tipo","ui.host.log.user":"Usuario","ui.host.lynis.controls":"{n} controles","ui.host.lynisType.suggestion":"Sugerencia de Lynis","ui.host.lynisType.warning":"Aviso de Lynis","ui.host.m.cantMeasure":"No se pudo medir","ui.host.m.coresModel":"{cores} núcleos · {model}","ui.host.m.cpu":"Carga de CPU","ui.host.m.estimate":"Estimación","ui.host.m.free":"Libres","ui.host.m.inUse":"En uso","ui.host.m.loadVs":"load avg 1m vs. {cores} núcleos","ui.host.m.macNote":"Gestión unificada macOS — memoria compartida","ui.host.m.measure":"Medición","ui.host.m.processor":"Procesador","ui.host.m.ram":"Memoria RAM","ui.host.m.storage":"Almacenamiento","ui.host.m.total":"Total","ui.host.m.usageFor":"uso durante {s} s","ui.host.m.used":"Usados","ui.host.meta.controls":"Controles","ui.host.meta.duration":"Duración","ui.host.meta.export":"Exportar","ui.host.meta.modules":"Módulos","ui.host.meta.platform":"Plataforma","ui.host.meta.scan":"Análisis","ui.host.meta.uptime":"Activo","ui.host.meta.version":"Versión","ui.host.mod.notRequested":"no solicitado","ui.host.mod.ok":"analizado","ui.host.needAttention.one":"{n} requieren tu atención","ui.host.needAttention.other":"{n} requieren tu atención","ui.host.nothingToFix":"Nada que arreglar","ui.host.origin.lynis":"a partir de Lynis","ui.host.origin.native":"recomendación de LoCoAudit","ui.host.origin.nmap":"a partir de la detección de Nmap","ui.host.origin.trivy":"a partir del análisis de Trivy","ui.host.partial.body.one":" comprobación se ha intentado y no ha podido completarse, así que esta conclusión no cubre todo tu equipo.","ui.host.partial.body.other":" comprobaciones se han intentado y no han podido completarse, así que esta conclusión no cubre todo tu equipo.","ui.host.partial.reviewA":"Revisa el alcance del análisis","ui.host.partial.reviewB":"aquí debajo: dice exactamente qué se ha mirado y qué no. Cero hallazgos en una comprobación que no se ejecutó no significa que esa parte esté limpia, significa que nadie la ha mirado.","ui.host.partial.titleA":"No hay nada que arreglar","ui.host.partial.titleB":"entre lo que sí se ha podido comprobar","ui.host.pkg.cause.generic":"Trivy ha analizado este equipo y no ha reconocido su base de datos de paquetes{manager}. ","ui.host.pkg.cause.os":"Trivy ha leído este equipo como {family} «{name}», una versión que no está en su base de datos de avisos de seguridad. Pasa con las derivadas de Debian y Ubuntu, como Kali o Linux Mint, y con las versiones en desarrollo. ","ui.host.pkg.distroUses":" (tu distribución usa {mgr})","ui.host.pkg.failed.body":"Se intentó, pero no llegó a terminar: {reason}.","ui.host.pkg.failed.noReason":"motivo no disponible","ui.host.pkg.failed.title":"El análisis de los paquetes del sistema falló","ui.host.pkg.failed.warning":"Tu carpeta personal sí se ha analizado, y los hallazgos de abajo la cubren. Lo que falta es el software instalado por el sistema.","ui.host.pkg.mac.body":"macOS no tiene un gestor de paquetes de sistema que Trivy pueda leer. Homebrew instala software tuyo, no del sistema operativo. Se ha analizado tu carpeta personal.","ui.host.pkg.mac.hint":"Las actualizaciones de seguridad de macOS las gestiona Apple: revísalas en Ajustes del Sistema → General → Actualización de software.","ui.host.pkg.mac.title":"En macOS no se analizan los paquetes del sistema","ui.host.pkg.notrun.body":"La opción está desactivada en el nodo, así que el software instalado por el sistema no está incluido en este informe. Si Trivy sabe leer los paquetes de este equipo es algo que solo se puede saber ejecutándolo: el informe de Trivy es quien lo dice, y aquí no se ha llegado a pedir.","ui.host.pkg.notrun.hint":"Para incluirlo, vuelve a marcar «Auditar también los paquetes del sistema» en la configuración del nodo audit-host. Va activado por defecto y tarda varios minutos.","ui.host.pkg.notrun.title":"Solo se ha analizado tu carpeta personal","ui.host.pkg.notrun.warning":"No se ha comprobado: no es lo mismo que estar limpio.","ui.host.pkg.pacmanTip":"Mantenlos al día por tu cuenta con: sudo pacman -Syu","ui.host.pkg.requested":"Lo has activado en la configuración del nodo, pero no ha podido hacerse.","ui.host.pkg.scanned.covers":"El informe cubre ","ui.host.pkg.scanned.coversFolder":"El informe cubre {folder}{sub} y ","ui.host.pkg.scanned.fullest":"Es la cobertura más completa que LoCoAudit puede ofrecer en este equipo.","ui.host.pkg.scanned.osSoftware":"el software instalado por el sistema operativo","ui.host.pkg.scanned.subfolders":" ({n} subcarpetas)","ui.host.pkg.scanned.sys":"{n} paquetes del sistema ({os}{version}, según Trivy)","ui.host.pkg.scanned.titleBoth":"Se ha analizado tu carpeta personal y los paquetes del sistema","ui.host.pkg.scanned.titleSys":"Se han analizado los paquetes del sistema","ui.host.pkg.theSystem":"el sistema","ui.host.pkg.unsupported.body":"Tu carpeta personal sí se ha analizado y los hallazgos de abajo la cubren, pero todo el software instalado por el sistema ha quedado fuera.","ui.host.pkg.unsupported.title":"Los paquetes del sistema no se han analizado","ui.host.pkg.unsupported.warning":"Esto no quiere decir que esos paquetes estén libres de vulnerabilidades: quiere decir que no se han podido comprobar.","ui.host.pkg.win.body":"Trivy no analiza el software instalado de Windows. Se ha analizado tu carpeta personal de usuario.","ui.host.pkg.win.hint":"Mantén el sistema al día con Windows Update y revisa tus programas con: winget upgrade --all","ui.host.pkg.win.title":"En Windows no se analizan los paquetes del sistema","ui.host.pkg.yourManager":"tu gestor de paquetes","ui.host.reason.agg.one":"Hay \u003cstrong>1 resumen\u003c/strong> de vulnerabilidades que no puedes accionar. Cada uno explica en su tarjeta de qué se trata y por qué no hay nada que hacer.","ui.host.reason.agg.other":"Hay \u003cstrong>{n} resúmenes\u003c/strong> de vulnerabilidades que no puedes accionar. Cada uno explica en su tarjeta de qué se trata y por qué no hay nada que hacer.","ui.host.reason.inv.one":"Hay \u003cstrong>1 hallazgo informativo\u003c/strong> sobre el estado de tu equipo (procesador, memoria, almacenamiento, software instalado). Son datos, no problemas.","ui.host.reason.inv.other":"Hay \u003cstrong>{n} hallazgos informativos\u003c/strong> sobre el estado de tu equipo (procesador, memoria, almacenamiento, software instalado). Son datos, no problemas.","ui.host.reason.listed":"Se listan para que sepas qué hay en tu equipo, no como tareas pendientes.","ui.host.risk.critical":"Riesgo Crítico","ui.host.risk.high":"Riesgo Alto","ui.host.risk.info":"Todo en orden","ui.host.risk.low":"Riesgo Bajo","ui.host.risk.medium":"Riesgo Moderado","ui.host.scanning":"Analizando tu equipo…","ui.host.scope.after":"(tras {d})","ui.host.scope.analyzed":"analizados","ui.host.scope.doneTitle":"Analizadas ({n})","ui.host.scope.durFolder":"Duración carpeta","ui.host.scope.durSystem":"Duración sistema","ui.host.scope.errNote":"Su contenido NO está incluido en este informe.","ui.host.scope.errTitle":"No se han podido analizar ({n})","ui.host.scope.exclNote":"Solo contienen ficheros temporales o descargados. No hay nada que actualizar en ellas.","ui.host.scope.exclPurpose":"Excluidas a propósito ({n})","ui.host.scope.excluded":"Excluidas","ui.host.scope.folder":"Carpeta","ui.host.scope.hide":"Ocultar detalle","ui.host.scope.modules":"Módulos del análisis","ui.host.scope.nAnalyzed":"{n} analizados","ui.host.scope.nPackages":"{n} paquetes","ui.host.scope.notAnalyzed":"no analizados","ui.host.scope.perSource":"según {source}","ui.host.scope.show":"Ver detalle","ui.host.scope.subfolders":"Subcarpetas analizadas","ui.host.scope.swinv":"Inventario de software","ui.host.scope.syspkgs":"Paquetes del sistema","ui.host.scope.title":"Alcance del análisis","ui.host.scope.unanalyzed":"Sin analizar","ui.host.sev.critical":"Crítico","ui.host.sev.high":"Alto","ui.host.sev.info":"Info","ui.host.sev.low":"Bajo","ui.host.sev.medium":"Medio","ui.host.sevsub.critical":"Acción inmediata","ui.host.sevsub.high":"Resolver esta semana","ui.host.sevsub.low":"Opcional","ui.host.sevsub.medium":"Cuando puedas","ui.host.simple.date":"Fecha:","ui.host.simple.duration":"Duración:","ui.host.simple.findings":"Hallazgos:","ui.host.simple.generated":"Generado por LoCoAudit ·","ui.host.simple.h1":"LoCoAudit · Auditoría de {type}","ui.host.simple.none":"Sin hallazgos.","ui.host.simple.th.evidence":"Evidencia","ui.host.simple.th.fix":"Recomendación","ui.host.simple.th.origin":"Origen","ui.host.simple.th.severity":"Severidad","ui.host.simple.th.title":"Título","ui.host.simple.type.default":"Auditoría","ui.host.simple.type.host":"Host","ui.host.simple.type.image":"Imagen","ui.host.simple.type.network":"Red","ui.host.state.disabled":"desactivada","ui.host.state.failed":"no se pudo","ui.host.state.na":"no aplica","ui.host.sysnote.pending":"Tu sistema tiene actualizaciones pendientes. Actualízalo entero, no paquete a paquete, y reinicia si se instala un kernel nuevo. Después vuelve a auditar.","ui.host.sysnote.uptodate":"Tu sistema está actualizado. Las vulnerabilidades marcadas «sin corrección» todavía no tienen parche de tu distribución, así que no puedes hacer nada más que mantener el sistema al día.","ui.host.verdict.fair":"Mejorable","ui.host.verdict.good":"Aceptable","ui.host.verdict.poor":"Deficiente","ui.report.copied":"Copiado","ui.report.title.audit":"Auditoría","ui.report.title.host":"Host","ui.report.title.image":"Imagen","ui.report.title.network":"Red"}},/*LCA:I18N:END*/
+
   data() {
     return {
       // Filtro por severidad: clic en una tarjeta (Crítico/Alto/Medio/Bajo).
@@ -953,6 +948,15 @@ export default {
   },
 
   computed: {
+    // Idioma activo: el del payload (auditData.language); si no, el del navegador; si no, LCAUDIT_LANG; si no, inglés.
+    lang() {
+      var l = this.auditData && this.auditData.language;
+      if (!l && typeof navigator !== 'undefined' && navigator.language) l = navigator.language;
+      if (!l && typeof process !== 'undefined' && process.env && process.env.LCAUDIT_LANG) l = process.env.LCAUDIT_LANG;
+      l = String(l || 'en').toLowerCase().slice(0, 2);
+      return (l === 'es' || l === 'en') ? l : 'en';
+    },
+
     severidadMaxima() {
       return ((this.auditData && this.auditData.summary && this.auditData.summary.maxSeverity) || 'info').toUpperCase();
     },
@@ -1071,9 +1075,9 @@ export default {
       var n = this.modulosNoSolicitados.length;
       if (!n) return null;
       if (n === 1) {
-        return '1 comprobación no se ha ejecutado porque la desactivaste:';
+        return this.tn('ui.host.disabledNote', 1, { n: 1 });
       } else {
-        return n + ' comprobaciones no se han ejecutado porque las desactivaste:';
+        return this.tn('ui.host.disabledNote', n, { n: n });
       }
     },
 
@@ -1084,34 +1088,15 @@ export default {
       var nInv = this.hallazgosInventario.length;
 
       if (nAgg > 0) {
-        let frase;
-        if (nAgg === 1) {
-          frase = 'Hay <strong>1 resumen</strong> de vulnerabilidades que no puedes accionar';
-        } else {
-          frase = 'Hay <strong>' + nAgg + ' resúmenes</strong> de vulnerabilidades que no puedes accionar';
-        }
-        out.push(
-          frase +
-          '. Cada uno explica en su tarjeta de qué se trata y por qué no hay nada que hacer.'
-        );
+        out.push(this.tn('ui.host.reason.agg', nAgg, { n: nAgg }));
       }
 
       if (nInv > 0) {
-        let frase;
-        if (nInv === 1) {
-          frase = 'Hay <strong>1 hallazgo informativo</strong>';
-        } else {
-          frase = 'Hay <strong>' + nInv + ' hallazgos informativos</strong>';
-        }
-        out.push(
-          frase +
-          ' sobre el estado de tu equipo (procesador, memoria, almacenamiento, software ' +
-          'instalado). Son datos, no problemas.'
-        );
+        out.push(this.tn('ui.host.reason.inv', nInv, { n: nInv }));
       }
 
       if (out.length) {
-        out.push('Se listan para que sepas qué hay en tu equipo, no como tareas pendientes.');
+        out.push(this.t('ui.host.reason.listed'));
       }
       return out;
     },
@@ -1155,15 +1140,13 @@ export default {
       if (pendientes) {
         return {
           pendiente: true,
-          texto: 'Tu sistema tiene actualizaciones pendientes. Actualízalo entero, no paquete a paquete, ' +
-                 'y reinicia si se instala un kernel nuevo. Después vuelve a auditar.'
+          texto: this.t('ui.host.sysnote.pending')
         };
       }
       if ((sp.unfixedVulns || 0) > 0) {
         return {
           pendiente: false,
-          texto: 'Tu sistema está actualizado. Las vulnerabilidades marcadas «sin corrección» todavía no tienen ' +
-                 'parche de tu distribución, así que no puedes hacer nada más que mantener el sistema al día.'
+          texto: this.t('ui.host.sysnote.uptodate')
         };
       }
       return null;
@@ -1179,61 +1162,53 @@ export default {
     avisoPaquetes() {
       var sp = this.paquetesSistema;
       if (!sp) return null;
-      var mgr = sp.managerLabel || sp.manager || 'tu gestor de paquetes';
+      var mgr = sp.managerLabel || sp.manager || this.t('ui.host.pkg.yourManager');
       var plat = (this.auditData && this.auditData.host && this.auditData.host.platform) || '';
 
       if (sp.status === 'unsupported-manager') {
         // `requested` distingue "nadie lo pidió" de "lo pediste y no se pudo".
         let entrada;
         if (sp.requested) {
-          entrada = 'Lo has activado en la configuración del nodo, pero no ha podido hacerse.';
+          entrada = this.t('ui.host.pkg.requested');
         } else {
           entrada = null;
         }
         let gestor;
         if (sp.manager) {
-          gestor = ' (tu distribución usa ' + mgr + ')';
+          gestor = this.t('ui.host.pkg.distroUses', { mgr: mgr });
         } else {
           gestor = '';
         }
         let consejo;
         if (sp.manager === 'pacman') {
-          consejo = 'Mantenlos al día por tu cuenta con: sudo pacman -Syu';
+          consejo = this.t('ui.host.pkg.pacmanTip');
         } else {
           consejo = null;
         }
         // Trivy leyó una versión de Debian o Ubuntu sin avisos (Kali, Mint): se dice qué leyó.
         let causa;
         if (sp.osFamily && sp.osName) {
-          causa = 'Trivy ha leído este equipo como ' + sp.osFamily + ' «' + sp.osName + '», una versión ' +
-                  'que no está en su base de datos de avisos de seguridad. Pasa con las derivadas de Debian y ' +
-                  'Ubuntu, como Kali o Linux Mint, y con las versiones en desarrollo. ';
+          causa = this.t('ui.host.pkg.cause.os', { family: sp.osFamily, name: sp.osName });
         } else {
-          causa = 'Trivy ha analizado este equipo y no ha reconocido su base de datos de paquetes' + gestor + '. ';
+          causa = this.t('ui.host.pkg.cause.generic', { manager: gestor });
         }
         return {
           tone: 'warn', ico: 'alert',
-          title: 'Los paquetes del sistema no se han analizado',
+          title: this.t('ui.host.pkg.unsupported.title'),
           lead: entrada,
-          body: causa +
-                'Tu carpeta personal sí se ha analizado y los hallazgos de abajo la cubren, pero todo el ' +
-                'software instalado por el sistema ha quedado fuera.',
-          warning: 'Esto no quiere decir que esos paquetes estén libres de vulnerabilidades: quiere decir que no se han podido comprobar.',
+          body: causa + this.t('ui.host.pkg.unsupported.body'),
+          warning: this.t('ui.host.pkg.unsupported.warning'),
           hint: consejo
         };
       }
       if (sp.status === 'supported-not-run') {
         return {
           tone: 'info', ico: 'info',
-          title: 'Solo se ha analizado tu carpeta personal',
+          title: this.t('ui.host.pkg.notrun.title'),
           lead: null,
-          body: 'La opción está desactivada en el nodo, así que el software instalado por el sistema ' +
-                'no está incluido en este informe. Si Trivy sabe leer los paquetes de este equipo ' +
-                'es algo que solo se puede saber ejecutándolo: el informe de Trivy es quien lo dice, ' +
-                'y aquí no se ha llegado a pedir.',
-          warning: 'No se ha comprobado: no es lo mismo que estar limpio.',
-          hint: 'Para incluirlo, vuelve a marcar «Auditar también los paquetes del sistema» en la ' +
-                'configuración del nodo audit-host. Va activado por defecto y tarda varios minutos.'
+          body: this.t('ui.host.pkg.notrun.body'),
+          warning: this.t('ui.host.pkg.notrun.warning'),
+          hint: this.t('ui.host.pkg.notrun.hint')
         };
       }
       if (sp.status === 'scanned') {
@@ -1248,25 +1223,24 @@ export default {
           } else {
             version = '';
           }
-          sistema = sp.packages + ' paquetes del sistema (' + (sp.osFamily || 'el sistema') +
-              version + ', según Trivy)';
+          sistema = this.t('ui.host.pkg.scanned.sys', { n: sp.packages, os: (sp.osFamily || this.t('ui.host.pkg.theSystem')), version: version });
         } else {
-          sistema = 'el software instalado por el sistema operativo';
+          sistema = this.t('ui.host.pkg.scanned.osSoftware');
         }
         let titulo;
         let cobertura;
         if (carpeta) {
-          titulo = 'Se ha analizado tu carpeta personal y los paquetes del sistema';
+          titulo = this.t('ui.host.pkg.scanned.titleBoth');
           let subcarpetas;
           if (nSub) {
-            subcarpetas = ' (' + nSub + ' subcarpetas)';
+            subcarpetas = this.t('ui.host.pkg.scanned.subfolders', { n: nSub });
           } else {
             subcarpetas = '';
           }
-          cobertura = 'El informe cubre ' + carpeta + subcarpetas + ' y ';
+          cobertura = this.t('ui.host.pkg.scanned.coversFolder', { folder: carpeta, sub: subcarpetas });
         } else {
-          titulo = 'Se han analizado los paquetes del sistema';
-          cobertura = 'El informe cubre ';
+          titulo = this.t('ui.host.pkg.scanned.titleSys');
+          cobertura = this.t('ui.host.pkg.scanned.covers');
         }
         return {
           tone: 'ok', ico: 'check',
@@ -1274,18 +1248,18 @@ export default {
           lead: null,
           body: cobertura +
                 sistema + '. ' +
-                'Es la cobertura más completa que LoCoAudit puede ofrecer en este equipo.',
+                this.t('ui.host.pkg.scanned.fullest'),
           warning: null, hint: null
         };
       }
       if (sp.status === 'failed') {
         return {
           tone: 'warn', ico: 'alert',
-          title: 'El análisis de los paquetes del sistema falló',
+          title: this.t('ui.host.pkg.failed.title'),
           lead: null,
-          body: 'Se intentó, pero no llegó a terminar: ' + (sp.reason || 'motivo no disponible') + '.',
+          body: this.t('ui.host.pkg.failed.body', { reason: (sp.reason || this.t('ui.host.pkg.failed.noReason')) }),
           // Aclara que el resto de la auditoría sí se hizo.
-          warning: 'Tu carpeta personal sí se ha analizado, y los hallazgos de abajo la cubren. Lo que falta es el software instalado por el sistema.',
+          warning: this.t('ui.host.pkg.failed.warning'),
           hint: null
         };
       }
@@ -1293,21 +1267,20 @@ export default {
       if (plat === 'darwin') {
         return {
           tone: 'info', ico: 'info',
-          title: 'En macOS no se analizan los paquetes del sistema',
+          title: this.t('ui.host.pkg.mac.title'),
           lead: null,
-          body: 'macOS no tiene un gestor de paquetes de sistema que Trivy pueda leer. Homebrew instala software tuyo, ' +
-                'no del sistema operativo. Se ha analizado tu carpeta personal.',
+          body: this.t('ui.host.pkg.mac.body'),
           warning: null,
-          hint: 'Las actualizaciones de seguridad de macOS las gestiona Apple: revísalas en Ajustes del Sistema → General → Actualización de software.'
+          hint: this.t('ui.host.pkg.mac.hint')
         };
       }
       return {
         tone: 'info', ico: 'info',
-        title: 'En Windows no se analizan los paquetes del sistema',
+        title: this.t('ui.host.pkg.win.title'),
         lead: null,
-        body: 'Trivy no analiza el software instalado de Windows. Se ha analizado tu carpeta personal de usuario.',
+        body: this.t('ui.host.pkg.win.body'),
         warning: null,
-        hint: 'Mantén el sistema al día con Windows Update y revisa tus programas con: winget upgrade --all'
+        hint: this.t('ui.host.pkg.win.hint')
       };
     },
 
@@ -1324,8 +1297,8 @@ export default {
 
     etiquetaRiesgo() {
       var MAP = {
-        INFO: 'Todo en orden', LOW: 'Riesgo Bajo',
-        MEDIUM: 'Riesgo Moderado', HIGH: 'Riesgo Alto', CRITICAL: 'Riesgo Crítico'
+        INFO: this.t('ui.host.risk.info'), LOW: this.t('ui.host.risk.low'),
+        MEDIUM: this.t('ui.host.risk.medium'), HIGH: this.t('ui.host.risk.high'), CRITICAL: this.t('ui.host.risk.critical')
       };
       return MAP[this.severidadMaxima] || this.severidadMaxima;
     },
@@ -1342,7 +1315,7 @@ export default {
     horaEscaneo() {
       var ts = this.auditData && this.auditData.timestamp;
       if (!ts) return '—';
-      return new Date(ts).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' });
+      return new Date(ts).toLocaleString(this.lang === 'es' ? 'es-ES' : 'en-GB', { dateStyle: 'short', timeStyle: 'short' });
     },
 
     // El índice llega como métrica en scanMeta.lynis; la rama de findings es para payloads antiguos.
@@ -1370,7 +1343,7 @@ export default {
       var meta = this.auditData && this.auditData.scanMeta && this.auditData.scanMeta.lynis;
       if (!meta) return '';
       var parts = [];
-      if (meta.testsDone) parts.push(meta.testsDone + ' controles');
+      if (meta.testsDone) parts.push(this.t('ui.host.lynis.controls', { n: meta.testsDone }));
       if (meta.version) parts.push('Lynis ' + meta.version);
       return parts.join(' · ');
     },
@@ -1380,7 +1353,7 @@ export default {
       var m = this.modulos;
       if (!m.length) return null;
       var run = m.filter(function(x) { return x.status === 'ok'; }).length;
-      return run + ' de ' + m.length;
+      return this.t('ui.host.aOfB', { a: run, b: m.length });
     },
 
     controlesLynis() {
@@ -1501,20 +1474,23 @@ export default {
     grupos() {
       var findings = this.auditData && this.auditData.findings;
       if (!findings) return [];
+      var lang = this.lang;
+      // Tolerante a un contexto sin t() (los tests extraen grupos() y lo ejecutan fuera de Vue).
+      var tr = this.t ? this.t.bind(this) : function(k) { return k; };
       var fsev = this.filterSev;   // filtro por severidad (tarjetas clicables)
       // 'disk' se incluye para que todo hallazgo contado en la cabecera tenga su fila.
       // `icon` es la clave de un <symbol> del sprite ('#lca-i-' + icon).
       var CATS = {
-        vulnerability: { icon: 'lock',    label: 'Vulnerabilidades',          order: 0 },
-        cpu:           { icon: 'cpu',     label: 'Procesador (CPU)',          order: 1 },
-        memory:        { icon: 'memory',  label: 'Memoria RAM',               order: 2 },
-        disk:          { icon: 'disk',    label: 'Almacenamiento',            order: 3 },
-        system:        { icon: 'server',  label: 'Sistema & Actualizaciones', order: 4 },
-        network:       { icon: 'globe',   label: 'Red & Firewall',            order: 5 },
-        'system-logs': { icon: 'list',    label: 'Logs del sistema',          order: 6 },
-        secret:        { icon: 'shield',  label: 'Secretos en ficheros',      order: 7 },
-        misconfig:     { icon: 'tool',    label: 'Configuración de proyectos', order: 8 },
-        other:         { icon: 'package', label: 'Otros',                     order: 99 }
+        vulnerability: { icon: 'lock',    label: tr('ui.host.cat.vulnerability'),          order: 0 },
+        cpu:           { icon: 'cpu',     label: tr('ui.host.cat.cpu'),          order: 1 },
+        memory:        { icon: 'memory',  label: tr('ui.host.cat.memory'),               order: 2 },
+        disk:          { icon: 'disk',    label: tr('ui.host.cat.disk'),            order: 3 },
+        system:        { icon: 'server',  label: tr('ui.host.cat.system'), order: 4 },
+        network:       { icon: 'globe',   label: tr('ui.host.cat.network'),            order: 5 },
+        'system-logs': { icon: 'list',    label: tr('ui.host.cat.system-logs'),          order: 6 },
+        secret:        { icon: 'shield',  label: tr('ui.host.cat.secret'),      order: 7 },
+        misconfig:     { icon: 'tool',    label: tr('ui.host.cat.misconfig'), order: 8 },
+        other:         { icon: 'package', label: tr('ui.host.cat.other'),                     order: 99 }
       };
       var SEV_ORDER = { CRITICAL: 5, HIGH: 4, MEDIUM: 3, LOW: 2, INFO: 1 };
       var catMap = {};
@@ -1538,7 +1514,7 @@ export default {
           var d = (SEV_ORDER[(b.severity || '').toUpperCase()] || 0) -
                   (SEV_ORDER[(a.severity || '').toUpperCase()] || 0);
           if (d !== 0) return d;
-          return (a.subcategory || '').localeCompare(b.subcategory || '', 'es');
+          return (a.subcategory || '').localeCompare(b.subcategory || '', lang);
         });
       });
       return Object.keys(catMap).map(function(c) {
@@ -1654,6 +1630,23 @@ export default {
   },
 
   methods: {
+    // Texto del panel en el idioma activo; cae a inglés y luego a la propia clave. {param} se sustituye.
+    t(key, params) {
+      var cat = this.$options.LCA_I18N || {};
+      var s = cat[this.lang] && cat[this.lang][key];
+      if (s === undefined) s = cat.en && cat.en[key];
+      if (s === undefined) s = key;
+      if (params) {
+        s = String(s).replace(/\{(\w+)\}/g, function(m, k) { return params[k] !== undefined ? params[k] : m; });
+      }
+      return s;
+    },
+
+    // Plural: elige la clave .one (n === 1) o .other.
+    tn(key, n, params) {
+      return this.t(key + (n === 1 ? '.one' : '.other'), params);
+    },
+
     pulsado(sev) {
       if (this.filterSev === sev) {
         return 'true';
@@ -1744,12 +1737,12 @@ export default {
     etiquetaOrigen(source) {
       // Sin "· " delante: el separador lo pone quien compone la línea.
       var M = {
-        trivy: 'a partir del análisis de Trivy',
-        lynis: 'a partir de Lynis',
-        nmap:  'a partir de la detección de Nmap',
-        native: 'recomendación de LoCoAudit',
+        trivy: this.t('ui.host.origin.trivy'),
+        lynis: this.t('ui.host.origin.lynis'),
+        nmap:  this.t('ui.host.origin.nmap'),
+        native: this.t('ui.host.origin.native'),
       };
-      return M[source] || 'recomendación de LoCoAudit';
+      return M[source] || this.t('ui.host.origin.native');
     },
 
     // ── Descarga de reporte (HTML imprimible + JSON) ──────────────────────────
@@ -1826,7 +1819,8 @@ export default {
         + '.scope-detail{display:block!important}'
         + '[data-lca-acc]{cursor:pointer}.command-btn,.ia-copy-btn{cursor:pointer}'
         + '@media print{[class*="finding-detail"],[class*="finding-body"],[class*="group-body"],[class*="group-findings"]{display:block!important;max-height:none!important;opacity:1!important;overflow:visible!important}}';
-      var toggleJs = "(function(){document.addEventListener('click',function(e){var cb=e.target.closest('.command-btn,.ia-copy-btn');if(cb){var box=cb.parentElement,c=box&&box.querySelector('code');var t='';if(c){t=c.textContent;}try{navigator.clipboard.writeText(t);}catch(_){}var o=cb.textContent;cb.textContent='\\u2713 Copiado';setTimeout(function(){cb.textContent=o;},1500);return;}var h=e.target.closest('[data-lca-acc]');if(!h)return;var b=h.nextElementSibling;if(!b)return;var willOpen=b.getAttribute('data-lca-open')==='0';if(willOpen){b.style.display='';}else{b.style.display='none';}b.classList.toggle('open',willOpen);if(willOpen){b.setAttribute('data-lca-open','1');}else{b.setAttribute('data-lca-open','0');}var cv=h.querySelector('[class*=chevron]');if(cv)cv.classList.toggle('open',willOpen);});})();";
+      var copiedTxt = String(this.t('ui.report.copied')).replace(/[\\'"<]/g, '');
+      var toggleJs = "(function(){document.addEventListener('click',function(e){var cb=e.target.closest('.command-btn,.ia-copy-btn');if(cb){var box=cb.parentElement,c=box&&box.querySelector('code');var t='';if(c){t=c.textContent;}try{navigator.clipboard.writeText(t);}catch(_){}var o=cb.textContent;cb.textContent='\\u2713 " + copiedTxt + "';setTimeout(function(){cb.textContent=o;},1500);return;}var h=e.target.closest('[data-lca-acc]');if(!h)return;var b=h.nextElementSibling;if(!b)return;var willOpen=b.getAttribute('data-lca-open')==='0';if(willOpen){b.style.display='';}else{b.style.display='none';}b.classList.toggle('open',willOpen);if(willOpen){b.setAttribute('data-lca-open','1');}else{b.setAttribute('data-lca-open','0');}var cv=h.querySelector('[class*=chevron]');if(cv)cv.classList.toggle('open',willOpen);});})();";
       var escapar = function (s) {
         var texto;
         if (s == null) {
@@ -1836,11 +1830,11 @@ export default {
         }
         return String(texto).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       };
-      var titleMap = { image: 'Imagen', host: 'Host', network: 'Red' };
+      var titleMap = { image: this.t('ui.report.title.image'), host: this.t('ui.report.title.host'), network: this.t('ui.report.title.network') };
       var hn = (payload.host && payload.host.hostname) || '';
-      return '<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">'
+      return '<!DOCTYPE html><html lang="' + this.lang + '"><head><meta charset="utf-8">'
         + '<meta name="viewport" content="width=device-width,initial-scale=1">'
-        + '<title>LoCoAudit — ' + escapar(titleMap[auditType] || 'Auditoria') + ' — ' + escapar(hn) + '</title>'
+        + '<title>LoCoAudit — ' + escapar(titleMap[auditType] || this.t('ui.report.title.audit')) + ' — ' + escapar(hn) + '</title>'
         // Etiqueta style partida: el editor de Node-RED busca bloques style en todo el texto y tomaría esta cadena por CSS.
         + '<' + 'style>' + css + '\n' + extra + '</style></head><body><div class="lca-export">'
         + clone.innerHTML + '</div><script>' + toggleJs + '<\/script></body></html>';
@@ -1858,7 +1852,10 @@ export default {
       var findings = a.findings || [];
       var meta = a.scanMeta || {};
       var sevOrder = { critical: 0, high: 1, medium: 2, low: 3, info: 4 };
-      var sevLabelMap = { critical: 'Crítico', high: 'Alto', medium: 'Medio', low: 'Bajo', info: 'Info' };
+      var sevLabelMap = {
+        critical: this.t('ui.host.sev.critical'), high: this.t('ui.host.sev.high'), medium: this.t('ui.host.sev.medium'),
+        low: this.t('ui.host.sev.low'), info: this.t('ui.host.sev.info')
+      };
       var sevColor = { critical: '#B91C1C', high: '#C2410C', medium: '#A16207', low: '#15803D', info: '#0369A1' };
 
       var rangoDe = function(f) {
@@ -1901,10 +1898,10 @@ export default {
       } else {
         dur = '—';
       }
-      var titleMap = { image: 'Imagen', host: 'Host', network: 'Red' };
-      var auditTitle = titleMap[a.auditType] || 'Auditoría';
+      var titleMap = { image: this.t('ui.host.simple.type.image'), host: this.t('ui.host.simple.type.host'), network: this.t('ui.host.simple.type.network') };
+      var auditTitle = titleMap[a.auditType] || this.t('ui.host.simple.type.default');
 
-      return '<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">' +
+      return '<!DOCTYPE html><html lang="' + this.lang + '"><head><meta charset="utf-8">' +
         '<title>LoCoAudit — ' + escapar(auditTitle) + ' — ' + escapar(host.hostname || '') + '</title>' +
         '<' + 'style>' +
         'body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;color:#1e1b2e;margin:32px;background:#fff}' +
@@ -1918,14 +1915,14 @@ export default {
         'code{font-family:ui-monospace,Menlo,monospace;font-size:11px;background:#f6f4fc;padding:1px 4px;border-radius:4px}' +
         'footer{margin-top:24px;color:#999;font-size:11px}@media print{body{margin:0}}' +
         '</style></head><body>' +
-        '<h1>LoCoAudit · Auditoría de ' + escapar(auditTitle) + '</h1>' +
+        '<h1>' + this.t('ui.host.simple.h1', { type: escapar(auditTitle) }) + '</h1>' +
         '<p class="sub">' + escapar(host.hostname || '') + ' · ' + escapar(host.platform || '') + '</p>' +
-        '<div class="meta">Fecha: <b>' + escapar(this.horaEscaneo || new Date().toLocaleString()) + '</b> · ' +
-        'Duración: <b>' + escapar(dur) + '</b> · Hallazgos: <b>' + findings.length + '</b></div>' +
+        '<div class="meta">' + this.t('ui.host.simple.date') + ' <b>' + escapar(this.horaEscaneo || new Date().toLocaleString()) + '</b> · ' +
+        this.t('ui.host.simple.duration') + ' <b>' + escapar(dur) + '</b> · ' + this.t('ui.host.simple.findings') + ' <b>' + findings.length + '</b></div>' +
         '<div class="chips">' + sumChips + '</div>' +
-        '<table><thead><tr><th>Severidad</th><th>ID</th><th>Origen</th><th>Título</th><th>Evidencia</th><th>Recomendación</th></tr></thead>' +
-        '<tbody>' + (rows || '<tr><td colspan="6">Sin hallazgos.</td></tr>') + '</tbody></table>' +
-        '<footer>Generado por LoCoAudit · ' + escapar(new Date().toISOString()) + '</footer>' +
+        '<table><thead><tr><th>' + this.t('ui.host.simple.th.severity') + '</th><th>ID</th><th>' + this.t('ui.host.simple.th.origin') + '</th><th>' + this.t('ui.host.simple.th.title') + '</th><th>' + this.t('ui.host.simple.th.evidence') + '</th><th>' + this.t('ui.host.simple.th.fix') + '</th></tr></thead>' +
+        '<tbody>' + (rows || '<tr><td colspan="6">' + this.t('ui.host.simple.none') + '</td></tr>') + '</tbody></table>' +
+        '<footer>' + this.t('ui.host.simple.generated') + ' ' + escapar(new Date().toISOString()) + '</footer>' +
         '</body></html>';
     },
 
@@ -2019,8 +2016,8 @@ export default {
 
     // El reason arrastra la traza de Trivy: se corta por "Detalle:".
     motivoCorto(r) {
-      if (!r) return 'motivo no disponible';
-      var t = String(r).split('Detalle:')[0].trim();
+      if (!r) return this.t('ui.host.pkg.failed.noReason');
+      var t = String(r).split(/Detalle:|Detail:/)[0].trim();
       // Solo la primera frase; el resto ya está en el aviso.
       var p = t.indexOf('. ');
       if (p > 40) t = t.slice(0, p + 1);
@@ -2051,33 +2048,36 @@ export default {
 
     etiquetaTipoLynis(f) {
       if (f.lynisType === 'warning') {
-        return 'Aviso de Lynis';
+        return this.t('ui.host.lynisType.warning');
       } else {
-        return 'Sugerencia de Lynis';
+        return this.t('ui.host.lynisType.suggestion');
       }
     },
 
     etiquetaSeveridad(sev) {
-      var MAP = { critical: 'Crítico', high: 'Alto', medium: 'Medio', low: 'Bajo', info: 'Info' };
+      var MAP = {
+        critical: this.t('ui.host.sev.critical'), high: this.t('ui.host.sev.high'), medium: this.t('ui.host.sev.medium'),
+        low: this.t('ui.host.sev.low'), info: this.t('ui.host.sev.info')
+      };
       return MAP[(sev || '').toLowerCase()] || (sev || '').toUpperCase();
     },
 
     etiquetaCategoria(cat) {
       var MAP = {
-        vulnerability: 'Vulnerab.', cpu: 'CPU', memory: 'RAM',
-        system: 'Sistema', network: 'Red', disk: 'Disco',
-        'system-logs': 'Logs', secret: 'Secreto', misconfig: 'Config.', other: 'Otros'
+        vulnerability: this.t('ui.host.catShort.vulnerability'), cpu: 'CPU', memory: 'RAM',
+        system: this.t('ui.host.catShort.system'), network: this.t('ui.host.catShort.network'), disk: this.t('ui.host.catShort.disk'),
+        'system-logs': this.t('ui.host.catShort.logs'), secret: this.t('ui.host.catShort.secret'), misconfig: this.t('ui.host.catShort.misconfig'), other: this.t('ui.host.catShort.other')
       };
       return MAP[(cat || '').toLowerCase()] || cat || '?';
     },
 
     etiquetaTipoEvento(type) {
       var MAP = {
-        'ssh-accepted': 'SSH OK', 'ssh-failed': 'SSH fallido',
-        'sudo': 'sudo', 'sudo-failed': 'sudo fallido',
-        'session': 'Sesión',
-        'logon-remote': 'Login remoto', 'logon-failed': 'Login fallido',
-        'logon-privileged': 'Cuenta admin'
+        'ssh-accepted': 'SSH OK', 'ssh-failed': this.t('ui.host.ev.sshFailed'),
+        'sudo': 'sudo', 'sudo-failed': this.t('ui.host.ev.sudoFailed'),
+        'session': this.t('ui.host.ev.session'),
+        'logon-remote': this.t('ui.host.ev.logonRemote'), 'logon-failed': this.t('ui.host.ev.logonFailed'),
+        'logon-privileged': this.t('ui.host.ev.logonPrivileged')
       };
       return MAP[type] || type || '?';
     },
@@ -2216,7 +2216,7 @@ export default {
         if (!(prev && prev.length)) {
           self.chatModel = Object.assign({}, self.chatModel, { [findingKey]: model });
           self.enviarChat(findingKey, finding,
-            'Explícame este hallazgo de forma sencilla: qué significa, por qué importa y cómo lo soluciono.');
+            self.t('ui.host.chat.preset'));
         }
       });
     },
@@ -2264,10 +2264,10 @@ export default {
         if (data && data.ok) {
           reply = { role: 'assistant', content: data.content };
         } else {
-          reply = { role: 'assistant', content: (data && data.error) || 'Error desconocido del asistente.', error: true };
+          reply = { role: 'assistant', content: (data && data.error) || this.t('ui.host.chat.unknownError'), error: true };
         }
       } catch (e) {
-        reply = { role: 'assistant', content: 'No se pudo contactar con el asistente: ' + (e.message || e), error: true };
+        reply = { role: 'assistant', content: this.t('ui.host.chat.unreachable', { msg: (e.message || e) }), error: true };
       }
 
       // Llegó un escaneo nuevo mientras esperábamos: la respuesta ya no aplica.

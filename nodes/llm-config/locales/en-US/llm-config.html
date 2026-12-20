@@ -1,0 +1,58 @@
+<script type="text/html" data-help-name="llm-config">
+    <p>
+        Configuration node for the chat assistant with a local LLM
+        (via <a href="https://ollama.com/">Ollama</a>). It stores the server URL
+        and the model to use.
+    </p>
+
+    <h3>Fields</h3>
+    <dl class="message-properties">
+        <dt>Ollama URL <span class="property-type">string</span></dt>
+        <dd>Base URL of the Ollama server. Defaults to <code>http://127.0.0.1:11434</code>.</dd>
+
+        <dt>Model <span class="property-type">string</span></dt>
+        <dd>
+            Dropdown with the models installed in the Ollama at the configured URL,
+            queried via <code>/api/tags</code>. The one already saved is preselected.
+            Defaults to <code>qwen3:8b</code>.
+        </dd>
+    </dl>
+
+    <h3>Model list</h3>
+    <p>
+        The list is queried when the panel opens, when the URL changes, with the ↻ button
+        and when pressing "Test connection". Use ↻ after an
+        <code>ollama pull &lt;model&gt;</code> to see the new model.
+    </p>
+    <p>
+        <b>If the list cannot be obtained</b> (Ollama off, wrong URL or no models
+        installed), the dropdown is replaced by a free text field
+        and the corresponding warning is shown. This way the node can be configured even if
+        the server is not available at that moment. Once the list is recovered, the
+        dropdown comes back.
+    </p>
+
+    <h3>Test connection</h3>
+    <p>
+        The button queries Ollama's <code>GET /api/tags</code> and tells apart the two possible
+        failures: <b>server unreachable</b> (Ollama off or wrong URL)
+        and <b>model not installed</b> (Ollama responds, but that model is not there).
+    </p>
+    <p>
+        Picking from the dropdown does not remove the runtime validation: the model is
+        checked again on deploy and before each query, because it can be
+        uninstalled after the node has been configured.
+    </p>
+
+    <p>
+        The maximum wait time per response is internal (270000 ms) and is not configurable.
+    </p>
+
+    <h3>Endpoint</h3>
+    <p>
+        When at least one <code>llm-config</code> node is deployed, the endpoint
+        <code>POST /locoaudit/chat</code> is registered, which receives
+        <code>{ finding, question, history }</code> and responds
+        <code>{ ok, content }</code> or <code>{ ok:false, error }</code>.
+    </p>
+</script>

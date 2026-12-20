@@ -1,0 +1,56 @@
+<script type="text/html" data-help-name="audit-host">
+    <p>
+        Auditoría de seguridad del host local. Recopila información de CPU, memoria,
+        disco, software instalado y ejecuta herramientas de seguridad opcionales
+        (Lynis, Trivy). Opcionalmente audita los eventos de seguridad recientes
+        (accesos SSH, usos de sudo/su y sesiones activas) en una ventana temporal
+        configurable — foto fija, no monitorización continua.
+    </p>
+
+    <h3>Entrada</h3>
+    <p>Cualquier mensaje dispara la auditoría. El contenido de <code>msg</code> no importa.</p>
+
+    <h3>Salida</h3>
+    <dl class="message-properties">
+        <dt>payload.findings <span class="property-type">array</span></dt>
+        <dd>Array de findings con schema <code>{ id, title, severity, evidence, fix, category, source, timestamp }</code>.</dd>
+
+        <dt>payload.summary <span class="property-type">object</span></dt>
+        <dd>Contadores por severidad y severidad máxima detectada.</dd>
+
+        <dt>payload.host <span class="property-type">object</span></dt>
+        <dd>Información del sistema operativo: hostname, platform, arch, uptime.</dd>
+
+        <dt>payload.scanMeta <span class="property-type">object</span></dt>
+        <dd>Módulos ejecutados y duración total en ms.</dd>
+
+        <dt>payload.raw <span class="property-type">object</span></dt>
+        <dd>Datos crudos de cada módulo para trazabilidad.</dd>
+
+        <dt>payload.timestamp <span class="property-type">string</span></dt>
+        <dd>Timestamp ISO 8601 del inicio de la auditoría.</dd>
+    </dl>
+
+    <h3>Severidades</h3>
+    <ul>
+        <li><strong>critical</strong> — disco desde el 95 %, vulnerabilidades críticas</li>
+        <li><strong>high</strong> — disco desde el 90 %, memoria desde el 95 %, carga desde 1,5 por núcleo</li>
+        <li><strong>medium</strong> — disco desde el 85 %, memoria desde el 85 %, carga desde 0,8 por núcleo</li>
+        <li><strong>low</strong> — actualizaciones pendientes sin ninguna de seguridad</li>
+        <li><strong>info</strong> — datos informativos sin riesgo detectado. En macOS la memoria es siempre informativa.</li>
+    </ul>
+
+    <h3>Herramientas externas</h3>
+    <p>
+        Si un módulo activado necesita <strong>Lynis</strong> o <strong>Trivy</strong> y no
+        están instalados, el nodo se detiene con un error que explica cómo instalarlos o
+        desactivar el módulo. En Windows, Lynis y el análisis de los paquetes del sistema
+        no se ejecutan y aparecen como no aplicables.
+    </p>
+
+    <h3>Más información</h3>
+    <p>
+        <a href="https://cisofy.com/lynis/">Lynis</a> ·
+        <a href="https://trivy.dev/">Trivy</a>
+    </p>
+</script>

@@ -8,6 +8,7 @@ const { ejecutar, existeComando } = require("../../../lib/executor");
 const { PORT_CATALOG }               = require("./port-catalog");
 const { solucionPorPuerto }              = require("./network-utils");
 const { decodificarEntidades, leerScripts } = require("./nmap-xml");
+const { t } = require("../../../lib/i18n");
 
 // Nombre de interfaz que puede ir en la línea de nmap sin comillas.
 const IFACE_NAME_RE = /^[\w.:-]+$/;
@@ -49,7 +50,7 @@ function errorFatalNmap(xml) {
   } else {
     msg = "";
   }
-  return msg || `nmap terminó con exit="${exitAt[1]}"`;
+  return msg || t("network.nmap.exit", { exit: exitAt[1] });
 }
 
 // valorAtributo('protocol="tcp" portid="22"', "portid") → "22".
@@ -192,7 +193,7 @@ async function ejecutarNmap(options = {}) {
 
   const available = await existeComando("nmap");
   if (!available) {
-    return { skipped: true, kind: "not-installed", reason: "Nmap no está instalado en este equipo" };
+    return { skipped: true, kind: "not-installed", reason: t("network.nmap.notInstalled") };
   }
 
   // Rango del modo más los puertos del catálogo por encima (repetirlos da "Duplicate port number(s)").
@@ -242,7 +243,7 @@ async function ejecutarNmap(options = {}) {
       return {
         skipped: true,
         inconclusive: true,
-        reason: `escaneo no concluyente: ${(err.stderr || err.message || "timeout o proceso interrumpido").trim()}`,
+        reason: t("network.nmap.inconclusive", { detail: (err.stderr || err.message || t("network.nmap.timeoutOrKilled")).trim() }),
         scan: { target, portSpec, scanMode, completed: false, filteredCount: 0, filteredReason: null, hostname: null },
       };
     }
@@ -254,7 +255,7 @@ async function ejecutarNmap(options = {}) {
     return {
       skipped: true,
       inconclusive: true,
-      reason: `escaneo no concluyente: nmap terminó con error: ${fatalError}`,
+      reason: t("network.nmap.inconclusiveError", { error: fatalError }),
       scan: { target, portSpec, scanMode, completed: false, filteredCount: 0, filteredReason: null, hostname: null },
     };
   }
@@ -265,7 +266,7 @@ async function ejecutarNmap(options = {}) {
     return {
       skipped: true,
       inconclusive: true,
-      reason: "escaneo no concluyente: nmap no devolvió un informe completo",
+      reason: t("network.nmap.inconclusiveIncomplete"),
       scan: { target, portSpec, scanMode, completed: false, filteredCount: 0, filteredReason: null, hostname: null },
     };
   }

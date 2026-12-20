@@ -49,7 +49,8 @@
             nseEnabled:   { value: false },
             // Tiempo extra para los scripts, sumado al del modo de escaneo.
             nseTimeout:   { value: 180000, validate: RED.validators.number() },
-            llmConfig:    { value: "", type: "llm-config", required: false }
+            llmConfig:    { value: "", type: "llm-config", required: false },
+            language:     { value: "" }
         },
         inputs: 1,
         outputs: 1,
@@ -108,42 +109,56 @@
 
     <div class="form-row">
         <label for="node-input-name">
-            <i class="fa fa-tag"></i> Nombre
+            <i class="fa fa-tag"></i> <span data-i18n="audit-network.name.label"></span>
         </label>
         <input type="text" id="node-input-name" placeholder="audit-network">
+    </div>
+
+    <div class="form-row">
+        <label for="node-input-language">
+            <i class="fa fa-language"></i> <span data-i18n="audit-network.language.label"></span>
+        </label>
+        <select id="node-input-language" style="width:70%">
+            <option value="" data-i18n="audit-network.language.default"></option>
+            <option value="en" data-i18n="audit-network.language.en"></option>
+            <option value="es" data-i18n="audit-network.language.es"></option>
+        </select>
+    </div>
+    <div class="form-row" style="color: #666; font-size: 0.82em; line-height: 1.5; margin-top: -6px;">
+        <i class="fa fa-info-circle"></i>
+        <span data-i18n="audit-network.language.tip"></span>
     </div>
 
     <hr style="margin: 12px 0;">
 
     <div class="form-row">
         <label style="width: 100%; font-weight: 600; margin-bottom: 8px;">
-            <i class="fa fa-search"></i> Escáner
+            <i class="fa fa-search"></i> <span data-i18n="audit-network.scanner.label"></span>
         </label>
 
         <div style="padding-left: 8px; display: flex; flex-direction: column; gap: 10px;">
 
             <div style="background: #f9f9f9; border: 1px solid #e0e0e0; border-radius: 6px; padding: 10px 12px;">
                 <label for="node-input-scanMode" style="font-weight: 600; margin-bottom: 6px; display: block;">
-                    Modo de escaneo
+                    <span data-i18n="audit-network.mode.label"></span>
                 </label>
                 <select id="node-input-scanMode" style="width: 100%;">
-                    <option value="rapido">Rápido — Puertos 1-1024 + servicios de gestión. Segundos en local. No cubre puertos altos.</option>
-                    <option value="standard">Estándar — Puertos 1-3000. Recomendado.</option>
-                    <option value="full">Completo — Todos los puertos (1-65535). Muy LENTO: puede pasar de una hora si el equipo tiene cortafuegos.</option>
-                    <option value="custom">Personalizado — Define tú mismo qué puertos auditar.</option>
+                    <option value="rapido" data-i18n="audit-network.mode.rapido"></option>
+                    <option value="standard" data-i18n="audit-network.mode.standard"></option>
+                    <option value="full" data-i18n="audit-network.mode.full"></option>
+                    <option value="custom" data-i18n="audit-network.mode.custom"></option>
                 </select>
             </div>
 
             <div id="custom-ports-row" style="background: #f9f9f9; border: 1px solid #e0e0e0; border-radius: 6px; padding: 10px 12px;">
                 <label for="node-input-customPorts" style="font-weight: 600; margin-bottom: 6px; display: block;">
-                    Puertos a escanear
+                    <span data-i18n="audit-network.ports.label"></span>
                 </label>
                 <input type="text" id="node-input-customPorts"
-                    placeholder="Ej: 22,80,443 o rangos como 1-500"
+                    data-i18n="[placeholder]audit-network.ports.placeholder"
                     style="width: 100%; box-sizing: border-box;">
                 <div style="color: #555; font-size: 0.82em; margin-top: 6px; line-height: 1.5;">
-                    Separa puertos con comas. Puedes usar rangos (1-1024). Del 1 al 65535.<br>
-                    Máximo recomendado: 500 puertos para no ralentizar el análisis.
+                    <span data-i18n="[html]audit-network.ports.tip"></span>
                 </div>
             </div>
 
@@ -154,7 +169,7 @@
 
     <div class="form-row">
         <label style="width: 100%; font-weight: 600; margin-bottom: 8px;">
-            <i class="fa fa-flask"></i> Análisis de vulnerabilidades y configuración
+            <i class="fa fa-flask"></i> <span data-i18n="audit-network.nse.section"></span>
         </label>
 
         <div style="padding-left: 8px; display: flex; flex-direction: column; gap: 10px;">
@@ -164,31 +179,22 @@
                 <label for="node-input-nseEnabled" style="width: 100%; font-weight: 600; display: flex; align-items: flex-start; gap: 6px; margin: 0;">
                     <input type="checkbox" id="node-input-nseEnabled" style="width: auto; margin: 3px 0 0 0;">
                     <span>
-                        Buscar vulnerabilidades conocidas y revisar servicios (Nmap NSE, con
-                        consulta a la base de datos de Vulners)
+                        <span data-i18n="audit-network.nse.label"></span>
                     </span>
                 </label>
                 <div style="color: #555; font-size: 0.82em; margin-top: 8px; line-height: 1.5;">
-                    Nmap busca los CVE conocidos de cada servicio en la base de datos de Vulners
-                    a partir de su nombre y versión, y revisa los certificados, el cifrado y los
-                    algoritmos SSH. La consulta no incluye la dirección del equipo auditado ni otros
-                    datos suyos. <strong>Solo en equipos de tu propiedad:</strong> esta opción
-                    interroga a los servicios. Tarda más y, si está apagada, no se comprueba esta
-                    parte: que no aparezcan vulnerabilidades no significa que no existan.
+                    <span data-i18n="[html]audit-network.nse.tip"></span>
                 </div>
 
                 <div id="nse-timeout-row" style="margin-top: 10px; border-top: 1px solid #e0e0e0; padding-top: 10px;">
                     <label for="node-input-nseTimeout" style="font-weight: 600; margin-bottom: 6px; display: block;">
-                        Tiempo extra para el análisis (ms)
+                        <span data-i18n="audit-network.nseTimeout.label"></span>
                     </label>
                     <input type="text" id="node-input-nseTimeout"
                         placeholder="180000"
                         style="width: 100%; box-sizing: border-box;">
                     <div style="color: #555; font-size: 0.82em; margin-top: 6px; line-height: 1.5;">
-                        Se <strong>suma</strong> al tiempo del modo de escaneo, no lo sustituye:
-                        el análisis no le quita margen al descubrimiento de puertos. Por defecto
-                        180000 ms (3 minutos). Súbelo si el informe avisa de que el escaneo no
-                        terminó.
+                        <span data-i18n="[html]audit-network.nseTimeout.tip"></span>
                     </div>
                 </div>
             </div>
@@ -200,48 +206,39 @@
 
     <div class="form-row">
         <label style="width: 100%; font-weight: 600; margin-bottom: 8px;">
-            <i class="fa fa-desktop"></i> Objetivo
+            <i class="fa fa-desktop"></i> <span data-i18n="audit-network.target.section"></span>
         </label>
 
         <div style="padding-left: 8px; display: flex; flex-direction: column; gap: 10px;">
 
             <div style="background: #f9f9f9; border: 1px solid #e0e0e0; border-radius: 6px; padding: 10px 12px;">
                 <label for="node-input-scanTarget" style="font-weight: 600; margin-bottom: 6px; display: block;">
-                    Qué equipo auditar
+                    <span data-i18n="audit-network.target.label"></span>
                 </label>
                 <select id="node-input-scanTarget" style="width: 100%;">
-                    <option value="localhost">Este equipo</option>
-                    <option value="custom">Otro equipo de mi red</option>
+                    <option value="localhost" data-i18n="audit-network.target.localhost"></option>
+                    <option value="custom" data-i18n="audit-network.target.custom"></option>
                 </select>
             </div>
 
             <div id="custom-target-row" style="background: #f9f9f9; border: 1px solid #e0e0e0; border-radius: 6px; padding: 10px 12px;">
                 <label for="node-input-customTarget" style="font-weight: 600; margin-bottom: 6px; display: block;">
-                    Dirección IP del equipo
+                    <span data-i18n="audit-network.ip.label"></span>
                 </label>
                 <input type="text" id="node-input-customTarget"
-                    placeholder="Ej: 192.168.1.100"
+                    data-i18n="[placeholder]audit-network.ip.placeholder"
                     style="width: 100%; box-sizing: border-box;">
                 <div style="color: #555; font-size: 0.82em; margin-top: 6px; line-height: 1.5;">
-                    Introduce la dirección IPv4 de un único equipo, por ejemplo 192.168.1.10.
-                    No se admiten rangos (/24, 1-20), listas ni nombres de equipo, y el equipo
-                    tiene que estar en la misma red que este equipo.<br>
-                    Solo audita equipos de tu propiedad.
+                    <span data-i18n="[html]audit-network.ip.tip"></span>
                 </div>
 
                 <div style="margin-top: 10px; border-top: 1px solid #e0e0e0; padding-top: 10px;">
                     <label for="node-input-forceScan" style="font-weight: 600; display: flex; align-items: center; gap: 6px; margin: 0;">
                         <input type="checkbox" id="node-input-forceScan" style="width: auto; margin: 0;">
-                        Escanear aunque el equipo no responda
+                        <span data-i18n="audit-network.force.label"></span>
                     </label>
                     <div style="color: #555; font-size: 0.82em; margin-top: 6px; line-height: 1.5;">
-                        Antes de escanear, el nodo comprueba en unos segundos si el equipo
-                        está accesible. Si no responde, no escanea: te lo dice en vez de
-                        devolver &laquo;0 puertos abiertos&raquo;, que parecería que está seguro
-                        cuando en realidad no se ha podido analizar.<br>
-                        Actívala solo si <strong>sabes que el equipo está encendido</strong> y
-                        su cortafuegos ignora esa comprobación. El escaneo puede tardar
-                        varios minutos y aun así no encontrar nada.
+                        <span data-i18n="[html]audit-network.force.tip"></span>
                     </div>
                 </div>
             </div>
@@ -253,130 +250,23 @@
 
     <div class="form-row" style="background: #f9f9f9; border: 1px solid #e0e0e0; border-radius: 6px; padding: 10px 12px; color: #555; font-size: 0.85em; line-height: 1.5;">
         <i class="fa fa-exclamation-triangle" style="color: #e67e22;"></i>
-        <strong>Nmap es necesario</strong> para este nodo: es el escáner que descubre
-        los puertos abiertos y sus versiones de servicio.
-        Instálalo con <code>brew install nmap</code> (macOS),
-        <code>sudo apt install nmap</code> / <code>sudo pacman -S nmap</code> (Linux)
-        o <code>winget install -e --id Insecure.Nmap</code> (Windows).
-        Si falta, la auditoría no revienta: devuelve un hallazgo con estas instrucciones.
-        <br><br>
-        La identificación de proceso, PID y dirección de escucha
-        (<code>lsof</code>/<code>netstat</code>) se ejecuta siempre en localhost:
-        de esos datos dependen las recomendaciones de resolución.
+        <span data-i18n="[html]audit-network.nmap.note"></span>
     </div>
 
     <hr style="margin: 12px 0;">
 
     <div class="form-row">
         <label for="node-input-llmConfig">
-            <i class="fa fa-comment"></i> Asistente IA
+            <i class="fa fa-comment"></i> <span data-i18n="audit-network.ai.label"></span>
         </label>
         <input type="text" id="node-input-llmConfig">
     </div>
     <div class="form-row" style="color: #666; font-size: 0.82em; line-height: 1.5; margin-top: -6px;">
         <i class="fa fa-info-circle"></i>
-        <strong>Opcional.</strong> Configura un modelo local (Ollama) para poder preguntar
-        dudas sobre los hallazgos desde el dashboard. Si lo dejas vacío, el chat con IA no
-        estará disponible, pero la auditoría funciona igual.
+        <span data-i18n="[html]audit-network.ai.tip"></span>
     </div>
 
     <hr style="margin: 12px 0;">
 
 
-</script>
-
-<script type="text/html" data-help-name="audit-network">
-    <p>
-        Auditoría de red del host. Escanea puertos TCP abiertos, detecta servicios expuestos
-        e identifica los procesos que los usan.
-    </p>
-
-    <h3>Requisito: Nmap</h3>
-    <p>
-        <a href="https://nmap.org/">Nmap</a> es la única fuente de puertos del nodo
-        (el antiguo escáner nativo se eliminó). Si no está instalado, el nodo falla y
-        Node-RED muestra el error con el comando de instalación de tu
-        sistema — <code>brew install nmap</code>, <code>sudo apt install nmap</code>,
-        <code>sudo pacman -S nmap</code>, <code>sudo dnf install nmap</code> o
-        <code>winget install -e --id Insecure.Nmap</code>.
-    </p>
-    <p>
-        La identificación de proceso, PID y dirección de escucha vía
-        <code>lsof</code>/<code>netstat</code> se ejecuta <strong>siempre</strong> sobre
-        localhost: las recomendaciones distinguen un servicio en loopback de uno expuesto
-        y un daemon del sistema de una aplicación de terceros, y necesitan esos datos.
-        No se aplica a targets remotos, donde atribuiría el puerto a un proceso local ajeno.
-    </p>
-
-    <h3>Entrada</h3>
-    <p>Cualquier mensaje dispara la auditoría. El contenido de <code>msg</code> no importa.</p>
-
-    <h3>Salida</h3>
-    <dl class="message-properties">
-        <dt>payload.findings <span class="property-type">array</span></dt>
-        <dd>Array de findings con schema <code>{ id, title, severity, evidence, fix, category, source, timestamp }</code>.</dd>
-
-        <dt>payload.summary <span class="property-type">object</span></dt>
-        <dd>Contadores por severidad y severidad máxima detectada.</dd>
-
-        <dt>payload.scanMeta <span class="property-type">object</span></dt>
-        <dd>Módulos ejecutados, fuente del escáner, puertos analizados, duración en ms, modo de escaneo y target si es remoto.</dd>
-
-        <dt>payload.raw <span class="property-type">object</span></dt>
-        <dd>Lista de puertos abiertos con detalle de proceso, PID y dirección de escucha (targets locales).</dd>
-
-        <dt>payload.timestamp <span class="property-type">string</span></dt>
-        <dd>Timestamp ISO 8601 del inicio de la auditoría.</dd>
-    </dl>
-
-    <h3>Modos de escaneo</h3>
-    <ul>
-        <li><strong>Rápido</strong> — puertos 1-1024 más los del catálogo de servicios conocidos que queden por encima.</li>
-        <li><strong>Estándar</strong> — puertos 1-3000 más los del catálogo.</li>
-        <li><strong>Completo</strong> — los 65535 puertos. Contra un equipo con cortafuegos puede tardar más de una hora.</li>
-        <li><strong>Personalizado</strong> — define exactamente qué puertos auditar, del 1 al 65535. Formato: <code>22,80,443</code> o rangos <code>8000-8080</code>. El tiempo máximo crece con el número de puertos.</li>
-    </ul>
-
-    <h3>Análisis de vulnerabilidades y configuración (opcional, apagado)</h3>
-    <p>
-        Añade al escaneo cinco scripts de Nmap (NSE), nombrados uno a uno y nunca por categoría:
-        <code>vulners</code>, <code>ssl-cert</code>, <code>ssl-enum-ciphers</code>,
-        <code>ssh2-enum-algos</code> y <code>banner</code>. Producen tres familias de hallazgos:
-        <code>NET-VULN-*</code> (CVE conocidos de la versión anunciada),
-        <code>NET-TLS-*</code> (nota A-F del cifrado y datos del certificado) y
-        <code>NET-SVC-*</code> (algoritmos que ofrece el servidor SSH).
-    </p>
-    <p>
-        <strong>Consulta una base de datos externa:</strong> <code>vulners</code> busca en la de
-        vulners.com los CVE de cada servicio a partir de su nombre y versión, sin incluir la
-        dirección del equipo auditado. Necesita conexión a internet, y la casilla lo indica en su
-        propio texto. No se ejecuta con privilegios: nada de <code>-O</code>, nada de
-        <code>sudo</code>.
-    </p>
-    <p>
-        <strong>Lo que no se puede comprobar se dice.</strong> Un script que no está instalado, una
-        versión que el servicio no anuncia o una base de CVE que no consta que respondiera generan
-        hallazgos <code>NET-NSE-SKIP-*</code>, y el detalle estructurado viaja en
-        <code>scanMeta.nse</code>. En particular, en un equipo bien mantenido los puertos saldrán
-        como <em>sin comprobar</em> y no como <em>limpios</em>: <code>vulners</code> solo deja
-        rastro cuando encuentra algo, así que su silencio no distingue "no hay CVE" de "no se pudo
-        preguntar", y LoCoAudit no da por limpio lo que no consta.
-    </p>
-    <p>
-        El tiempo configurado se <strong>suma</strong> al del modo de escaneo, para que el análisis
-        no le reste margen al descubrimiento de puertos.
-    </p>
-
-    <h3>Severidades</h3>
-    <ul>
-        <li><strong>high</strong> — FTP, Telnet, RDP, VNC, puertos de backdoor</li>
-        <li><strong>medium</strong> — SSH, bases de datos expuestas, servidores de correo</li>
-        <li><strong>info</strong> — HTTP, HTTPS, servidores de desarrollo locales, servicios macOS</li>
-        <li><strong>low</strong> — puerto abierto no reconocido en el catálogo</li>
-    </ul>
-
-    <h3>Más información</h3>
-    <p>
-        <a href="https://nmap.org/book/man.html">Manual de referencia de Nmap</a>
-    </p>
 </script>

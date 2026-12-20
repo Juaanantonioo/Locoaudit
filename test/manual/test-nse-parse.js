@@ -587,7 +587,8 @@ const PORTS_SIN_VER = [{ port: 80, service: "http", nse: [] }];
   // La consulta tiene que estar dentro del <label> de la casilla, no en un párrafo aparte.
   const etiqueta = fuenteHtml.match(
     /<label for="node-input-nseEnabled"[\s\S]*?<\/label>/);
-  ok(etiqueta && /Vulners/i.test(etiqueta[0]) && /base de datos/.test(etiqueta[0]),
+  const catNse = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "..", "nodes", "audit-network", "locales", "es-ES", "audit-network.json"), "utf8"))["audit-network"].nse.label;
+  ok(etiqueta && /audit-network\.nse\.label/.test(etiqueta[0]) && /Vulners/i.test(catNse) && /base de datos/.test(catNse),
      "el texto de la casilla dice, él mismo, que consulta la base de datos de Vulners");
 
   ok(/scanMeta[\s\S]*?nse:\s*\{[\s\S]*?canary:/.test(fuenteNodo),

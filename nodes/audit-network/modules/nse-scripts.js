@@ -6,6 +6,7 @@
 const { ejecutar }                        = require("../../../lib/executor");
 const { NSE_SCRIPT_IDS, aplicaA, tipoFuente } = require("./nse-catalog");
 const { buscarScript }                         = require("./nmap-xml");
+const { t }                                    = require("../../../lib/i18n");
 
 const HELP_TIMEOUT_MS = 15000;
 
@@ -62,8 +63,8 @@ async function existeScript(nmapPath, ids = NSE_SCRIPT_IDS, timeoutMs = HELP_TIM
           checked: false,
           available,
           missing,
-          reason: `nmap --script-help no devolvió una lista interpretable: ${
-            (stderr || "sin stderr").trim().split(/\r?\n/)[0]}`,
+          reason: t("network.nse.helpUnparsable", {
+            detail: (stderr || t("network.nse.noStderr")).trim().split(/\r?\n/)[0] }),
         };
       }
       // Un nombre que nmap ni listó ni rechazó no se da por instalado.
@@ -96,7 +97,7 @@ function estadoScripts(p, availability) {
       states[id] = {
         state: "not-run",
         kind: "nse-unavailable",
-        reason: avail.reason || "No se pudo comprobar qué scripts NSE están instalados.",
+        reason: avail.reason || t("network.nse.cannotCheck"),
       };
       continue;
     }
@@ -105,7 +106,7 @@ function estadoScripts(p, availability) {
       states[id] = {
         state: "not-run",
         kind: "script-missing",
-        reason: `El script '${id}' no está instalado en este nmap, así que se quitó del comando.`,
+        reason: t("network.nse.scriptMissing", { id }),
       };
       continue;
     }
@@ -119,11 +120,9 @@ function estadoScripts(p, availability) {
     // Le tocaba y no salió; el motivo depende de con quién hablaba el script.
     let motivo;
     if (tipoFuente(id) === "remote-api") {
-      motivo = `El script '${id}' no devolvió datos para este puerto; puede ser que la fuente ` +
-          "externa no respondiera.";
+      motivo = t("network.nse.noOutput.remote", { id });
     } else {
-      motivo = `El script '${id}' no devolvió datos para este puerto: el servicio no completó el ` +
-          "diálogo que el script necesita, o nuestra estimación de que aplicaba era incorrecta.";
+      motivo = t("network.nse.noOutput.local", { id });
     }
     states[id] = {
       state: "not-run",

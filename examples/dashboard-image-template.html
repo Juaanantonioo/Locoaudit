@@ -10,14 +10,14 @@
         <rect x="12" y="10" width="4" height="4" rx="1"></rect><rect x="7" y="5.5" width="4" height="4" rx="1"></rect>
         <path d="M2 14c0 4 3 6.5 7 6.5s7.5-2.5 8.5-6.5h3"></path>
       </svg>
-      <h3 class="lca-state-title">Esperando auditoría de imagen…</h3>
-      <p class="lca-state-desc">Pulsa el botón de inicio en Node-RED para auditar las imágenes Docker.</p>
+      <h3 class="lca-state-title">{{ t('ui.image.state.idle.title') }}</h3>
+      <p class="lca-state-desc">{{ t('ui.image.state.idle.desc') }}</p>
     </div>
 
     <!-- ── Escaneando ── -->
     <div v-show="state === 'scanning'" class="lca-state-center">
       <div class="lca-spinner"></div>
-      <p class="lca-state-desc">Analizando imágenes y contenedores…</p>
+      <p class="lca-state-desc">{{ t('ui.image.state.scanning') }}</p>
     </div>
 
     <!-- ── Resultados ── -->
@@ -58,7 +58,7 @@
            La barra toma el color del riesgo real (claseRiesgo), igual que el badge. -->
       <div class="header-card" :class="claseRiesgo">
         <div class="header-main">
-          <div class="header-eyebrow">LoCoAudit · Auditoría de imagen</div>
+          <div class="header-eyebrow">{{ t('ui.image.header.eyebrow') }}</div>
           <div class="host-name">
             <svg class="icon"><use href="#lca-i-docker"></use></svg>
             <span class="host-name-text">{{ auditData.host && auditData.host.hostname }}</span>
@@ -69,29 +69,29 @@
               {{ etiquetaRiesgo }}
             </span>
             <!-- Texto corto: el mismo recuento que el donut enseña en grande. -->
-            <span class="risk-note"><template v-if="totalDonut > 0">{{ totalDonut + ' requieren tu atención' }}</template><template v-else>Nada que arreglar</template></span>
+            <span class="risk-note"><template v-if="totalDonut > 0">{{ t(totalDonut === 1 ? 'ui.image.risk.attention.one' : 'ui.image.risk.attention.other', { count: totalDonut }) }}</template><template v-else>{{ t('ui.image.risk.none') }}</template></span>
           </div>
 
           <div class="meta-grid">
             <div class="meta-item">
-              <span class="meta-key">Plataforma</span>
+              <span class="meta-key">{{ t('ui.image.meta.platform') }}</span>
               <span class="meta-val">{{ auditData.host && auditData.host.platform }}</span>
             </div>
             <div class="meta-item" v-if="auditData.scanMeta && auditData.scanMeta.durationMs">
-              <span class="meta-key">Duración</span>
+              <span class="meta-key">{{ t('ui.image.meta.duration') }}</span>
               <span class="meta-val">{{ etiquetaDuracion }}</span>
             </div>
             <div class="meta-item">
-              <span class="meta-key">Análisis</span>
+              <span class="meta-key">{{ t('ui.image.meta.scan') }}</span>
               <span class="meta-val">{{ horaEscaneo }}</span>
             </div>
             <div class="meta-item meta-item-actions">
-              <span class="meta-key">Exportar</span>
+              <span class="meta-key">{{ t('ui.image.meta.export') }}</span>
               <span class="dl-group">
-                <button class="dl-btn" @click="descargarHtml" title="Descargar informe HTML (imprimible a PDF)">
+                <button class="dl-btn" @click="descargarHtml" :title="t('ui.image.export.htmlTitle')">
                   <svg class="icon icon-sm"><use href="#lca-i-download"></use></svg> HTML
                 </button>
-                <button class="dl-btn" @click="descargarJson" title="Descargar datos JSON">
+                <button class="dl-btn" @click="descargarJson" :title="t('ui.image.export.jsonTitle')">
                   <svg class="icon icon-sm"><use href="#lca-i-download"></use></svg> JSON
                 </button>
               </span>
@@ -101,21 +101,21 @@
 
         <!-- Columna derecha: el inventario Docker, tres cifras apiladas. -->
         <div class="header-aside">
-          <span class="aside-label-top">Inventario Docker</span>
+          <span class="aside-label-top">{{ t('ui.image.aside.inventory') }}</span>
           <div class="stat-row">
             <svg class="icon icon-sm"><use href="#lca-i-layers"></use></svg>
             <span class="stat-num">{{ (auditData.scanMeta && auditData.scanMeta.imagesFound) || 0 }}</span>
-            <span class="stat-label">imágenes</span>
+            <span class="stat-label">{{ t('ui.image.aside.images') }}</span>
           </div>
           <div class="stat-row">
             <svg class="icon icon-sm"><use href="#lca-i-box"></use></svg>
             <span class="stat-num">{{ (auditData.scanMeta && auditData.scanMeta.containersFound) || 0 }}</span>
-            <span class="stat-label">contenedores</span>
+            <span class="stat-label">{{ t('ui.image.aside.containers') }}</span>
           </div>
           <div class="stat-row">
             <svg class="icon icon-sm"><use href="#lca-i-play"></use></svg>
             <span class="stat-num">{{ (auditData.scanMeta && auditData.scanMeta.containersRunning) || 0 }}</span>
-            <span class="stat-label">activos</span>
+            <span class="stat-label">{{ t('ui.image.aside.running') }}</span>
           </div>
         </div>
       </div>
@@ -134,7 +134,7 @@
                  @click="alternarFiltroSeveridad(card.sev)"
                  @keydown.enter.prevent="alternarFiltroSeveridad(card.sev)"
                  @keydown.space.prevent="alternarFiltroSeveridad(card.sev)"
-                 :title="'Filtrar por severidad ' + etiquetaSeveridad(card.sev)">
+                 :title="t('ui.image.sev.filterTitle', { sev: etiquetaSeveridad(card.sev) })">
               <span class="sev-cell-label">{{ etiquetaSeveridad(card.sev) }}</span>
               <span class="sev-cell-num">{{ conteos[card.sev] }}</span>
               <span class="sev-cell-sub">{{ card.action }}</span>
@@ -157,7 +157,7 @@
             </div>
             <ul class="lca-notice-list is-stated">
               <li v-for="it in omitidas.items" :key="it.id" :class="'chk-' + it.estado">
-                <span class="lca-notice-state"><template v-if="it.estado === 'failed'">no se pudo</template><template v-else-if="it.estado === 'not-applicable'">no aplica</template><template v-else>desactivada</template></span>
+                <span class="lca-notice-state"><template v-if="it.estado === 'failed'">{{ t('ui.image.skipped.failed') }}</template><template v-else-if="it.estado === 'not-applicable'">{{ t('ui.image.skipped.notApplicable') }}</template><template v-else>{{ t('ui.image.skipped.disabled') }}</template></span>
                 <span class="lca-notice-name">{{ it.title }}<span v-if="it.reason && it.id.indexOf('IMG-SCAN-ERR') === 0" class="lca-notice-reason">{{ it.reason }}</span></span>
               </li>
             </ul>
@@ -169,29 +169,24 @@
         <div class="lca-notice lvl-3 is-neutral">
           <svg class="icon lca-notice-icon"><use href="#lca-i-info"></use></svg>
           <div class="lca-notice-main">
-            <div class="lca-notice-title">Una imagen Docker no se puede corregir en sitio</div>
-            <div class="lca-notice-body">
-              A diferencia del host o la red, una <strong>imagen Docker es inmutable</strong>:
-              sus paquetes no se actualizan una vez construida, por lo que LoCoAudit no puede
-              aplicar una corrección directa sobre ella. Estas son las opciones generales de
-              mitigación, comunes a todos los hallazgos:
-            </div>
+            <div class="lca-notice-title">{{ t('ui.image.immut.title') }}</div>
+            <div class="lca-notice-body" v-html="t('ui.image.immut.body')"></div>
             <ul class="lca-notice-list is-iconed">
               <li>
                 <svg class="icon icon-sm"><use href="#lca-i-tag"></use></svg>
-                <span><strong>Actualizar el tag</strong> — cambia a un tag más reciente que ya incluya la corrección (comprueba en Docker Hub / GHCR).</span>
+                <span v-html="t('ui.image.immut.tag')"></span>
               </li>
               <li>
                 <svg class="icon icon-sm"><use href="#lca-i-box"></use></svg>
-                <span><strong>Cambiar de imagen base</strong> — alpine o distroless en vez de debian: menos paquetes = menos superficie de ataque.</span>
+                <span v-html="t('ui.image.immut.base')"></span>
               </li>
               <li>
                 <svg class="icon icon-sm"><use href="#lca-i-note"></use></svg>
-                <span><strong>Aceptar el riesgo</strong> — si el mantenedor aún no ha publicado parche, documenta el riesgo aceptado y vigila el upstream.</span>
+                <span v-html="t('ui.image.immut.accept')"></span>
               </li>
               <li>
                 <svg class="icon icon-sm"><use href="#lca-i-refresh"></use></svg>
-                <span><strong>Reconstruir la imagen</strong> — si es propia, reconstrúyela sobre una base actualizada (FROM al día) y vuelve a escanear.</span>
+                <span v-html="t('ui.image.immut.rebuild')"></span>
               </li>
             </ul>
           </div>
@@ -202,12 +197,12 @@
         <section>
           <div class="section-label">
             <span class="title-bar"></span>
-            Contenedores activos
+            {{ t('ui.image.containers.title') }}
             <span class="section-count">({{ contenedoresActivos.length }})</span>
           </div>
 
           <div v-if="contenedoresActivos.length === 0" class="empty-dashed">
-            No hay contenedores activos
+            {{ t('ui.image.containers.empty') }}
           </div>
           <div v-else class="container-grid">
             <div v-for="c in contenedoresActivos" :key="c.id"
@@ -229,7 +224,7 @@
                   </div>
                   <div class="status-badge" :class="claseEstado(c)">
                     <svg class="icon icon-sm"><use :href="iconoEstado(c)"></use></svg>
-                    <template v-if="c.running"> Activo</template><template v-else> Detenido</template>
+                    <template v-if="c.running"> {{ t('ui.image.container.running') }}</template><template v-else> {{ t('ui.image.container.stopped') }}</template>
                   </div>
                 </div>
 
@@ -239,7 +234,7 @@
 
                 <div class="container-findings" v-if="hallazgosRelacionados(c.name).length > 0">
                   <span class="findings-prefix">
-                    {{ hallazgosRelacionados(c.name).length }} hallazgo<template v-if="hallazgosRelacionados(c.name).length > 1">s</template><template v-else></template>:
+                    {{ t(hallazgosRelacionados(c.name).length > 1 ? 'ui.image.container.findings.other' : 'ui.image.container.findings.one', { count: hallazgosRelacionados(c.name).length }) }}
                   </span>
                   <template v-for="sev in ['critical','high','medium','low']" :key="'csev-'+sev">
                     <span v-if="conteoSeveridad(c.name, sev) > 0"
@@ -261,7 +256,7 @@
           <div class="card">
             <div class="section-label">
               <span class="title-bar"></span>
-              Distribución de hallazgos
+              {{ t('ui.image.donut.title') }}
             </div>
             <div class="donut-wrap">
               <svg class="donut-svg" viewBox="0 0 160 160">
@@ -276,7 +271,7 @@
                 <!-- inner disc -->
                 <circle cx="80" cy="80" r="48" :fill="tok.card"></circle>
                 <text x="80" y="74"  text-anchor="middle" class="donut-total">{{ totalDonut }}</text>
-                <text x="80" y="90"  text-anchor="middle" class="donut-sub">de {{ totalHallazgos }} · a revisar</text>
+                <text x="80" y="90"  text-anchor="middle" class="donut-sub">{{ t('ui.image.donut.sub', { total: totalHallazgos }) }}</text>
               </svg>
               <div class="donut-legend">
                 <div v-for="seg in segmentosDonut" :key="'dl-' + seg.key" class="legend-item">
@@ -296,7 +291,7 @@
           <div class="card">
             <div class="section-label">
               <span class="title-bar"></span>
-              Imágenes escaneadas
+              {{ t('ui.image.images.title') }}
             </div>
             <div class="images-list">
               <div v-for="img in imagenes" :key="img.id" class="image-row">
@@ -319,7 +314,7 @@
                     <span v-if="img.os && (img.sizeBytes || img.created)"> · </span>
                     <span v-if="img.sizeBytes">{{ formatearBytes(img.sizeBytes) }}</span>
                     <span v-if="img.sizeBytes && img.created"> · </span>
-                    <span v-if="img.created">creada {{ img.created }}</span>
+                    <span v-if="img.created">{{ t('ui.image.image.created', { date: img.created }) }}</span>
                   </div>
                 </div>
 
@@ -327,10 +322,10 @@
                   <span v-if="cvesDeImagen(img) > 0"
                         class="cve-badge"
                         :class="claseCve(img)">
-                    {{ cvesDeImagen(img) }} CVE<template v-if="cvesDeImagen(img) > 1">s</template><template v-else></template>
+                    {{ t(cvesDeImagen(img) > 1 ? 'ui.image.image.cve.other' : 'ui.image.image.cve.one', { count: cvesDeImagen(img) }) }}
                   </span>
-                  <span v-else-if="img.cveScan === undefined || img.cveScan === 'analizada'" class="clean-badge"><svg class="icon icon-sm"><use href="#lca-i-check"></use></svg> Limpia</span>
-                  <span v-else class="unscanned-badge" title="Trivy no ha analizado esta imagen: que no tenga CVE listados no significa que no los haya"><svg class="icon icon-sm"><use href="#lca-i-info"></use></svg> Sin analizar</span>
+                  <span v-else-if="img.cveScan === undefined || img.cveScan === 'analizada'" class="clean-badge"><svg class="icon icon-sm"><use href="#lca-i-check"></use></svg> {{ t('ui.image.image.clean') }}</span>
+                  <span v-else class="unscanned-badge" :title="t('ui.image.image.unscannedTitle')"><svg class="icon icon-sm"><use href="#lca-i-info"></use></svg> {{ t('ui.image.image.unscanned') }}</span>
                 </div>
               </div>
             </div>
@@ -342,9 +337,9 @@
           <div class="findings-header">
             <div class="section-label" style="margin-bottom:0">
               <span class="title-bar"></span>
-              Hallazgos
+              {{ t('ui.image.findings.title') }}
               <span class="section-count">
-                ({{ hallazgosFiltrados.length }}<template v-if="filterSev !== 'all' || filterType !== 'all'"> filtrados</template><template v-else></template>)
+                ({{ hallazgosFiltrados.length }}<template v-if="filterSev !== 'all' || filterType !== 'all'"> {{ t('ui.image.findings.filtered') }}</template><template v-else></template>)
               </span>
             </div>
             <div class="filter-bar">
@@ -354,12 +349,12 @@
                       @click="filterType = ft.val">{{ ft.label }}</button>
               <button v-if="filterSev !== 'all' || filterType !== 'all'"
                       class="filter-btn clear-btn"
-                      @click="filterSev = 'all'; filterType = 'all'"><svg class="icon icon-sm"><use href="#lca-i-close"></use></svg> Limpiar</button>
+                      @click="filterSev = 'all'; filterType = 'all'"><svg class="icon icon-sm"><use href="#lca-i-close"></use></svg> {{ t('ui.image.findings.clear') }}</button>
             </div>
           </div>
 
           <div v-if="hallazgosFiltrados.length === 0" class="empty-dashed" style="margin-top:10px">
-            No hay hallazgos para los filtros seleccionados
+            {{ t('ui.image.findings.empty') }}
           </div>
 
           <div v-else class="findings-list">
@@ -368,7 +363,7 @@
                  :class="{ open: grupoAbierto(grp.key) }"
                  @click="alternarGrupo(grp.key)">
               <svg class="icon icon-sm group-chevron" :class="{ open: grupoAbierto(grp.key) }"><use href="#lca-i-chevron"></use></svg>
-              <span class="group-name"><svg class="icon icon-sm"><use href="#lca-i-layers"></use></svg> {{ grp.label }}</span>
+              <span class="group-name"><svg class="icon icon-sm"><use href="#lca-i-layers"></use></svg> {{ grp.title }}</span>
               <span v-if="grp.os" class="group-os">{{ grp.os }}</span>
               <span class="group-sevs">
                 <span v-if="grp.sev.critical" class="gsev critical">{{ grp.sev.critical }}</span>
@@ -385,7 +380,7 @@
               <button class="finding-row" @click="alternarHallazgo(f.id || fi)">
                 <!-- Sin modificador de color: el tipo lo dice la palabra, no el tinte. -->
                 <span class="type-badge">
-                  <template v-if="esCve(f)">CVE</template><template v-else-if="esSecreto(f)">Secreto</template><template v-else>Config</template>
+                  <template v-if="esCve(f)">{{ t('ui.image.type.cve') }}</template><template v-else-if="esSecreto(f)">{{ t('ui.image.type.secret') }}</template><template v-else>{{ t('ui.image.type.config') }}</template>
                 </span>
                 <span class="sev-badge" :class="f.severity || 'info'">
                   {{ etiquetaSeveridad(f.severity) }}
@@ -401,25 +396,25 @@
                 <div class="detail-stack" v-if="f.evidence || f.fix">
                   <!-- La evidencia se muestra aunque no haya fix. -->
                   <div class="detail-col" v-if="f.evidence">
-                    <div class="detail-col-title">Evidencia</div>
+                    <div class="detail-col-title">{{ t('ui.image.detail.evidence') }}</div>
                     <p class="detail-evidence">{{ f.evidence }}</p>
                     <!-- Tira de metadatos: datos estructurados de Trivy (findings CVE) -->
                     <div v-if="tieneMeta(f)" class="meta-strip">
                       <div v-if="f.pkg" class="meta-cell">
-                        <span class="meta-label"><svg class="icon icon-sm"><use href="#lca-i-box"></use></svg> Paquete</span>
+                        <span class="meta-label"><svg class="icon icon-sm"><use href="#lca-i-box"></use></svg> {{ t('ui.image.detail.package') }}</span>
                         <span class="meta-value">{{ f.pkg }}</span>
                       </div>
                       <div v-if="f.installedVersion" class="meta-cell">
-                        <span class="meta-label"><svg class="icon icon-sm"><use href="#lca-i-tag"></use></svg> Instalada</span>
+                        <span class="meta-label"><svg class="icon icon-sm"><use href="#lca-i-tag"></use></svg> {{ t('ui.image.detail.installed') }}</span>
                         <span class="meta-value is-mono">{{ f.installedVersion }}</span>
                       </div>
                       <div v-if="f.fixedVersion" class="meta-cell">
-                        <span class="meta-label"><svg class="icon icon-sm"><use href="#lca-i-check"></use></svg> Corregida</span>
+                        <span class="meta-label"><svg class="icon icon-sm"><use href="#lca-i-check"></use></svg> {{ t('ui.image.detail.fixed') }}</span>
                         <span class="meta-value is-mono meta-fixed">{{ f.fixedVersion }}</span>
                       </div>
                       <div v-else-if="f.pkg" class="meta-cell">
-                        <span class="meta-label"><svg class="icon icon-sm"><use href="#lca-i-check"></use></svg> Corregida</span>
-                        <span class="meta-value meta-nofix">sin parche</span>
+                        <span class="meta-label"><svg class="icon icon-sm"><use href="#lca-i-check"></use></svg> {{ t('ui.image.detail.fixed') }}</span>
+                        <span class="meta-value meta-nofix">{{ t('ui.image.detail.noPatch') }}</span>
                       </div>
                       <div v-if="f.cvss != null" class="meta-cell">
                         <span class="meta-label"><svg class="icon icon-sm"><use href="#lca-i-gauge"></use></svg> CVSS</span>
@@ -433,19 +428,19 @@
                         <span class="meta-value">{{ f.cveCount }}</span>
                       </div>
                       <div class="meta-cell">
-                        <span class="meta-label"><svg class="icon icon-sm"><use href="#lca-i-search"></use></svg> Fuente</span>
+                        <span class="meta-label"><svg class="icon icon-sm"><use href="#lca-i-search"></use></svg> {{ t('ui.image.detail.source') }}</span>
                         <span class="meta-value">{{ etiquetaOrigen(f.source) }}</span>
                       </div>
                       <div class="meta-cell">
-                        <span class="meta-label"><svg class="icon icon-sm"><use href="#lca-i-link"></use></svg> Advisory</span>
-                        <a v-if="f.primaryUrl" class="meta-value meta-link" :href="f.primaryUrl" target="_blank" rel="noopener">{{ f.advisoryLabel || 'Ver' }} <svg class="icon icon-sm"><use href="#lca-i-external"></use></svg></a>
-                        <span v-else class="meta-value meta-muted" title="Trivy no aporta una URL pública fiable para este hallazgo">no disponible</span>
+                        <span class="meta-label"><svg class="icon icon-sm"><use href="#lca-i-link"></use></svg> {{ t('ui.image.detail.advisory') }}</span>
+                        <a v-if="f.primaryUrl" class="meta-value meta-link" :href="f.primaryUrl" target="_blank" rel="noopener">{{ f.advisoryLabel || t('ui.image.detail.advisoryView') }} <svg class="icon icon-sm"><use href="#lca-i-external"></use></svg></a>
+                        <span v-else class="meta-value meta-muted" :title="t('ui.image.detail.advisoryNoneTitle')">{{ t('ui.image.detail.advisoryNone') }}</span>
                       </div>
                     </div>
                   </div>
                   <!-- Resolución para cualquier hallazgo con fix, también los CVE (solucionImagen). -->
                   <div class="detail-col" v-if="f.fix">
-                    <div class="detail-col-title">Resolución</div>
+                    <div class="detail-col-title">{{ t('ui.image.detail.resolution') }}</div>
                     <!-- Una rama por alternativa excluyente; dentro de cada rama, pasos en orden (<ol>). -->
                     <!-- v-for sobre un array de un elemento: parsea el fix una sola vez. -->
                     <div class="fix-plan" v-for="(fx, xi) in [pasosDeSolucion(f.fix)]" :key="xi">
@@ -464,7 +459,7 @@
                               <button @click.stop="copiarComando(st.cmd)"
                                       :class="{ copied: copiedKey === st.cmd }"
                                       class="command-btn">
-                                <svg class="icon icon-sm" v-if="copiedKey === st.cmd"><use href="#lca-i-check"></use></svg><template v-if="copiedKey === st.cmd"> Copiado</template><template v-else>Copiar</template>
+                                <svg class="icon icon-sm" v-if="copiedKey === st.cmd"><use href="#lca-i-check"></use></svg><template v-if="copiedKey === st.cmd"> {{ t('ui.image.copy.copied') }}</template><template v-else>{{ t('ui.image.copy.copy') }}</template>
                               </button>
                             </span>
                           </li>
@@ -476,21 +471,21 @@
                     <!-- Una sola nota neutra por ficha; el ámbar se reserva para la severidad Media. -->
                     <div v-if="solucionConComando(f)" class="cmd-note cmd-note-safety">
                       <svg class="icon icon-sm"><use href="#lca-i-shield"></use></svg>
-                      <span>LoCoAudit no ejecuta estos comandos: cópialos y revísalos antes de ejecutarlos.<template v-if="solucionConSudo(f)"> Requieren privilegios de administrador.</template></span>
+                      <span>{{ t('ui.image.safety.note') }}<template v-if="solucionConSudo(f)"> {{ t('ui.image.safety.sudo') }}</template></span>
                     </div>
                   </div>
                 </div>
                 <!-- Mismos tres textos que host: distingue "no hace falta" de "no tenemos el paso". -->
                 <div v-if="!f.fix" class="nofix-note">
                   <template v-if="f.noAction">
-                    Este hallazgo es informativo. No requiere acción inmediata.
+                    {{ t('ui.image.nofix.info') }}
                   </template>
                   <template v-else-if="f.primaryUrl">
-                    LoCoAudit no tiene un paso concreto para este hallazgo.
-                    <a :href="f.primaryUrl" target="_blank" rel="noopener">Más información <svg class="icon icon-sm"><use href="#lca-i-external"></use></svg></a>
+                    {{ t('ui.image.nofix.noStep') }}
+                    <a :href="f.primaryUrl" target="_blank" rel="noopener">{{ t('ui.image.nofix.more') }} <svg class="icon icon-sm"><use href="#lca-i-external"></use></svg></a>
                   </template>
                   <template v-else>
-                    Este hallazgo es informativo. No requiere acción inmediata.
+                    {{ t('ui.image.nofix.info') }}
                   </template>
                 </div>
 
@@ -498,13 +493,13 @@
                 <div class="lca-chat-wrap" v-if="llmAvailable === true">
                   <button class="ai-ask-btn" @click.stop="alternarChat(claveChat(f, grp.key, fi), f)">
                     <svg class="icon icon-sm"><use href="#lca-i-sparkles"></use></svg>
-                    <template v-if="chatOpen[claveChat(f, grp.key, fi)]"> Cerrar asistente</template><template v-else> Preguntar a la IA</template>
+                    <template v-if="chatOpen[claveChat(f, grp.key, fi)]"> {{ t('ui.image.chat.close') }}</template><template v-else> {{ t('ui.image.chat.ask') }}</template>
                   </button>
                   <div class="lca-chat" v-if="chatOpen[claveChat(f, grp.key, fi)]">
                     <!-- Cabecera con el modelo, para saber quién ha escrito la respuesta. -->
                     <div class="lca-chat-head">
                       <svg class="icon icon-sm"><use href="#lca-i-sparkles"></use></svg>
-                      <span class="lca-chat-head-title">Asistente</span>
+                      <span class="lca-chat-head-title">{{ t('ui.image.chat.head') }}</span>
                       <span class="lca-chat-model" v-if="llmModel">{{ llmModel }}</span>
                     </div>
                     <div class="lca-chat-msgs">
@@ -518,7 +513,7 @@
                               <button class="command-btn"
                                       :class="{ copied: copiedKey === seg.code }"
                                       @click.stop="copiarComando(seg.code)">
-                                <svg class="icon icon-sm" v-if="copiedKey === seg.code"><use href="#lca-i-check"></use></svg><template v-if="copiedKey === seg.code"> Copiado</template><template v-else>Copiar</template>
+                                <svg class="icon icon-sm" v-if="copiedKey === seg.code"><use href="#lca-i-check"></use></svg><template v-if="copiedKey === seg.code"> {{ t('ui.image.copy.copied') }}</template><template v-else>{{ t('ui.image.copy.copy') }}</template>
                               </button>
                             </div>
                           </template>
@@ -532,17 +527,16 @@
                     </div>
                     <div class="lca-chat-input">
                       <input type="text" v-model="chatInput[claveChat(f, grp.key, fi)]"
-                             placeholder="Escribe tu pregunta…"
+                             :placeholder="t('ui.image.chat.placeholder')"
                              :disabled="chatLoading[claveChat(f, grp.key, fi)]"
                              @keydown.enter.prevent="enviarChat(claveChat(f, grp.key, fi), f)">
                       <button class="chat-send-btn"
                               :disabled="chatLoading[claveChat(f, grp.key, fi)]"
-                              @click.stop="enviarChat(claveChat(f, grp.key, fi), f)">Enviar</button>
+                              @click.stop="enviarChat(claveChat(f, grp.key, fi), f)">{{ t('ui.image.chat.send') }}</button>
                     </div>
                     <!-- Aviso al pie: se lee después de la respuesta, antes de actuar. -->
                     <div class="lca-chat-foot">
-                      Un modelo de lenguaje puede equivocarse. Contrasta lo que te diga
-                      con la evidencia del hallazgo antes de ejecutar nada.
+                      {{ t('ui.image.chat.foot') }}
                     </div>
                   </div>
                 </div>
@@ -557,19 +551,19 @@
         <!-- Pie con la misma rejilla clave/valor que host y network. -->
         <div class="report-foot" v-if="auditData.scanMeta">
           <div class="report-foot-item">
-            <span class="report-foot-key">Herramienta</span>
-            <span class="report-foot-val">LoCoAudit · auditoría de imagen</span>
+            <span class="report-foot-key">{{ t('ui.image.foot.tool') }}</span>
+            <span class="report-foot-val">{{ t('ui.image.foot.toolVal') }}</span>
           </div>
           <div class="report-foot-item" v-if="herramientas">
-            <span class="report-foot-key">Fuentes</span>
+            <span class="report-foot-key">{{ t('ui.image.foot.sources') }}</span>
             <span class="report-foot-val">{{ herramientas }}</span>
           </div>
           <div class="report-foot-item" v-if="(auditData.scanMeta.modulesRun || []).length">
-            <span class="report-foot-key">Módulos</span>
+            <span class="report-foot-key">{{ t('ui.image.foot.modules') }}</span>
             <span class="report-foot-val">{{ (auditData.scanMeta.modulesRun || []).join(', ') }}</span>
           </div>
           <div class="report-foot-item">
-            <span class="report-foot-key">Generado</span>
+            <span class="report-foot-key">{{ t('ui.image.foot.generated') }}</span>
             <span class="report-foot-val">{{ horaEscaneo }}</span>
           </div>
         </div>
@@ -582,6 +576,8 @@
 
 <script>
 export default {
+  /*LCA:I18N:START*/LCA_I18N: {"en":{"ui.image.action.critical":"Immediate action","ui.image.action.high":"Fix this week","ui.image.action.low":"Optional","ui.image.action.medium":"When you can","ui.image.aside.containers":"containers","ui.image.aside.images":"images","ui.image.aside.inventory":"Docker inventory","ui.image.aside.running":"running","ui.image.chat.ask":"Ask the AI","ui.image.chat.close":"Close assistant","ui.image.chat.foot":"A language model can be wrong. Check what it tells you against the finding's evidence before running anything.","ui.image.chat.head":"Assistant","ui.image.chat.placeholder":"Type your question…","ui.image.chat.preset":"Explain this finding in simple terms: what it means, why it matters and how to fix it.","ui.image.chat.send":"Send","ui.image.chat.unknownError":"Unknown assistant error.","ui.image.chat.unreachable":"Could not reach the assistant: {error}","ui.image.container.findings.one":"{count} finding:","ui.image.container.findings.other":"{count} findings:","ui.image.container.running":"Running","ui.image.container.stopped":"Stopped","ui.image.containers.empty":"No running containers","ui.image.containers.title":"Running containers","ui.image.copy.copied":"Copied","ui.image.copy.copy":"Copy","ui.image.detail.advisory":"Advisory","ui.image.detail.advisoryNone":"not available","ui.image.detail.advisoryNoneTitle":"Trivy does not provide a reliable public URL for this finding","ui.image.detail.advisoryView":"View","ui.image.detail.evidence":"Evidence","ui.image.detail.fixed":"Fixed","ui.image.detail.installed":"Installed","ui.image.detail.noPatch":"no patch","ui.image.detail.package":"Package","ui.image.detail.resolution":"Resolution","ui.image.detail.source":"Source","ui.image.donut.sub":"of {total} · to review","ui.image.donut.title":"Findings distribution","ui.image.export.htmlTitle":"Download HTML report (printable to PDF)","ui.image.export.jsonTitle":"Download JSON data","ui.image.filter.all":"All","ui.image.filter.config":"Config","ui.image.filter.cve":"CVE","ui.image.filter.secret":"Secrets","ui.image.findings.clear":"Clear","ui.image.findings.empty":"No findings match the selected filters","ui.image.findings.filtered":"filtered","ui.image.findings.title":"Findings","ui.image.foot.generated":"Generated","ui.image.foot.modules":"Modules","ui.image.foot.sources":"Sources","ui.image.foot.tool":"Tool","ui.image.foot.toolVal":"LoCoAudit · image audit","ui.image.group.general":"General","ui.image.header.eyebrow":"LoCoAudit · Image audit","ui.image.image.clean":"Clean","ui.image.image.created":"created {date}","ui.image.image.cve.one":"{count} CVE","ui.image.image.cve.other":"{count} CVEs","ui.image.image.unscanned":"Not scanned","ui.image.image.unscannedTitle":"Trivy has not scanned this image: no listed CVEs does not mean there are none","ui.image.images.title":"Scanned images","ui.image.immut.accept":"\u003cstrong>Accept the risk\u003c/strong> — if the maintainer has not published a patch yet, document the accepted risk and watch upstream.","ui.image.immut.base":"\u003cstrong>Change the base image\u003c/strong> — alpine or distroless instead of debian: fewer packages = smaller attack surface.","ui.image.immut.body":"Unlike the host or the network, a \u003cstrong>Docker image is immutable\u003c/strong>: its packages are not updated once it is built, so LoCoAudit cannot apply a direct fix to it. These are the general mitigation options, common to all findings:","ui.image.immut.rebuild":"\u003cstrong>Rebuild the image\u003c/strong> — if it is your own, rebuild it on an updated base (up-to-date FROM) and scan again.","ui.image.immut.tag":"\u003cstrong>Update the tag\u003c/strong> — switch to a newer tag that already includes the fix (check Docker Hub / GHCR).","ui.image.immut.title":"A Docker image cannot be fixed in place","ui.image.meta.duration":"Duration","ui.image.meta.export":"Export","ui.image.meta.platform":"Platform","ui.image.meta.scan":"Scan","ui.image.nofix.info":"This finding is informational. It requires no immediate action.","ui.image.nofix.more":"More information","ui.image.nofix.noStep":"LoCoAudit has no specific step for this finding.","ui.image.risk.attention.one":"{count} needs your attention","ui.image.risk.attention.other":"{count} need your attention","ui.image.risk.critical":"Critical Risk","ui.image.risk.high":"High Risk","ui.image.risk.info":"No Risk","ui.image.risk.low":"Low Risk","ui.image.risk.medium":"Moderate Risk","ui.image.risk.none":"Nothing to fix","ui.image.safety.note":"LoCoAudit does not run these commands: copy them and review them before running them.","ui.image.safety.sudo":"They require administrator privileges.","ui.image.sev.critical":"Critical","ui.image.sev.filterTitle":"Filter by severity {sev}","ui.image.sev.high":"High","ui.image.sev.info":"Info","ui.image.sev.low":"Low","ui.image.sev.medium":"Medium","ui.image.simple.date":"Date:","ui.image.simple.duration":"Duration:","ui.image.simple.findings":"Findings:","ui.image.simple.footer":"Generated by LoCoAudit · ","ui.image.simple.heading":"LoCoAudit · {type} audit","ui.image.simple.none":"No findings.","ui.image.simple.thEvidence":"Evidence","ui.image.simple.thFix":"Recommendation","ui.image.simple.thId":"ID","ui.image.simple.thOrigin":"Origin","ui.image.simple.thSeverity":"Severity","ui.image.simple.thTitle":"Title","ui.image.simple.titleDefault":"Audit","ui.image.simple.titleHost":"Host","ui.image.simple.titleImage":"Image","ui.image.simple.titleNetwork":"Network","ui.image.skipped.disabled":"disabled","ui.image.skipped.failed":"could not run","ui.image.skipped.notApplicable":"not applicable","ui.image.source.lynis":"· from Lynis","ui.image.source.native":"· LoCoAudit recommendation","ui.image.source.nmap":"· from the Nmap detection","ui.image.source.trivy":"· from the Trivy scan","ui.image.state.idle.desc":"Press the start button in Node-RED to audit the Docker images.","ui.image.state.idle.title":"Waiting for image audit…","ui.image.state.scanning":"Analyzing images and containers…","ui.image.type.config":"Config","ui.image.type.cve":"CVE","ui.image.type.secret":"Secret","ui.report.copied":"Copied","ui.report.title.audit":"Audit","ui.report.title.host":"Host","ui.report.title.image":"Image","ui.report.title.network":"Network"},"es":{"ui.image.action.critical":"Acción inmediata","ui.image.action.high":"Resolver esta semana","ui.image.action.low":"Opcional","ui.image.action.medium":"Cuando puedas","ui.image.aside.containers":"contenedores","ui.image.aside.images":"imágenes","ui.image.aside.inventory":"Inventario Docker","ui.image.aside.running":"activos","ui.image.chat.ask":"Preguntar a la IA","ui.image.chat.close":"Cerrar asistente","ui.image.chat.foot":"Un modelo de lenguaje puede equivocarse. Contrasta lo que te diga con la evidencia del hallazgo antes de ejecutar nada.","ui.image.chat.head":"Asistente","ui.image.chat.placeholder":"Escribe tu pregunta…","ui.image.chat.preset":"Explícame este hallazgo de forma sencilla: qué significa, por qué importa y cómo lo soluciono.","ui.image.chat.send":"Enviar","ui.image.chat.unknownError":"Error desconocido del asistente.","ui.image.chat.unreachable":"No se pudo contactar con el asistente: {error}","ui.image.container.findings.one":"{count} hallazgo:","ui.image.container.findings.other":"{count} hallazgos:","ui.image.container.running":"Activo","ui.image.container.stopped":"Detenido","ui.image.containers.empty":"No hay contenedores activos","ui.image.containers.title":"Contenedores activos","ui.image.copy.copied":"Copiado","ui.image.copy.copy":"Copiar","ui.image.detail.advisory":"Advisory","ui.image.detail.advisoryNone":"no disponible","ui.image.detail.advisoryNoneTitle":"Trivy no aporta una URL pública fiable para este hallazgo","ui.image.detail.advisoryView":"Ver","ui.image.detail.evidence":"Evidencia","ui.image.detail.fixed":"Corregida","ui.image.detail.installed":"Instalada","ui.image.detail.noPatch":"sin parche","ui.image.detail.package":"Paquete","ui.image.detail.resolution":"Resolución","ui.image.detail.source":"Fuente","ui.image.donut.sub":"de {total} · a revisar","ui.image.donut.title":"Distribución de hallazgos","ui.image.export.htmlTitle":"Descargar informe HTML (imprimible a PDF)","ui.image.export.jsonTitle":"Descargar datos JSON","ui.image.filter.all":"Todo","ui.image.filter.config":"Config","ui.image.filter.cve":"CVE","ui.image.filter.secret":"Secretos","ui.image.findings.clear":"Limpiar","ui.image.findings.empty":"No hay hallazgos para los filtros seleccionados","ui.image.findings.filtered":"filtrados","ui.image.findings.title":"Hallazgos","ui.image.foot.generated":"Generado","ui.image.foot.modules":"Módulos","ui.image.foot.sources":"Fuentes","ui.image.foot.tool":"Herramienta","ui.image.foot.toolVal":"LoCoAudit · auditoría de imagen","ui.image.group.general":"General","ui.image.header.eyebrow":"LoCoAudit · Auditoría de imagen","ui.image.image.clean":"Limpia","ui.image.image.created":"creada {date}","ui.image.image.cve.one":"{count} CVE","ui.image.image.cve.other":"{count} CVEs","ui.image.image.unscanned":"Sin analizar","ui.image.image.unscannedTitle":"Trivy no ha analizado esta imagen: que no tenga CVE listados no significa que no los haya","ui.image.images.title":"Imágenes escaneadas","ui.image.immut.accept":"\u003cstrong>Aceptar el riesgo\u003c/strong> — si el mantenedor aún no ha publicado parche, documenta el riesgo aceptado y vigila el upstream.","ui.image.immut.base":"\u003cstrong>Cambiar de imagen base\u003c/strong> — alpine o distroless en vez de debian: menos paquetes = menos superficie de ataque.","ui.image.immut.body":"A diferencia del host o la red, una \u003cstrong>imagen Docker es inmutable\u003c/strong>: sus paquetes no se actualizan una vez construida, por lo que LoCoAudit no puede aplicar una corrección directa sobre ella. Estas son las opciones generales de mitigación, comunes a todos los hallazgos:","ui.image.immut.rebuild":"\u003cstrong>Reconstruir la imagen\u003c/strong> — si es propia, reconstrúyela sobre una base actualizada (FROM al día) y vuelve a escanear.","ui.image.immut.tag":"\u003cstrong>Actualizar el tag\u003c/strong> — cambia a un tag más reciente que ya incluya la corrección (comprueba en Docker Hub / GHCR).","ui.image.immut.title":"Una imagen Docker no se puede corregir en sitio","ui.image.meta.duration":"Duración","ui.image.meta.export":"Exportar","ui.image.meta.platform":"Plataforma","ui.image.meta.scan":"Análisis","ui.image.nofix.info":"Este hallazgo es informativo. No requiere acción inmediata.","ui.image.nofix.more":"Más información","ui.image.nofix.noStep":"LoCoAudit no tiene un paso concreto para este hallazgo.","ui.image.risk.attention.one":"{count} requieren tu atención","ui.image.risk.attention.other":"{count} requieren tu atención","ui.image.risk.critical":"Riesgo Crítico","ui.image.risk.high":"Riesgo Alto","ui.image.risk.info":"Sin Riesgo","ui.image.risk.low":"Riesgo Bajo","ui.image.risk.medium":"Riesgo Moderado","ui.image.risk.none":"Nada que arreglar","ui.image.safety.note":"LoCoAudit no ejecuta estos comandos: cópialos y revísalos antes de ejecutarlos.","ui.image.safety.sudo":"Requieren privilegios de administrador.","ui.image.sev.critical":"Crítico","ui.image.sev.filterTitle":"Filtrar por severidad {sev}","ui.image.sev.high":"Alto","ui.image.sev.info":"Info","ui.image.sev.low":"Bajo","ui.image.sev.medium":"Medio","ui.image.simple.date":"Fecha:","ui.image.simple.duration":"Duración:","ui.image.simple.findings":"Hallazgos:","ui.image.simple.footer":"Generado por LoCoAudit · ","ui.image.simple.heading":"LoCoAudit · Auditoría de {type}","ui.image.simple.none":"Sin hallazgos.","ui.image.simple.thEvidence":"Evidencia","ui.image.simple.thFix":"Recomendación","ui.image.simple.thId":"ID","ui.image.simple.thOrigin":"Origen","ui.image.simple.thSeverity":"Severidad","ui.image.simple.thTitle":"Título","ui.image.simple.titleDefault":"Auditoría","ui.image.simple.titleHost":"Host","ui.image.simple.titleImage":"Imagen","ui.image.simple.titleNetwork":"Red","ui.image.skipped.disabled":"desactivada","ui.image.skipped.failed":"no se pudo","ui.image.skipped.notApplicable":"no aplica","ui.image.source.lynis":"· a partir de Lynis","ui.image.source.native":"· recomendación de LoCoAudit","ui.image.source.nmap":"· a partir de la detección de Nmap","ui.image.source.trivy":"· a partir del análisis de Trivy","ui.image.state.idle.desc":"Pulsa el botón de inicio en Node-RED para auditar las imágenes Docker.","ui.image.state.idle.title":"Esperando auditoría de imagen…","ui.image.state.scanning":"Analizando imágenes y contenedores…","ui.image.type.config":"Config","ui.image.type.cve":"CVE","ui.image.type.secret":"Secreto","ui.report.copied":"Copiado","ui.report.title.audit":"Auditoría","ui.report.title.host":"Host","ui.report.title.image":"Imagen","ui.report.title.network":"Red"}},/*LCA:I18N:END*/
+
   data() {
     return {
       state: 'idle',
@@ -612,6 +608,15 @@ export default {
   },
 
   computed: {
+    // Idioma de la interfaz: el del payload; si no, el del entorno; solo "en" o "es" (por defecto "en").
+    lang() {
+      var raw = (this.auditData && this.auditData.language) || '';
+      if (!raw && typeof process !== 'undefined' && process.env && process.env.LCAUDIT_LANG) raw = process.env.LCAUDIT_LANG;
+      if (!raw && typeof navigator !== 'undefined' && navigator.language) raw = navigator.language;
+      raw = String(raw).slice(0, 2).toLowerCase();
+      return (raw === 'es' || raw === 'en') ? raw : 'en';
+    },
+
     severidadMaxima() {
       return (this.auditData && this.auditData.summary && this.auditData.summary.maxSeverity) || 'info';
     },
@@ -627,11 +632,9 @@ export default {
     },
 
     etiquetaRiesgo() {
-      var MAP = {
-        critical: 'Riesgo Crítico', high: 'Riesgo Alto',
-        medium: 'Riesgo Moderado', low: 'Riesgo Bajo', info: 'Sin Riesgo'
-      };
-      return MAP[this.severidadMaxima] || this.severidadMaxima;
+      var sev = this.severidadMaxima;
+      if (['critical', 'high', 'medium', 'low', 'info'].indexOf(sev) < 0) return sev;
+      return this.t('ui.image.risk.' + sev);
     },
 
     claseRiesgo() {
@@ -656,7 +659,7 @@ export default {
     horaEscaneo() {
       var ts = this.auditData && this.auditData.timestamp;
       if (!ts) return '—';
-      return new Date(ts).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' });
+      return new Date(ts).toLocaleString(this.lang === 'es' ? 'es-ES' : 'en-GB', { dateStyle: 'short', timeStyle: 'short' });
     },
 
     etiquetaDuracion() {
@@ -722,6 +725,7 @@ export default {
 
     // Agrupa por imagen (f.image); los que no tienen imagen van a "General".
     gruposHallazgos() {
+      var self = this;
       // SO por imagen, reutilizando el mismo dato de la tarjeta "Imágenes escaneadas"
       var osByImage = {};
       (this.imagenes || []).forEach(function(img) {
@@ -734,7 +738,7 @@ export default {
         var label = f.image || 'General';
         if (!byKey[label]) {
           byKey[label] = {
-            key: label, label: label, os: osByImage[label] || '', findings: [],
+            key: label, label: label, title: label === 'General' ? self.t('ui.image.group.general') : label, os: osByImage[label] || '', findings: [],
             sev: { critical: 0, high: 0, medium: 0, low: 0, info: 0 }
           };
           groups.push(byKey[label]);
@@ -802,19 +806,19 @@ export default {
     tarjetasUrgencia() {
       return [
         // Sin `icon`: el color de la celda ya lo dice.
-        { sev: 'critical', action: 'Acción inmediata'     },
-        { sev: 'high',     action: 'Resolver esta semana' },
-        { sev: 'medium',   action: 'Cuando puedas'        },
-        { sev: 'low',      action: 'Opcional'             }
+        { sev: 'critical', action: this.t('ui.image.action.critical') },
+        { sev: 'high',     action: this.t('ui.image.action.high') },
+        { sev: 'medium',   action: this.t('ui.image.action.medium') },
+        { sev: 'low',      action: this.t('ui.image.action.low') }
       ];
     },
 
     filtrosTipo() {
       return [
-        { val: 'all',    label: 'Todo'     },
-        { val: 'cve',    label: 'CVE'    },
-        { val: 'secret', label: 'Secretos' },
-        { val: 'config', label: 'Config' }
+        { val: 'all',    label: this.t('ui.image.filter.all') },
+        { val: 'cve',    label: this.t('ui.image.filter.cve') },
+        { val: 'secret', label: this.t('ui.image.filter.secret') },
+        { val: 'config', label: this.t('ui.image.filter.config') }
       ];
     }
   },
@@ -841,6 +845,18 @@ export default {
   },
 
   methods: {
+    // Texto de la interfaz en el idioma activo; cae a inglés y, por último, a la propia clave.
+    t(key, params) {
+      var D = this.$options.LCA_I18N || {};
+      var s = D[this.lang] && D[this.lang][key];
+      if (s == null) s = D.en && D.en[key];
+      if (s == null) s = key;
+      if (params) {
+        s = String(s).replace(/\{(\w+)\}/g, function(m, k) { return params[k] != null ? params[k] : m; });
+      }
+      return String(s);
+    },
+
     pulsado(sev) {
       if (this.filterSev === sev) {
         return 'true';
@@ -950,13 +966,8 @@ export default {
 
     // Origen del comando: lo genera LoCoAudit a partir del análisis de la herramienta.
     etiquetaOrigen(source) {
-      var M = {
-        trivy: '· a partir del análisis de Trivy',
-        lynis: '· a partir de Lynis',
-        nmap:  '· a partir de la detección de Nmap',
-        native: '· recomendación de LoCoAudit',
-      };
-      return M[source] || '· recomendación de LoCoAudit';
+      var known = ['trivy', 'lynis', 'nmap', 'native'];
+      return this.t('ui.image.source.' + (known.indexOf(source) >= 0 ? source : 'native'));
     },
 
     // ── Acordeón de grupos por imagen (estado local, colapsados por defecto) ──
@@ -1041,7 +1052,8 @@ export default {
         + '.scope-detail{display:block!important}'
         + '[data-lca-acc]{cursor:pointer}.command-btn,.ia-copy-btn{cursor:pointer}'
         + '@media print{[class*="finding-detail"],[class*="finding-body"],[class*="group-body"],[class*="group-findings"]{display:block!important;max-height:none!important;opacity:1!important;overflow:visible!important}}';
-      var toggleJs = "(function(){document.addEventListener('click',function(e){var cb=e.target.closest('.command-btn,.ia-copy-btn');if(cb){var box=cb.parentElement,c=box&&box.querySelector('code');var t='';if(c){t=c.textContent;}try{navigator.clipboard.writeText(t);}catch(_){}var o=cb.textContent;cb.textContent='\\u2713 Copiado';setTimeout(function(){cb.textContent=o;},1500);return;}var h=e.target.closest('[data-lca-acc]');if(!h)return;var b=h.nextElementSibling;if(!b)return;var willOpen=b.getAttribute('data-lca-open')==='0';if(willOpen){b.style.display='';}else{b.style.display='none';}b.classList.toggle('open',willOpen);if(willOpen){b.setAttribute('data-lca-open','1');}else{b.setAttribute('data-lca-open','0');}var cv=h.querySelector('[class*=chevron]');if(cv)cv.classList.toggle('open',willOpen);});})();";
+      var copiedTxt = String(this.t('ui.report.copied')).replace(/[\\'"<]/g, '');
+      var toggleJs = "(function(){document.addEventListener('click',function(e){var cb=e.target.closest('.command-btn,.ia-copy-btn');if(cb){var box=cb.parentElement,c=box&&box.querySelector('code');var t='';if(c){t=c.textContent;}try{navigator.clipboard.writeText(t);}catch(_){}var o=cb.textContent;cb.textContent='\\u2713 " + copiedTxt + "';setTimeout(function(){cb.textContent=o;},1500);return;}var h=e.target.closest('[data-lca-acc]');if(!h)return;var b=h.nextElementSibling;if(!b)return;var willOpen=b.getAttribute('data-lca-open')==='0';if(willOpen){b.style.display='';}else{b.style.display='none';}b.classList.toggle('open',willOpen);if(willOpen){b.setAttribute('data-lca-open','1');}else{b.setAttribute('data-lca-open','0');}var cv=h.querySelector('[class*=chevron]');if(cv)cv.classList.toggle('open',willOpen);});})();";
       var escapar = function (s) {
         var texto;
         if (s == null) {
@@ -1051,11 +1063,11 @@ export default {
         }
         return String(texto).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       };
-      var titleMap = { image: 'Imagen', host: 'Host', network: 'Red' };
+      var titleMap = { image: this.t('ui.report.title.image'), host: this.t('ui.report.title.host'), network: this.t('ui.report.title.network') };
       var hn = (payload.host && payload.host.hostname) || '';
-      return '<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">'
+      return '<!DOCTYPE html><html lang="' + this.lang + '"><head><meta charset="utf-8">'
         + '<meta name="viewport" content="width=device-width,initial-scale=1">'
-        + '<title>LoCoAudit — ' + escapar(titleMap[auditType] || 'Auditoria') + ' — ' + escapar(hn) + '</title>'
+        + '<title>LoCoAudit — ' + escapar(titleMap[auditType] || this.t('ui.report.title.audit')) + ' — ' + escapar(hn) + '</title>'
         // Etiqueta style partida: el editor de Node-RED busca bloques style en todo el texto y tomaría esta cadena por CSS.
         + '<' + 'style>' + css + '\n' + extra + '</style></head><body><div class="lca-export">'
         + clone.innerHTML + '</div><script>' + toggleJs + '<\/script></body></html>';
@@ -1073,7 +1085,11 @@ export default {
       var findings = a.findings || [];
       var meta = a.scanMeta || {};
       var sevOrder = { critical: 0, high: 1, medium: 2, low: 3, info: 4 };
-      var sevLabelMap = { critical: 'Crítico', high: 'Alto', medium: 'Medio', low: 'Bajo', info: 'Info' };
+      var self = this;
+      var sevLabelMap = {
+        critical: this.t('ui.image.sev.critical'), high: this.t('ui.image.sev.high'), medium: this.t('ui.image.sev.medium'),
+        low: this.t('ui.image.sev.low'), info: this.t('ui.image.sev.info')
+      };
       var sevColor = { critical: '#B91C1C', high: '#C2410C', medium: '#A16207', low: '#15803D', info: '#0369A1' };
 
       var rangoDe = function(f) {
@@ -1116,10 +1132,10 @@ export default {
       } else {
         dur = '—';
       }
-      var titleMap = { image: 'Imagen', host: 'Host', network: 'Red' };
-      var auditTitle = titleMap[a.auditType] || 'Auditoría';
+      var titleMap = { image: this.t('ui.image.simple.titleImage'), host: this.t('ui.image.simple.titleHost'), network: this.t('ui.image.simple.titleNetwork') };
+      var auditTitle = titleMap[a.auditType] || this.t('ui.image.simple.titleDefault');
 
-      return '<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">' +
+      return '<!DOCTYPE html><html lang="' + this.lang + '"><head><meta charset="utf-8">' +
         '<title>LoCoAudit — ' + escapar(auditTitle) + ' — ' + escapar(host.hostname || '') + '</title>' +
         '<' + 'style>' +
         'body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;color:#1e1b2e;margin:32px;background:#fff}' +
@@ -1133,14 +1149,14 @@ export default {
         'code{font-family:ui-monospace,Menlo,monospace;font-size:11px;background:#f6f4fc;padding:1px 4px;border-radius:4px}' +
         'footer{margin-top:24px;color:#999;font-size:11px}@media print{body{margin:0}}' +
         '</style></head><body>' +
-        '<h1>LoCoAudit · Auditoría de ' + escapar(auditTitle) + '</h1>' +
+        '<h1>' + escapar(this.t('ui.image.simple.heading', { type: auditTitle })) + '</h1>' +
         '<p class="sub">' + escapar(host.hostname || '') + ' · ' + escapar(host.platform || '') + '</p>' +
-        '<div class="meta">Fecha: <b>' + escapar(this.horaEscaneo || new Date().toLocaleString()) + '</b> · ' +
-        'Duración: <b>' + escapar(dur) + '</b> · Hallazgos: <b>' + findings.length + '</b></div>' +
+        '<div class="meta">' + escapar(this.t('ui.image.simple.date')) + ' <b>' + escapar(this.horaEscaneo || new Date().toLocaleString()) + '</b> · ' +
+        escapar(this.t('ui.image.simple.duration')) + ' <b>' + escapar(dur) + '</b> · ' + escapar(this.t('ui.image.simple.findings')) + ' <b>' + findings.length + '</b></div>' +
         '<div class="chips">' + sumChips + '</div>' +
-        '<table><thead><tr><th>Severidad</th><th>ID</th><th>Origen</th><th>Título</th><th>Evidencia</th><th>Recomendación</th></tr></thead>' +
-        '<tbody>' + (rows || '<tr><td colspan="6">Sin hallazgos.</td></tr>') + '</tbody></table>' +
-        '<footer>Generado por LoCoAudit · ' + escapar(new Date().toISOString()) + '</footer>' +
+        '<table><thead><tr><th>' + escapar(this.t('ui.image.simple.thSeverity')) + '</th><th>' + escapar(this.t('ui.image.simple.thId')) + '</th><th>' + escapar(this.t('ui.image.simple.thOrigin')) + '</th><th>' + escapar(this.t('ui.image.simple.thTitle')) + '</th><th>' + escapar(this.t('ui.image.simple.thEvidence')) + '</th><th>' + escapar(this.t('ui.image.simple.thFix')) + '</th></tr></thead>' +
+        '<tbody>' + (rows || '<tr><td colspan="6">' + escapar(this.t('ui.image.simple.none')) + '</td></tr>') + '</tbody></table>' +
+        '<footer>' + escapar(this.t('ui.image.simple.footer')) + escapar(new Date().toISOString()) + '</footer>' +
         '</body></html>';
     },
 
@@ -1321,13 +1337,14 @@ export default {
     },
 
     etiquetaSeveridad(sev) {
-      var MAP = { critical: 'Crítico', high: 'Alto', medium: 'Medio', low: 'Bajo', info: 'Info' };
-      return MAP[(sev || '').toLowerCase()] || (sev || '').toUpperCase();
+      var k = (sev || '').toLowerCase();
+      if (['critical', 'high', 'medium', 'low', 'info'].indexOf(k) >= 0) return this.t('ui.image.sev.' + k);
+      return (sev || '').toUpperCase();
     },
 
     formatearFecha(iso) {
       if (!iso) return '—';
-      return new Date(iso).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' });
+      return new Date(iso).toLocaleString(this.lang === 'es' ? 'es-ES' : 'en-GB', { dateStyle: 'short', timeStyle: 'short' });
     },
 
     formatearBytes(b) {
@@ -1413,7 +1430,7 @@ export default {
         if (!(prev && prev.length)) {
           self.chatModel = Object.assign({}, self.chatModel, { [findingKey]: model });
           self.enviarChat(findingKey, finding,
-            'Explícame este hallazgo de forma sencilla: qué significa, por qué importa y cómo lo soluciono.');
+            self.t('ui.image.chat.preset'));
         }
       });
     },
@@ -1459,10 +1476,10 @@ export default {
         if (data && data.ok) {
           reply = { role: 'assistant', content: data.content };
         } else {
-          reply = { role: 'assistant', content: (data && data.error) || 'Error desconocido del asistente.', error: true };
+          reply = { role: 'assistant', content: (data && data.error) || this.t('ui.image.chat.unknownError'), error: true };
         }
       } catch (e) {
-        reply = { role: 'assistant', content: 'No se pudo contactar con el asistente: ' + (e.message || e), error: true };
+        reply = { role: 'assistant', content: this.t('ui.image.chat.unreachable', { error: e.message || e }), error: true };
       }
 
       // Llegó un escaneo nuevo mientras esperábamos: la respuesta ya no aplica.

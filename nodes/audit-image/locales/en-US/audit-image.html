@@ -1,0 +1,8 @@
+<script type="text/html" data-help-name="audit-image">
+    <p>Security audit of container images with Trivy: known vulnerabilities (CVEs), secrets stored in the image
+    and bad configuration practices, such as running as root or passing credentials in environment variables.
+    The report never shows the full value of a secret.</p>
+    <p>In local images mode it also reviews the configuration of the containers on the machine.</p>
+    <p>Requires Trivy and, in local images mode, a running Docker. If either is missing, the node fails and
+    Node-RED shows the error without sending a result to the dashboard.</p>
+</script>

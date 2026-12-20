@@ -16,11 +16,13 @@ const { detectarGestor, nombreGestor } = require("../../lib/pkg-manager");
 const { existeComando } = require("../../lib/executor");
 const { resumir } = require("../../lib/severity-map");
 const { sinResultados, sinPaquetes } = require("../../lib/utils");
+const i18n = require("../../lib/i18n");
+const { t, tn } = i18n;
 
 /** Avisa de un módulo omitido: log si lo apagó el usuario o no aplica, warn si es un fallo. */
 function avisarOmitido(node, modulo, res) {
   const kind = res && res.kind;
-  const texto = `[audit-host] ${modulo} omitido: ${res && res.reason}`;
+  const texto = t("host.node.skipped", { module: modulo, reason: res && res.reason });
   if (kind === "disabled" || esNoAplica(kind)) node.log(texto);
   else node.warn(texto);
 }
@@ -29,7 +31,7 @@ function avisarOmitido(node, modulo, res) {
 function resolverUOmitir(settled, enabled, what) {
   if (settled.status === "fulfilled") return settled.value;
   if (enabled) {
-    return { skipped: true, kind: "error", reason: `${what} falló: ${String(settled.reason)}` };
+    return { skipped: true, kind: "error", reason: t("host.node.moduleFailedWhat", { what, error: String(settled.reason) }) };
   } else {
     return null;
   }
@@ -67,7 +69,8 @@ module.exports = function (RED) {
     const llmConfigId = (node.llmConfig && node.llmConfig.id) || null;
 
     node.on("input", async function (msg, send, done) {
-      node.status({ fill: "blue", shape: "dot", text: "Auditando..." });
+      if (config.language) i18n.setLocale(config.language);
+      node.status({ fill: "blue", shape: "dot", text: t("host.node.status.auditing") });
 
       const enableCpu = config.enableCpu !== false;
       const enableDisk = config.enableDisk !== false;
@@ -125,20 +128,20 @@ module.exports = function (RED) {
           tareaLynis = ejecutarLynis();
         } else {
           // kind 'disabled' para que el dashboard no lo confunda con una comprobación caída.
-          tareaLynis = Promise.resolve({ skipped: true, kind: "disabled", reason: "El análisis de hardening del sistema está desactivado en las opciones del nodo." });
+          tareaLynis = Promise.resolve({ skipped: true, kind: "disabled", reason: t("host.node.disabled.lynis") });
         }
         let tareaTrivy;
         if (enableTrivy) {
           // Sin target se audita el HOME; los paquetes del sistema van en trivy-rootfs.
           tareaTrivy = ejecutarTrivyFs({ target: config.trivyTarget, pkgManager });
         } else {
-          tareaTrivy = Promise.resolve({ skipped: true, kind: "disabled", reason: "El análisis de vulnerabilidades de tu carpeta personal está desactivado en las opciones del nodo." });
+          tareaTrivy = Promise.resolve({ skipped: true, kind: "disabled", reason: t("host.node.disabled.trivy") });
         }
         let tareaRootfs;
         if (!enableSysPkgs) {
-          tareaRootfs = Promise.resolve({ skipped: true, kind: "disabled", reason: "El análisis de los paquetes del sistema está desactivado en las opciones del nodo." });
+          tareaRootfs = Promise.resolve({ skipped: true, kind: "disabled", reason: t("host.node.disabled.rootfs") });
         } else if (!trivyPath) {
-          tareaRootfs = Promise.resolve({ skipped: true, kind: "not-installed", reason: "Trivy no está instalado, y es lo que lee la base de datos de paquetes del sistema." });
+          tareaRootfs = Promise.resolve({ skipped: true, kind: "not-installed", reason: t("host.node.trivyMissingRootfs") });
         } else {
           tareaRootfs = ejecutarTrivyRootfs();
         }
@@ -159,7 +162,7 @@ module.exports = function (RED) {
           // Mismo ámbito que trivy-fs, en una pasada aparte.
           tareaSecretos = ejecutarTrivySecretos({ target: config.trivyTarget });
         } else {
-          tareaSecretos = Promise.resolve({ skipped: true, kind: "disabled", reason: "La búsqueda de secretos y configuraciones inseguras está desactivada en las opciones del nodo." });
+          tareaSecretos = Promise.resolve({ skipped: true, kind: "disabled", reason: t("host.node.disabled.secrets") });
         }
         const [cpuResult, diskResult, swResult, lynisResult, trivyResult, rootfsResult, secResult, updResult, secretsResult] =
           await Promise.allSettled([
@@ -174,8 +177,8 @@ module.exports = function (RED) {
             tareaSecretos,
           ]);
 
-        const cpuMemory = resolverUOmitir(cpuResult, enableCpu, "La lectura de procesador y memoria");
-        const disk = resolverUOmitir(diskResult, enableDisk, "La lectura del almacenamiento");
+        const cpuMemory = resolverUOmitir(cpuResult, enableCpu, t("host.node.what.cpu"));
+        const disk = resolverUOmitir(diskResult, enableDisk, t("host.node.what.disk"));
         let swInventory;
         if (swResult.status === "fulfilled") {
           swInventory = swResult.value;
@@ -189,14 +192,14 @@ module.exports = function (RED) {
           lynis = null;
         }
         // Un throw de Trivy entra como 'error' y lo recoge la rama TRIVY_FATAL.
-        const trivy = resolverUOmitir(trivyResult, enableTrivy, "El análisis de vulnerabilidades del home");
+        const trivy = resolverUOmitir(trivyResult, enableTrivy, t("host.node.what.trivy"));
         let trivyRootfs;
         if (rootfsResult.status === "fulfilled") {
           trivyRootfs = rootfsResult.value;
         } else {
           trivyRootfs = null;
         }
-        const securityEvents = resolverUOmitir(secResult, enableSecEvents, "La lectura de eventos de seguridad");
+        const securityEvents = resolverUOmitir(secResult, enableSecEvents, t("host.node.what.events"));
         let pendingUpdates;
         if (updResult.status === "fulfilled") {
           pendingUpdates = updResult.value;
@@ -217,17 +220,14 @@ module.exports = function (RED) {
         if (enableLynis && lynisResolved && lynisResolved.skipped) {
           // Se decide por kind, nunca por el texto de reason, que cambia según la plataforma.
           if (lynisResolved.kind === "not-installed") {
-            node.status({ fill: "red", shape: "ring", text: "Lynis no instalado" });
-            done(new Error(
-              "Lynis está activado en la configuración del nodo pero no se encontró instalado en el sistema. " +
-              "Instala Lynis (https://cisofy.com/lynis/) o desactiva el módulo en las opciones del nodo."
-            ));
+            node.status({ fill: "red", shape: "ring", text: t("host.node.status.lynisMissing") });
+            done(new Error(t("host.node.error.lynisMissing")));
             return;
           }
           // Un Lynis que se cuelga o falla no tira el resto de la auditoría: sale como comprobación no realizada
           // (el normalizador la declara) y se siguen entregando los demás módulos. Solo falta de instalación es fatal.
           if (lynisResolved.kind === "timeout" || lynisResolved.kind === "error") {
-            node.status({ fill: "yellow", shape: "ring", text: lynisResolved.kind === "timeout" ? "Lynis agotó el tiempo" : "Lynis falló" });
+            node.status({ fill: "yellow", shape: "ring", text: lynisResolved.kind === "timeout" ? t("host.node.status.lynisTimeout") : t("host.node.status.lynisFailed") });
           }
           // 'unsupported' (p. ej. Windows sin WSL) no es un fallo: se sigue y el motivo va en scanMeta.lynis.
           avisarOmitido(node, "lynis", lynisResolved);
@@ -235,11 +235,8 @@ module.exports = function (RED) {
         if (enableTrivy && trivy && trivy.skipped) {
           // Por kind, no por reason: el mismo límite se redacta distinto en cada plataforma.
           if (trivy.kind === "not-installed") {
-            node.status({ fill: "red", shape: "ring", text: "Trivy no instalado" });
-            done(new Error(
-              "Trivy está activado en la configuración del nodo pero no se encontró instalado en el sistema. " +
-              "Instala Trivy (https://trivy.dev/) o desactiva el módulo en las opciones del nodo."
-            ));
+            node.status({ fill: "red", shape: "ring", text: t("host.node.status.trivyMissing") });
+            done(new Error(t("host.node.error.trivyMissing")));
             return;
           }
           // Un fallo no tira el resto del informe: el módulo queda como no completado y el nodo sin verde.
@@ -249,28 +246,28 @@ module.exports = function (RED) {
         const osInfo = infoSistema();
 
         if (cpuResult.status === "rejected") {
-          node.warn(`[audit-host] cpu-memory falló: ${cpuResult.reason}`);
+          node.warn(t("host.node.warn.moduleFailed", { module: "cpu-memory", error: cpuResult.reason }));
         }
         if (diskResult.status === "rejected") {
-          node.warn(`[audit-host] disk-storage falló: ${diskResult.reason}`);
+          node.warn(t("host.node.warn.moduleFailed", { module: "disk-storage", error: diskResult.reason }));
         }
         if (swResult.status === "rejected") {
-          node.warn(`[audit-host] sw-inventory falló: ${swResult.reason}`);
+          node.warn(t("host.node.warn.moduleFailed", { module: "sw-inventory", error: swResult.reason }));
         }
         if (lynisResult.status === "rejected") {
-          node.warn(`[audit-host] lynis falló: ${lynisResult.reason}`);
+          node.warn(t("host.node.warn.moduleFailed", { module: "lynis", error: lynisResult.reason }));
         }
         if (trivyResult.status === "rejected") {
-          node.warn(`[audit-host] trivy-fs falló: ${trivyResult.reason}`);
+          node.warn(t("host.node.warn.moduleFailed", { module: "trivy-fs", error: trivyResult.reason }));
         }
         if (rootfsResult.status === "rejected") {
-          node.warn(`[audit-host] trivy-rootfs falló: ${rootfsResult.reason}`);
+          node.warn(t("host.node.warn.moduleFailed", { module: "trivy-rootfs", error: rootfsResult.reason }));
         }
         if (secResult.status === "rejected") {
-          node.warn(`[audit-host] security-events falló: ${secResult.reason}`);
+          node.warn(t("host.node.warn.moduleFailed", { module: "security-events", error: secResult.reason }));
         }
         if (updResult.status === "rejected") {
-          node.warn(`[audit-host] pending-updates falló: ${updResult.reason}`);
+          node.warn(t("host.node.warn.moduleFailed", { module: "pending-updates", error: updResult.reason }));
         }
 
         // Un fallo aquí no invalida el resto: sale como comprobación no realizada.
@@ -278,7 +275,7 @@ module.exports = function (RED) {
         if (secretsResult.status === "fulfilled") {
           secretsResolved = secretsResult.value;
         } else {
-          secretsResolved = { skipped: true, kind: "error", reason: `La búsqueda de secretos falló: ${String(secretsResult.reason)}.` };
+          secretsResolved = { skipped: true, kind: "error", reason: t("host.node.reason.secretsFailed", { error: String(secretsResult.reason) }) };
         }
         const secretsSkipped = !!(secretsResolved && secretsResolved.skipped);
         if (enableSecrets && secretsSkipped) {
@@ -293,7 +290,7 @@ module.exports = function (RED) {
           swResolved = {
             skipped: true,
             kind: "error",
-            reason: `El inventario de software falló: ${String(swResult.reason)}`,
+            reason: t("host.node.reason.swFailed", { error: String(swResult.reason) }),
           };
         } else {
           swResolved = null;
@@ -307,7 +304,7 @@ module.exports = function (RED) {
           updResolved = {
             skipped: true,
             kind: "error",
-            reason: `LoCoAudit no ha podido consultar las actualizaciones pendientes: ${String(updResult.reason)}.`,
+            reason: t("host.node.reason.updFailed", { error: String(updResult.reason) }),
           };
         } else {
           updResolved = null;
@@ -320,7 +317,7 @@ module.exports = function (RED) {
           rootfsResolved = {
             skipped: true,
             kind: "error",
-            reason: `El análisis de los paquetes del sistema falló: ${String(rootfsResult.reason)}.`,
+            reason: t("host.node.reason.rootfsFailed", { error: String(rootfsResult.reason) }),
           };
         } else {
           rootfsResolved = null;
@@ -492,6 +489,7 @@ module.exports = function (RED) {
           summary,
           source: "audit-host",
           auditType: "host",
+          language: i18n.locale(),
           llmConfigId,
           host: {
             hostname: osInfo.hostname,
@@ -507,15 +505,15 @@ module.exports = function (RED) {
             checksSkipped: resumenOmitidas(findings),
             // Estado de cada módulo: modulesRun no distingue uno apagado de uno caído.
             modules: [
-              { id: "cpu-memory",      label: "Procesador y memoria",        requested: enableCpu,       ran: enableCpu && !cpuMemory?.skipped,                    kind: cpuMemory?.kind },
-              { id: "disk-storage",    label: "Almacenamiento",              requested: enableDisk,      ran: enableDisk && !disk?.skipped,                        kind: disk?.kind },
-              { id: "sw-inventory",    label: "Inventario de software",      requested: enableSw,        ran: enableSw && !swSkipped,                              kind: swResolved?.kind },
-              { id: "lynis",           label: "Hardening del sistema",       requested: enableLynis,     ran: enableLynis && !lynis?.skipped,                      kind: lynisResolved?.kind },
-              { id: "trivy-fs",        label: "Vulnerabilidades del home",   requested: enableTrivy,     ran: enableTrivy && !trivy?.skipped,                      kind: trivy?.kind },
-              { id: "trivy-rootfs",    label: "Paquetes del sistema",        requested: enableSysPkgs,   ran: enableSysPkgs && !rootfsSkipped,                     kind: rootfsResolved?.kind },
-              { id: "security-events", label: "Eventos de seguridad",        requested: enableSecEvents, ran: enableSecEvents && !securityEvents?.skipped,         kind: securityEvents?.kind },
-              { id: "pending-updates", label: "Actualizaciones pendientes",  requested: enableUpdates,   ran: enableUpdates && !updSkipped,                        kind: updResolved?.kind },
-              { id: "trivy-secrets",   label: "Secretos y configuraciones",  requested: enableSecrets,   ran: enableSecrets && !secretsSkipped,                    kind: secretsResolved?.kind },
+              { id: "cpu-memory",      label: t("host.node.module.cpu"),        requested: enableCpu,       ran: enableCpu && !cpuMemory?.skipped,                    kind: cpuMemory?.kind },
+              { id: "disk-storage",    label: t("host.node.module.disk"),              requested: enableDisk,      ran: enableDisk && !disk?.skipped,                        kind: disk?.kind },
+              { id: "sw-inventory",    label: t("host.node.module.sw"),      requested: enableSw,        ran: enableSw && !swSkipped,                              kind: swResolved?.kind },
+              { id: "lynis",           label: t("host.node.module.lynis"),       requested: enableLynis,     ran: enableLynis && !lynis?.skipped,                      kind: lynisResolved?.kind },
+              { id: "trivy-fs",        label: t("host.node.module.trivy"),   requested: enableTrivy,     ran: enableTrivy && !trivy?.skipped,                      kind: trivy?.kind },
+              { id: "trivy-rootfs",    label: t("host.node.module.rootfs"),        requested: enableSysPkgs,   ran: enableSysPkgs && !rootfsSkipped,                     kind: rootfsResolved?.kind },
+              { id: "security-events", label: t("host.node.module.events"),        requested: enableSecEvents, ran: enableSecEvents && !securityEvents?.skipped,         kind: securityEvents?.kind },
+              { id: "pending-updates", label: t("host.node.module.updates"),  requested: enableUpdates,   ran: enableUpdates && !updSkipped,                        kind: updResolved?.kind },
+              { id: "trivy-secrets",   label: t("host.node.module.secrets"),  requested: enableSecrets,   ran: enableSecrets && !secretsSkipped,                    kind: secretsResolved?.kind },
             ].map((m) => {
               let estado;
               if (!m.requested) {
@@ -639,13 +637,7 @@ module.exports = function (RED) {
         const inf = summary.informative.total;
         let textoFallos;
         if (fallidos) {
-          let unidad;
-          if (fallidos === 1) {
-            unidad = "módulo sin completar";
-          } else {
-            unidad = "módulos sin completar";
-          }
-          textoFallos = ` · ${fallidos} ${unidad}`;
+          textoFallos = ` · ${tn("host.node.status.failedModules", fallidos)}`;
         } else {
           textoFallos = "";
         }
@@ -659,13 +651,13 @@ module.exports = function (RED) {
         if (act > 0) {
           let sufijoInfo;
           if (inf) {
-            sufijoInfo = ` · ${inf} info`;
+            sufijoInfo = t("host.node.status.infoSuffix", { n: inf });
           } else {
             sufijoInfo = "";
           }
-          resumen = `${act} a revisar · riesgo: ${maxSev}${sufijoInfo}`;
+          resumen = t("host.node.status.review", { act, risk: maxSev, info: sufijoInfo });
         } else {
-          resumen = `Nada que arreglar · ${inf} informativos`;
+          resumen = t("host.node.status.nothing", { n: inf });
         }
         node.status({
           fill: statusColor,
@@ -676,7 +668,7 @@ module.exports = function (RED) {
         send(msg);
         done();
       } catch (err) {
-        node.status({ fill: "red", shape: "ring", text: "Error" });
+        node.status({ fill: "red", shape: "ring", text: t("host.node.status.error") });
         done(err);
       }
     });

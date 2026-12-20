@@ -1,0 +1,31 @@
+{
+  "audit-image": {
+    "ai": {
+      "label": "Asistente IA",
+      "tip": "<strong>Opcional.</strong> Configura un modelo local (Ollama) para poder preguntar dudas sobre los hallazgos desde el dashboard. Si lo dejas vacío, el chat con IA no estará disponible, pero la auditoría funciona igual."
+    },
+    "language": {
+      "label": "Idioma",
+      "default": "Predeterminado (inglés)",
+      "en": "English",
+      "es": "Español",
+      "tip": "Idioma del dashboard y del informe exportado. Por defecto, inglés (o el valor de la variable de entorno LCAUDIT_LANG)."
+    },
+    "name": {
+      "label": "Nombre"
+    },
+    "mode": {
+      "label": "Modo",
+      "local": "Todas las imágenes locales",
+      "specific": "Una imagen específica (Docker Hub u otro registro)"
+    },
+    "ref": {
+      "label": "Imagen",
+      "tip": "Una o varias imágenes separadas por comas (ej: <code>nginx:latest, usuario/repo:tag</code>). Trivy las resuelve solas: si las tienes en local las usa; si no, las descarga del registro. Las que no existan o fallen se reportan como hallazgo informativo."
+    },
+    "timeout": {
+      "label": "Timeout (s)",
+      "tip": "Tiempo máximo por imagen (30–1800 s, por defecto 300). Súbelo para imágenes grandes (modelos de IA de varios GB): su descarga puede tardar minutos."
+    }
+  }
+}

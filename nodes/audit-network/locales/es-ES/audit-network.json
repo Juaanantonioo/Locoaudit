@@ -1,0 +1,60 @@
+{
+  "audit-network": {
+    "ai": {
+      "label": "Asistente IA",
+      "tip": "<strong>Opcional.</strong> Configura un modelo local (Ollama) para poder preguntar dudas sobre los hallazgos desde el dashboard. Si lo dejas vacío, el chat con IA no estará disponible, pero la auditoría funciona igual."
+    },
+    "language": {
+      "label": "Idioma",
+      "default": "Predeterminado (inglés)",
+      "en": "English",
+      "es": "Español",
+      "tip": "Idioma del dashboard y del informe exportado. Por defecto, inglés (o el valor de la variable de entorno LCAUDIT_LANG)."
+    },
+    "name": {
+      "label": "Nombre"
+    },
+    "scanner": {
+      "label": "Escáner"
+    },
+    "mode": {
+      "label": "Modo de escaneo",
+      "rapido": "Rápido — Puertos 1-1024 + servicios de gestión. Segundos en local. No cubre puertos altos.",
+      "standard": "Estándar — Puertos 1-3000. Recomendado.",
+      "full": "Completo — Todos los puertos (1-65535). Muy LENTO: puede pasar de una hora si el equipo tiene cortafuegos.",
+      "custom": "Personalizado — Define tú mismo qué puertos auditar."
+    },
+    "ports": {
+      "label": "Puertos a escanear",
+      "placeholder": "Ej: 22,80,443 o rangos como 1-500",
+      "tip": "Separa puertos con comas. Puedes usar rangos (1-1024). Del 1 al 65535.<br>Máximo recomendado: 500 puertos para no ralentizar el análisis."
+    },
+    "nse": {
+      "section": "Análisis de vulnerabilidades y configuración",
+      "label": "Buscar vulnerabilidades conocidas y revisar servicios (Nmap NSE, con consulta a la base de datos de Vulners)",
+      "tip": "Nmap busca los CVE conocidos de cada servicio en la base de datos de Vulners a partir de su nombre y versión, y revisa los certificados, el cifrado y los algoritmos SSH. La consulta no incluye la dirección del equipo auditado ni otros datos suyos. <strong>Solo en equipos de tu propiedad:</strong> esta opción interroga a los servicios. Tarda más y, si está apagada, no se comprueba esta parte: que no aparezcan vulnerabilidades no significa que no existan."
+    },
+    "nseTimeout": {
+      "label": "Tiempo extra para el análisis (ms)",
+      "tip": "Se <strong>suma</strong> al tiempo del modo de escaneo, no lo sustituye: el análisis no le quita margen al descubrimiento de puertos. Por defecto 180000 ms (3 minutos). Súbelo si el informe avisa de que el escaneo no terminó."
+    },
+    "target": {
+      "section": "Objetivo",
+      "label": "Qué equipo auditar",
+      "localhost": "Este equipo",
+      "custom": "Otro equipo de mi red"
+    },
+    "ip": {
+      "label": "Dirección IP del equipo",
+      "placeholder": "Ej: 192.168.1.100",
+      "tip": "Introduce la dirección IPv4 de un único equipo, por ejemplo 192.168.1.10. No se admiten rangos (/24, 1-20), listas ni nombres de equipo, y el equipo tiene que estar en la misma red que este equipo.<br>Solo audita equipos de tu propiedad."
+    },
+    "force": {
+      "label": "Escanear aunque el equipo no responda",
+      "tip": "Antes de escanear, el nodo comprueba en unos segundos si el equipo está accesible. Si no responde, no escanea: te lo dice en vez de devolver &laquo;0 puertos abiertos&raquo;, que parecería que está seguro cuando en realidad no se ha podido analizar.<br>Actívala solo si <strong>sabes que el equipo está encendido</strong> y su cortafuegos ignora esa comprobación. El escaneo puede tardar varios minutos y aun así no encontrar nada."
+    },
+    "nmap": {
+      "note": "<strong>Nmap es necesario</strong> para este nodo: es el escáner que descubre los puertos abiertos y sus versiones de servicio. Instálalo con <code>brew install nmap</code> (macOS), <code>sudo apt install nmap</code> / <code>sudo pacman -S nmap</code> (Linux) o <code>winget install -e --id Insecure.Nmap</code> (Windows). Si falta, la auditoría no revienta: devuelve un hallazgo con estas instrucciones.<br><br>La identificación de proceso, PID y dirección de escucha (<code>lsof</code>/<code>netstat</code>) se ejecuta siempre en localhost: de esos datos dependen las recomendaciones de resolución."
+    }
+  }
+}
