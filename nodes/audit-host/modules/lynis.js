@@ -13,7 +13,8 @@ const REPORT_NAME = "report.dat";
 const LOG_NAME = "lynis.log";
 // Ruta por defecto de Lynis, por si ignora --report-file. No es nuestra: nunca se borra.
 const REPORT_FALLBACK = "/var/log/lynis-report.dat";
-const TIMEOUT_MS = 180000;   // en macOS una pasada tarda minutos
+// En macOS una pasada tarda minutos y en una Raspberry Pi con tarjeta SD, más de tres. LCAUDIT_LYNIS_TIMEOUT_MS lo cambia.
+const TIMEOUT_MS = Number(process.env.LCAUDIT_LYNIS_TIMEOUT_MS) > 0 ? Number(process.env.LCAUDIT_LYNIS_TIMEOUT_MS) : 180000;
 
 /** Lynis escribe "-" o cadena vacía cuando no hay dato; las dos cosas son lo mismo. */
 function campo(v) {
