@@ -4,7 +4,9 @@
  * build-i18n-ui.js: incrusta los textos de los paneles (claves "ui.*" de lib/locales/*) en los 3 ui_template.
  * En cada plantilla, entre los marcadores
  *     /*LCA:I18N:START*\/ ... /*LCA:I18N:END*\/
- * deja `const LCA_I18N = { en: {...}, es: {...} };`. Idempotente.
+ * deja `LCA_I18N: { en: {...}, es: {...} },`, que debe ir dentro de `data()` (Dashboard 2.0 ignora
+ * cualquier otra opción de nivel superior de un ui-template y avisa con "not supported in a ui-template Vue Component").
+ * Idempotente.
  *
  *   node scripts/build-i18n-ui.js          → aplica
  *   node scripts/build-i18n-ui.js --check  → solo verifica

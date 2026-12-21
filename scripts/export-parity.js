@@ -36,6 +36,11 @@ for (const [node, rel] of Object.entries(TEMPLATES)) {
   // Dashboard 2.0 no admite código a nivel superior: el <script> arranca en export default.
   ok(/<script>\nexport default \{/.test(t), `[${node}] el <script> no arranca en export default`);
   ok(!t.includes("window.LCA_EXPORT") && !t.includes("LCA:EXPORT-LIB"), `[${node}] hay código global (rompe Dashboard 2.0)`);
+  // Dashboard 2.0 solo admite estas opciones de nivel superior; cualquier otra se ignora y avisa ("not supported in a ui-template").
+  const permitidas = new Set(["name", "data", "computed", "methods", "watch", "mounted", "created", "unmounted", "beforeUnmount", "updated"]);
+  const script = t.slice(t.indexOf("<script>"), t.lastIndexOf("</script>"));
+  const raras = [...script.matchAll(/^  ([A-Za-z_$][\w$]*)\s*(?:\(|:)/gm)].map((m) => m[1]).filter((k) => !permitidas.has(k));
+  ok(raras.length === 0, `[${node}] opciones de ui-template no admitidas por Dashboard 2.0: ${raras.join(", ")}`);
   if (fails === before) console.log(`  ✓ ${node}`);
 }
 

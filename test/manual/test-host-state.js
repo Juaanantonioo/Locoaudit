@@ -199,7 +199,6 @@ function loadDashboardVm(scanMeta, ports, summary) {
 
   const vm = Object.assign({}, comp.data(), {
     state: "done",
-    $options: comp,
     t: comp.methods.t,
     tn: comp.methods.tn,
     auditData: {
