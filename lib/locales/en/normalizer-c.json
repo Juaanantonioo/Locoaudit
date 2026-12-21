@@ -195,5 +195,8 @@
   "normalizer.c.secret.rule.google-api-key": "Google API key",
   "normalizer.c.secret.rule.docker-config-auth": "Docker registry credentials",
   "normalizer.c.secret.rule.netrc-password": "Password in .netrc",
-  "normalizer.c.secret.rule.git-credentials": "Password in .git-credentials"
+  "normalizer.c.secret.rule.git-credentials": "Password in .git-credentials",
+  "normalizer.c.secret.rule.pgpass-entry": "Password in .pgpass",
+  "normalizer.c.secret.rule.url-credentials": "Credentials in a URL",
+  "normalizer.c.secret.rule.generic-secret-assignment": "Possible password or token in a configuration value"
 }

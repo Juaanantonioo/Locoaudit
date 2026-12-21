@@ -73,6 +73,41 @@ console.log("\n4 · Límites declarados");
 ok(escanearReglasExtra(home, [], { maxFiles: 2 }).truncated === "files", "el tope de ficheros se declara como truncado");
 ok(escanearReglasExtra(home, [], { deadlineMs: -1 }).truncated === "time", "el tope de tiempo se declara como truncado");
 
+
+console.log("\n5 · Reglas genéricas (clave = valor, URL con credenciales, .pgpass)");
+{
+  const h2 = fs.mkdtempSync(path.join(os.tmpdir(), "lca-gen-"));
+  const w = (rel, txt) => { const f = path.join(h2, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, txt); };
+  const PW = "Xk9" + rep(14, 2) + "!q";
+  const TK = rep(24, 4) + "9aZ";
+  w("app/settings.yml", `db_password: ${PW}\n`);
+  w("app/config.py", `API_TOKEN = "${TK}"\n`);
+  w("app/run.sh", `export CLIENT_SECRET='${TK}'\n`);
+  w("app/db.js", `const url = "postgres://admin:${PW}@db.example.com:5432/prod";\n`);
+  w(".pgpass", `db.example.com:5432:prod:admin:${PW}\n`);
+  // señuelos
+  w("d/a.env", "PASSWORD=${DB_PASSWORD}\nAPI_TOKEN=<your-token>\nSECRET=changeme\nTOKEN=xxxxxxxxxxxxxxxxxxxx\n");
+  w("d/b.js", "const token = process.env.API_TOKEN;\nconst secret = config.secretKeyName;\nif (token_type === 'bearer') {}\n");
+  w("d/c.cpp", `auto token = ov::pass::Pattern(ctx);\nint secret = computeSecret(arg, other);\ninp->tokens = make_tensor_1d(ctx);\n`);
+  w("d/d.py", `password = input("Password: ")\nsecret_name = "my-secret-name"\nkeyfile = "~/.ssh/id_rsa.key"\n`);
+  w("d/e.md", "Use postgres://USER:PASSWORD@HOST/DB and set `password: <value>`.\n");
+  w("d/package-lock.json", `{"integrity": "token: ${TK}${TK}"}\n`);
+  w("d/f.env", "TOKEN_TYPE=bearer\nSECRET_NAME=prod-database-secret\nPASSWORD_MIN_LENGTH=12\nPASSWORD_FILE=/run/secrets/db\n");
+  const g = escanearReglasExtra(h2, []);
+  const hit = (t, id) => g.Results.some((x) => x.Target === t && x.Secrets.some((s) => s.RuleID === id));
+  ok(hit("app/settings.yml", "generic-secret-assignment"), "password: valor en YAML");
+  ok(hit("app/config.py", "generic-secret-assignment"), "API_TOKEN = \"…\" en código");
+  ok(hit("app/run.sh", "generic-secret-assignment"), "CLIENT_SECRET entre comillas simples");
+  ok(hit("app/db.js", "url-credentials"), "URL de base de datos con contraseña");
+  ok(hit(".pgpass", "pgpass-entry"), "línea de .pgpass");
+  ok(!g.Results.some((x) => x.Target.startsWith("d/")), "ningún señuelo (variables, marcadores, expresiones de código, docs, lockfiles, nombres de clave que no terminan en credencial)",
+     JSON.stringify(g.Results.filter((x) => x.Target.startsWith("d/")).map((x) => [x.Target, x.Secrets.map((s) => s.StartLine)])));
+  ok(g.Results.every((x) => x.Secrets.every((s) => !s.Match.includes(PW) && !s.Match.includes(TK))), "los valores no salen en Match");
+  const sev = new Set(g.Results.flatMap((x) => x.Secrets.filter((s) => /generic|url-cred/.test(s.RuleID)).map((s) => s.Severity)));
+  ok(sev.size === 1 && sev.has("MEDIUM"), "las genéricas son de severidad media");
+  fs.rmSync(h2, { recursive: true, force: true });
+}
+
 if (process.platform !== "win32") {
   fs.symlinkSync(path.join(home, "Projects"), path.join(home, "enlace"));
   const r2 = escanearReglasExtra(home, ["**/node_modules"]);
