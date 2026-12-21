@@ -67,14 +67,16 @@ function runHomeResolutionCases(check) {
   };
 
   try {
-    // Rama 1 · SUDO_USER manda sobre HOME (HOME apunta a /tmp a propósito).
-    const realUser = execSync("id -un", { timeout: 5000 }).toString().trim();
-    const realHome = saved.HOME;
-    process.env.SUDO_USER = realUser;
-    process.env.HOME = os.tmpdir();
-    const r1 = resolverHome();
-    check("H1 · SUDO_USER tiene prioridad sobre HOME",
-      r1.resolvedFrom === "SUDO_USER" && r1.home === realHome, `${r1.resolvedFrom}/${r1.home}`);
+    // Rama 1 · SUDO_USER manda sobre HOME (HOME apunta a /tmp a propósito). SUDO_USER no existe en Windows.
+    const realHome = saved.HOME || saved.USERPROFILE;
+    if (process.platform !== "win32") {
+      const realUser = execSync("id -un", { timeout: 5000 }).toString().trim();
+      process.env.SUDO_USER = realUser;
+      process.env.HOME = os.tmpdir();
+      const r1 = resolverHome();
+      check("H1 · SUDO_USER tiene prioridad sobre HOME",
+        r1.resolvedFrom === "SUDO_USER" && r1.home === realHome, `${r1.resolvedFrom}/${r1.home}`);
+    }
 
     // Rama 2 · sin SUDO_USER → HOME del entorno.
     delete process.env.SUDO_USER;

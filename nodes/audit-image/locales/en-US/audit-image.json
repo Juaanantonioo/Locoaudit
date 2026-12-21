@@ -1,0 +1,31 @@
+{
+  "audit-image": {
+    "ai": {
+      "label": "AI assistant",
+      "tip": "<strong>Optional.</strong> Configure a local model (Ollama) to ask questions about the findings from the dashboard. If left empty, the AI chat will not be available, but the audit works the same."
+    },
+    "language": {
+      "label": "Language",
+      "default": "Default (English)",
+      "en": "English",
+      "es": "Español",
+      "tip": "Language of the dashboard and the exported report. Defaults to English (or the LCAUDIT_LANG environment variable)."
+    },
+    "name": {
+      "label": "Name"
+    },
+    "mode": {
+      "label": "Mode",
+      "local": "All local images",
+      "specific": "A specific image (Docker Hub or another registry)"
+    },
+    "ref": {
+      "label": "Image",
+      "tip": "One or more images separated by commas (e.g. <code>nginx:latest, user/repo:tag</code>). Trivy resolves them on its own: if you have them locally it uses them; otherwise it pulls them from the registry. Images that do not exist or fail are reported as an informational finding."
+    },
+    "timeout": {
+      "label": "Timeout (s)",
+      "tip": "Maximum time per image (30–1800 s, default 300). Raise it for large images (multi-GB AI models): downloading them can take minutes."
+    }
+  }
+}

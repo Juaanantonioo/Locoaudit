@@ -3,6 +3,7 @@
 /** Una entrada por sistema de ficheros, no por punto de montaje: btrfs repite el mismo disco en cada subvolumen. */
 
 const { ejecutar, existeComando, ejecutarPowerShell } = require("../../../lib/executor");
+const { t } = require("../../../lib/i18n");
 
 const KB = 1024;
 const GB = KB * KB * KB;
@@ -153,9 +154,7 @@ function leerDiscosWindows(stdout) {
   try {
     data = JSON.parse(String(stdout).replace(/^\uFEFF/, "").trim());
   } catch (err) {
-    throw new Error(
-      "La salida de PowerShell al leer los discos (Win32_LogicalDisk) no es JSON válido: " + err.message
-    );
+    throw new Error(t("host.disk.invalidJson", { error: err.message }));
   }
   // ConvertTo-Json con un solo objeto puede devolver el objeto suelto.
   let lista;
@@ -201,10 +200,7 @@ async function infoDisco() {
     if (await existeComando("powershell")) shell = "powershell";
     else if (await existeComando("pwsh")) shell = "pwsh";
     if (!shell) {
-      throw new Error(
-        "LoCoAudit no ha encontrado PowerShell (`powershell` ni `pwsh`), que es la vía que usa " +
-        "para leer los discos en Windows."
-      );
+      throw new Error(t("host.disk.noPowershell"));
     }
     // Si falla, la excepción sube y audit-host marca el módulo como fallido.
     const stdout = await ejecutarPowerShell(shell, WINDOWS_DISK_PS_SCRIPT, WINDOWS_DISK_TIMEOUT_MS,

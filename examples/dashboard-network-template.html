@@ -9,14 +9,14 @@
         <circle cx="12" cy="12" r="9"></circle>
         <path d="M3 12h18M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18z"></path>
       </svg>
-      <h3 class="lca-state-title">Esperando auditoría de red…</h3>
-      <p class="lca-state-desc">Pulsa el botón de inicio en Node-RED para escanear los puertos de tu equipo.</p>
+      <h3 class="lca-state-title">{{ t('ui.network.idle.title') }}</h3>
+      <p class="lca-state-desc">{{ t('ui.network.idle.desc') }}</p>
     </div>
 
     <!-- ── Escaneando ── -->
     <div v-show="state === 'scanning'" class="lca-state-center">
       <div class="lca-spinner"></div>
-      <p class="lca-state-desc">Escaneando puertos…</p>
+      <p class="lca-state-desc">{{ t('ui.network.scanning') }}</p>
     </div>
 
     <!-- ── Resultados ── -->
@@ -47,7 +47,7 @@
            La barra toma el color del riesgo real (claseRiesgo), igual que el badge. -->
       <div class="header-card" :class="claseRiesgo">
         <div class="header-main">
-          <div class="header-eyebrow">LoCoAudit · Auditoría de red</div>
+          <div class="header-eyebrow">{{ t('ui.network.header.eyebrow') }}</div>
           <div class="host-name">
             <svg class="icon"><use href="#lca-i-globe"></use></svg>
             <span class="host-name-text">{{ auditData.host && auditData.host.hostname }}</span>
@@ -58,50 +58,50 @@
               {{ etiquetaRiesgo }}
             </span>
             <!-- Mismo recuento que la columna derecha. -->
-            <span class="risk-note"><template v-if="sinDatosPuertos">Sin datos de puertos</template><template v-else-if="totalDonut === 1">{{ totalDonut + ' puerto abierto' }}</template><template v-else>{{ totalDonut + ' puertos abiertos' }}</template></span>
+            <span class="risk-note"><template v-if="sinDatosPuertos">{{ t('ui.network.noPortData') }}</template><template v-else-if="totalDonut === 1">{{ t('ui.network.openPorts.one', { n: totalDonut }) }}</template><template v-else>{{ t('ui.network.openPorts.other', { n: totalDonut }) }}</template></span>
           </div>
 
           <div class="meta-grid">
             <div class="meta-item">
-              <span class="meta-key">Plataforma</span>
+              <span class="meta-key">{{ t('ui.network.meta.platform') }}</span>
               <span class="meta-val">{{ auditData.host && auditData.host.platform }}</span>
             </div>
             <div class="meta-item">
-              <span class="meta-key">Fuente</span>
+              <span class="meta-key">{{ t('ui.network.meta.source') }}</span>
               <span class="meta-val">{{ etiquetaFuente }}</span>
             </div>
             <div class="meta-item">
-              <span class="meta-key">Modo</span>
+              <span class="meta-key">{{ t('ui.network.meta.mode') }}</span>
               <span class="meta-val">{{ etiquetaModo }}</span>
             </div>
             <div class="meta-item" v-if="etiquetaObjetivo">
-              <span class="meta-key">Objetivo</span>
+              <span class="meta-key">{{ t('ui.network.meta.target') }}</span>
               <span class="meta-val meta-val-mono">{{ etiquetaObjetivo }}</span>
             </div>
             <div class="meta-item" v-if="etiquetaNombreHost">
-              <span class="meta-key">Nombre</span>
+              <span class="meta-key">{{ t('ui.network.meta.name') }}</span>
               <span class="meta-val meta-val-mono">{{ etiquetaNombreHost }}</span>
             </div>
             <!-- Celda ancha: el rango de puertos es largo y estiraría la fila. -->
             <div class="meta-item meta-item-wide" v-if="etiquetaRango">
-              <span class="meta-key">Puertos</span>
+              <span class="meta-key">{{ t('ui.network.meta.ports') }}</span>
               <span class="meta-val meta-val-mono">{{ etiquetaRango }}</span>
             </div>
             <div class="meta-item" v-if="auditData.scanMeta && auditData.scanMeta.durationMs">
-              <span class="meta-key">Duración</span>
+              <span class="meta-key">{{ t('ui.network.meta.duration') }}</span>
               <span class="meta-val">{{ etiquetaDuracion }}</span>
             </div>
             <div class="meta-item">
-              <span class="meta-key">Análisis</span>
+              <span class="meta-key">{{ t('ui.network.meta.scanned') }}</span>
               <span class="meta-val">{{ horaEscaneo }}</span>
             </div>
             <div class="meta-item meta-item-actions">
-              <span class="meta-key">Exportar</span>
+              <span class="meta-key">{{ t('ui.network.meta.export') }}</span>
               <span class="dl-group">
-                <button class="dl-btn" @click="descargarHtml" title="Descargar informe HTML (imprimible a PDF)">
+                <button class="dl-btn" @click="descargarHtml" :title="t('ui.network.export.htmlTitle')">
                   <svg class="icon icon-sm"><use href="#lca-i-download"></use></svg> HTML
                 </button>
-                <button class="dl-btn" @click="descargarJson" title="Descargar datos JSON">
+                <button class="dl-btn" @click="descargarJson" :title="t('ui.network.export.jsonTitle')">
                   <svg class="icon icon-sm"><use href="#lca-i-download"></use></svg> JSON
                 </button>
               </span>
@@ -111,7 +111,7 @@
 
         <!-- Puertos abiertos por severidad, desde columnasBarras (el mismo computed que el gráfico). -->
         <div class="header-aside">
-          <span class="aside-label-top">Puertos abiertos</span>
+          <span class="aside-label-top">{{ t('ui.network.aside.openPorts') }}</span>
           <div class="port-count-num" :class="{ 'all-info': todoInformativo && !sinDatosPuertos, 'no-data': sinDatosPuertos }">{{ etiquetaNumPuertos }}</div>
           <!-- Sin datos no hay desglose: un reparto de ceros se leería como "limpio". -->
           <div class="port-breakdown" v-if="!sinDatosPuertos && totalDonut > 0">
@@ -122,8 +122,8 @@
               <span class="port-breakdown-val">{{ col.count }}</span>
             </div>
           </div>
-          <span class="port-count-note" v-else-if="sinDatosPuertos">No se ha llegado a escanear</span>
-          <span class="port-count-note" v-else>Sin servicios de red visibles</span>
+          <span class="port-count-note" v-else-if="sinDatosPuertos">{{ t('ui.network.aside.notScanned') }}</span>
+          <span class="port-count-note" v-else>{{ t('ui.network.aside.noServices') }}</span>
         </div>
       </div>
 
@@ -144,7 +144,7 @@
 
         <!-- 1 · MAPA DE PUERTOS -->
         <section>
-          <div class="section-title">Mapa de puertos</div>
+          <div class="section-title">{{ t('ui.network.map.title') }}</div>
           <!-- 0 puertos: verde si el objetivo respondió; neutro si no hubo auditoría. -->
           <div class="port-grid" v-if="puertosOrdenados.length > 0">
             <div v-for="(p, i) in puertosVisibles" :key="'pg-'+i"
@@ -156,15 +156,15 @@
               <div class="port-service">{{ p.service || 'unknown' }}</div>
               <div class="port-meta" v-if="p.process || p.version">
                 <div class="port-meta-item" v-if="p.process">
-                  <span class="meta-key">Proceso</span>
+                  <span class="meta-key">{{ t('ui.network.port.process') }}</span>
                   <code>{{ p.process }}<template v-if="p.pid != null">{{ ' (' + p.pid + ')' }}</template><template v-else></template></code>
                 </div>
                 <div class="port-meta-item" v-if="p.version">
-                  <span class="meta-key">Versión</span>
+                  <span class="meta-key">{{ t('ui.network.port.version') }}</span>
                   <code>{{ p.version }}</code>
                 </div>
                 <div class="port-meta-item" v-if="p.protocol">
-                  <span class="meta-key">Proto</span>
+                  <span class="meta-key">{{ t('ui.network.port.proto') }}</span>
                   <code>{{ p.protocol }}</code>
                 </div>
               </div>
@@ -172,20 +172,20 @@
           </div>
           <div class="empty-state" v-else-if="noAuditado">
             <svg class="icon icon-xl empty-ico"><use href="#lca-i-antenna"></use></svg>
-            <div class="empty-title empty-title--neutral">Auditoría no realizada</div>
+            <div class="empty-title empty-title--neutral">{{ t('ui.network.unreachable.title') }}</div>
             <div class="empty-sub">
-              No se ha podido contactar con <strong>{{ etiquetaObjetivo || 'el objetivo' }}</strong>, así que no se ha escaneado ningún puerto.<br>
-              Esto <strong>no</strong> quiere decir que el equipo esté seguro: quiere decir que no se ha podido comprobar.
+              {{ t('ui.network.unreachable.pre') }}<strong>{{ etiquetaObjetivo || t('ui.network.theTarget') }}</strong>{{ t('ui.network.unreachable.post') }}<br>
+              {{ t('ui.network.unreachable.notSafe.pre') }}<strong>{{ t('ui.network.unreachable.notSafe.no') }}</strong>{{ t('ui.network.unreachable.notSafe.post') }}
             </div>
           </div>
           <div class="empty-state" v-else>
             <svg class="icon icon-xl empty-ico"><use href="#lca-i-check-circle"></use></svg>
-            <div class="empty-title">Sin puertos expuestos</div>
-            <div class="empty-sub">El escaneo no encontró puertos abiertos.<br>Tu equipo no tiene servicios de red visibles.</div>
+            <div class="empty-title">{{ t('ui.network.empty.title') }}</div>
+            <div class="empty-sub">{{ t('ui.network.empty.sub1') }}<br>{{ t('ui.network.empty.sub2') }}</div>
           </div>
           <div v-if="puertosOrdenados.length > 0 && puertosVisibles.length === 0" class="filter-empty">
-            Ningún puerto con severidad <strong>{{ etiquetaSeveridad(filterSev) }}</strong>.
-            <a href="#" @click.prevent="filterSev = 'all'">Quitar filtro</a>
+            {{ t('ui.network.filterEmpty.pre') }}<strong>{{ etiquetaSeveridad(filterSev) }}</strong>.
+            <a href="#" @click.prevent="filterSev = 'all'">{{ t('ui.network.filterEmpty.clear') }}</a>
           </div>
         </section>
 
@@ -194,11 +194,11 @@
 
           <!-- Gráfico de barras -->
           <div class="card">
-            <div class="section-title" style="margin-bottom:0">Exposición por severidad</div>
+            <div class="section-title" style="margin-bottom:0">{{ t('ui.network.bars.title') }}</div>
             <div class="bar-chart">
               <div class="bar-col" v-for="col in columnasBarras" :key="col.sev"
                    :class="{ 'bar-col-active': filterSev === col.sev }"
-                   @click="alternarFiltroSeveridad(col.sev)" title="Filtrar por esta severidad">
+                   @click="alternarFiltroSeveridad(col.sev)" :title="t('ui.network.bars.filterTitle')">
                 <div class="bar-count" :style="{ color: colorCifra(col) }">{{ col.count }}</div>
                 <div class="bar-fill"
                      :style="{ background: col.color, height: col.height + 'px', opacity: opacidadBarra(col) }">
@@ -211,20 +211,20 @@
             </div>
             <div class="bar-axis"></div>
             <div class="bar-total-label">
-              <strong>{{ totalDonut }}</strong> puerto<template v-if="totalDonut !== 1">s</template><template v-else></template> abierto<template v-if="totalDonut !== 1">s</template><template v-else></template>
+              <strong>{{ totalDonut }}</strong> {{ totalDonut === 1 ? t('ui.network.portsOpenLabel.one') : t('ui.network.portsOpenLabel.other') }}
             </div>
           </div>
 
           <!-- Tabla resumen -->
           <div class="card" style="padding:18px">
-            <div class="section-title" style="margin-bottom:12px">Resumen de puertos</div>
+            <div class="section-title" style="margin-bottom:12px">{{ t('ui.network.table.title') }}</div>
             <table class="port-table">
               <thead>
                 <tr>
-                  <th>Puerto</th>
-                  <th>Servicio</th>
-                  <th>Proceso</th>
-                  <th>Severidad</th>
+                  <th>{{ t('ui.network.table.port') }}</th>
+                  <th>{{ t('ui.network.table.service') }}</th>
+                  <th>{{ t('ui.network.table.process') }}</th>
+                  <th>{{ t('ui.network.table.severity') }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -244,7 +244,7 @@
         <!-- 3 · HALLAZGOS, AGRUPADOS POR PUERTO -->
         <!-- Una sola lista agrupada por puerto; agrupa, no fusiona: cada hallazgo mantiene su ficha. -->
         <section v-if="gruposHallazgos.length > 0">
-          <div class="section-title">Hallazgos</div>
+          <div class="section-title">{{ t('ui.network.findings.title') }}</div>
           <div class="findings-list">
             <template v-for="g in gruposHallazgos" :key="g.key">
               <!-- No renombrar .group-header ni .group-body: el export los busca por subcadena
@@ -252,8 +252,8 @@
               <div class="findings-group">
                 <div class="group-header" @click="alternarGrupo(g.key)">
                   <code v-if="g.port != null" class="group-port">{{ g.port }}/{{ g.protocol }}</code>
-                  <span v-else class="group-port group-port-general">General</span>
-                  <span class="group-service"><template v-if="g.port == null">Estado del escaneo</template><template v-else>{{ g.service || 'servicio no identificado' }}</template></span>
+                  <span v-else class="group-port group-port-general">{{ t('ui.network.group.general') }}</span>
+                  <span class="group-service"><template v-if="g.port == null">{{ t('ui.network.group.scanStatus') }}</template><template v-else>{{ g.service || t('ui.network.group.unidentified') }}</template></span>
                   <code v-if="g.version" class="group-version">{{ g.version }}</code>
                   <span class="group-sevs">
                     <span v-if="g.sev.critical" class="gsev critical">{{ g.sev.critical }}</span>
@@ -278,21 +278,21 @@
                       <div class="detail-stack" v-if="f.evidence || f.fix || filasCve(f).length">
                         <!-- La evidencia se muestra aunque no haya fix. -->
                         <div class="detail-col" v-if="f.evidence">
-                          <div class="detail-col-title">Evidencia</div>
+                          <div class="detail-col-title">{{ t('ui.network.detail.evidence') }}</div>
                           <pre class="detail-evidence">{{ f.evidence }}</pre>
 
                           <!-- Tira de metadatos: solo NET-VULN-*, con datos de vulners vía NSE. -->
                           <div v-if="tieneMeta(f)" class="meta-strip">
                             <div v-if="f.service" class="meta-cell">
-                              <span class="meta-label"><svg class="icon icon-sm"><use href="#lca-i-antenna"></use></svg> Servicio</span>
+                              <span class="meta-label"><svg class="icon icon-sm"><use href="#lca-i-antenna"></use></svg> {{ t('ui.network.detail.service') }}</span>
                               <span class="meta-value">{{ f.service }}</span>
                             </div>
                             <div v-if="f.version" class="meta-cell">
-                              <span class="meta-label"><svg class="icon icon-sm"><use href="#lca-i-info"></use></svg> Versión anunciada</span>
+                              <span class="meta-label"><svg class="icon icon-sm"><use href="#lca-i-info"></use></svg> {{ t('ui.network.detail.advertisedVersion') }}</span>
                               <span class="meta-value meta-mono">{{ f.version }}</span>
                             </div>
                             <div v-if="cvssMaximo(f) != null" class="meta-cell">
-                              <span class="meta-label"><svg class="icon icon-sm"><use href="#lca-i-alert"></use></svg> CVSS máximo</span>
+                              <span class="meta-label"><svg class="icon icon-sm"><use href="#lca-i-alert"></use></svg> {{ t('ui.network.detail.maxCvss') }}</span>
                               <span class="meta-value">
                                 {{ Number(cvssMaximo(f)).toFixed(1) }}
                                 <span class="cvss-chip" :class="(f.severity || 'info').toLowerCase()">{{ etiquetaSeveridad(f.severity) }}</span>
@@ -303,7 +303,7 @@
                               <span class="meta-value">{{ filasCve(f).length }}</span>
                             </div>
                             <div class="meta-cell">
-                              <span class="meta-label"><svg class="icon icon-sm"><use href="#lca-i-search"></use></svg> Fuente</span>
+                              <span class="meta-label"><svg class="icon icon-sm"><use href="#lca-i-search"></use></svg> {{ t('ui.network.meta.source') }}</span>
                               <span class="meta-value">Nmap + vulners</span>
                             </div>
                           </div>
@@ -311,10 +311,10 @@
 
                         <!-- Todos los CVE, ordenados por nota y sin scroll interno, para que salgan enteros al imprimir. -->
                         <div class="detail-col" v-if="filasCve(f).length">
-                          <div class="detail-col-title">CVE publicados</div>
+                          <div class="detail-col-title">{{ t('ui.network.detail.cves') }}</div>
                           <table class="cve-table">
                             <thead>
-                              <tr><th>CVE</th><th>CVSS</th><th>Severidad</th><th>Ficha</th></tr>
+                              <tr><th>CVE</th><th>CVSS</th><th>{{ t('ui.network.table.severity') }}</th><th>{{ t('ui.network.cve.record') }}</th></tr>
                             </thead>
                             <tbody>
                               <tr v-for="v in filasCve(f)" :key="v.id">
@@ -322,23 +322,23 @@
                                 <td><span class="cve-score"><template v-if="v.cvss != null">{{ Number(v.cvss).toFixed(1) }}</template><template v-else>—</template></span></td>
                                 <td>
                                   <span class="cvss-chip" :class="(v.severity || 'info').toLowerCase()">{{ etiquetaSeveridad(v.severity) }}</span>
-                                  <span v-if="v.isExploit" class="cve-exploit">exploit público</span>
+                                  <span v-if="v.isExploit" class="cve-exploit">{{ t('ui.network.cve.exploit') }}</span>
                                 </td>
                                 <td>
-                                  <a v-if="v.url" class="meta-link" :href="v.url" target="_blank" rel="noopener">{{ v.label || 'Ver' }} <svg class="icon icon-sm"><use href="#lca-i-external"></use></svg></a>
-                                  <span v-else class="meta-muted">no disponible</span>
+                                  <a v-if="v.url" class="meta-link" :href="v.url" target="_blank" rel="noopener">{{ v.label || t('ui.network.cve.view') }} <svg class="icon icon-sm"><use href="#lca-i-external"></use></svg></a>
+                                  <span v-else class="meta-muted">{{ t('ui.network.cve.unavailable') }}</span>
                                 </td>
                               </tr>
                             </tbody>
                           </table>
                           <p v-if="f.provenance" class="cve-origin">
                             <svg class="icon icon-sm"><use href="#lca-i-info"></use></svg>
-                            <span><strong>Procedencia.</strong> {{ f.provenance }}</span>
+                            <span><strong>{{ t('ui.network.cve.provenance') }}</strong> {{ f.provenance }}</span>
                           </p>
                         </div>
 
                         <div class="detail-col" v-if="f.fix">
-                          <div class="detail-col-title">Resolución</div>
+                          <div class="detail-col-title">{{ t('ui.network.detail.fix') }}</div>
                           <!-- Una rama por alternativa excluyente; dentro de cada rama, pasos en orden (<ol>). -->
                           <template v-if="!f.isCommand">
                             <!-- v-for sobre un array de un elemento: parsea el fix una sola vez. -->
@@ -358,7 +358,7 @@
                                       <button @click.stop="copiarComando(st.cmd)"
                                               :class="{ copied: copiedKey === st.cmd }"
                                               class="command-btn">
-                                        <svg class="icon icon-sm" v-if="copiedKey === st.cmd"><use href="#lca-i-check"></use></svg><template v-if="copiedKey === st.cmd"> Copiado</template><template v-else>Copiar</template>
+                                        <svg class="icon icon-sm" v-if="copiedKey === st.cmd"><use href="#lca-i-check"></use></svg><template v-if="copiedKey === st.cmd"> {{ t('ui.network.copied') }}</template><template v-else>{{ t('ui.network.copy') }}</template>
                                       </button>
                                     </span>
                                   </li>
@@ -368,35 +368,35 @@
                             </div>
                           </template>
                           <p v-if="f.isCommand" class="cmd-intro">
-                            Comando sugerido<span class="cmd-origin">{{ etiquetaOrigen(f.source) }}</span>:
+                            {{ t('ui.network.suggestedCommand') }}<span class="cmd-origin">{{ etiquetaOrigen(f.source) }}</span>:
                           </p>
                           <div v-if="f.isCommand" class="command-box">
                             <code class="command-text">{{ f.command || f.fix }}</code>
                             <button @click.stop="copiarComando(f.command || f.fix)"
                                     :class="{ copied: copiedKey === (f.command || f.fix) }"
                                     class="command-btn">
-                              <svg class="icon icon-sm" v-if="copiedKey === (f.command || f.fix)"><use href="#lca-i-check"></use></svg><template v-if="copiedKey === (f.command || f.fix)"> Copiado</template><template v-else>Copiar</template>
+                              <svg class="icon icon-sm" v-if="copiedKey === (f.command || f.fix)"><use href="#lca-i-check"></use></svg><template v-if="copiedKey === (f.command || f.fix)"> {{ t('ui.network.copied') }}</template><template v-else>{{ t('ui.network.copy') }}</template>
                             </button>
                           </div>
                           <p v-if="notaSolucion(f)" class="cmd-note">{{ notaSolucion(f) }}</p>
                           <!-- Una sola nota neutra por ficha; el ámbar se reserva para la severidad Media. -->
                           <div v-if="solucionConComando(f)" class="cmd-note cmd-note-safety">
                             <svg class="icon icon-sm"><use href="#lca-i-shield"></use></svg>
-                            <span>LoCoAudit no ejecuta estos comandos: cópialos y revísalos antes de ejecutarlos.<template v-if="solucionConSudo(f)"> Requieren privilegios de administrador.</template></span>
+                            <span>{{ t('ui.network.safety') }}<template v-if="solucionConSudo(f)"> {{ t('ui.network.safety.sudo') }}</template></span>
                           </div>
                         </div>
                       </div>
                       <!-- Mismos tres textos que host: distingue "no hace falta" de "no tenemos el paso". -->
                       <div v-if="!f.fix" class="nofix-note">
                         <template v-if="f.noAction">
-                          Este hallazgo es informativo. No requiere acción inmediata.
+                          {{ t('ui.network.nofix.info') }}
                         </template>
                         <template v-else-if="f.primaryUrl">
-                          LoCoAudit no tiene un paso concreto para este hallazgo.
-                          <a :href="f.primaryUrl" target="_blank" rel="noopener">Más información <svg class="icon icon-sm"><use href="#lca-i-external"></use></svg></a>
+                          {{ t('ui.network.nofix.noStep') }}
+                          <a :href="f.primaryUrl" target="_blank" rel="noopener">{{ t('ui.network.nofix.more') }} <svg class="icon icon-sm"><use href="#lca-i-external"></use></svg></a>
                         </template>
                         <template v-else>
-                          Este hallazgo es informativo. No requiere acción inmediata.
+                          {{ t('ui.network.nofix.info') }}
                         </template>
                       </div>
 
@@ -404,13 +404,13 @@
                       <div class="lca-chat-wrap" v-if="llmAvailable === true">
                         <button class="ai-ask-btn" @click.stop="alternarChat(claveChat(f, g.key + '-' + fi), f)">
                           <svg class="icon icon-sm"><use href="#lca-i-sparkles"></use></svg>
-                          <template v-if="chatOpen[claveChat(f, g.key + '-' + fi)]"> Cerrar asistente</template><template v-else> Preguntar a la IA</template>
+                          <template v-if="chatOpen[claveChat(f, g.key + '-' + fi)]"> {{ t('ui.network.chat.close') }}</template><template v-else> {{ t('ui.network.chat.ask') }}</template>
                         </button>
                         <div class="lca-chat" v-if="chatOpen[claveChat(f, g.key + '-' + fi)]">
                           <!-- Cabecera con el modelo, para saber quién ha escrito la respuesta. -->
                           <div class="lca-chat-head">
                             <svg class="icon icon-sm"><use href="#lca-i-sparkles"></use></svg>
-                            <span class="lca-chat-head-title">Asistente</span>
+                            <span class="lca-chat-head-title">{{ t('ui.network.chat.title') }}</span>
                             <span class="lca-chat-model" v-if="llmModel">{{ llmModel }}</span>
                           </div>
                           <div class="lca-chat-msgs">
@@ -424,7 +424,7 @@
                                     <button @click.stop="copiarComando(seg.code)"
                                             :class="{ copied: copiedKey === seg.code }"
                                             class="command-btn">
-                                      <svg class="icon icon-sm" v-if="copiedKey === seg.code"><use href="#lca-i-check"></use></svg><template v-if="copiedKey === seg.code"> Copiado</template><template v-else>Copiar</template>
+                                      <svg class="icon icon-sm" v-if="copiedKey === seg.code"><use href="#lca-i-check"></use></svg><template v-if="copiedKey === seg.code"> {{ t('ui.network.copied') }}</template><template v-else>{{ t('ui.network.copy') }}</template>
                                     </button>
                                   </div>
                                 </template>
@@ -438,17 +438,16 @@
                           </div>
                           <div class="lca-chat-input">
                             <input type="text" v-model="chatInput[claveChat(f, g.key + '-' + fi)]"
-                                   placeholder="Escribe tu pregunta…"
+                                   :placeholder="t('ui.network.chat.placeholder')"
                                    :disabled="chatLoading[claveChat(f, g.key + '-' + fi)]"
                                    @keydown.enter.prevent="enviarChat(claveChat(f, g.key + '-' + fi), f)">
                             <button class="chat-send-btn"
                                     :disabled="chatLoading[claveChat(f, g.key + '-' + fi)]"
-                                    @click.stop="enviarChat(claveChat(f, g.key + '-' + fi), f)">Enviar</button>
+                                    @click.stop="enviarChat(claveChat(f, g.key + '-' + fi), f)">{{ t('ui.network.chat.send') }}</button>
                           </div>
                           <!-- Aviso al pie: se lee después de la respuesta, antes de actuar. -->
                           <div class="lca-chat-foot">
-                            Un modelo de lenguaje puede equivocarse. Contrasta lo que te diga
-                            con la evidencia del hallazgo antes de ejecutar nada.
+                            {{ t('ui.network.chat.foot') }}
                           </div>
                         </div>
                       </div>
@@ -464,22 +463,22 @@
         <div v-if="puertosOrdenados.length === 0 && gruposHallazgos.length === 0 && !noAuditado"
              class="lca-state-center lca-state-inline">
           <svg class="icon icon-xl lca-state-ico"><use href="#lca-i-check-circle"></use></svg>
-          <h3 class="lca-state-title">¡Sin hallazgos!</h3>
-          <p class="lca-state-desc">No se encontraron puertos de riesgo en esta auditoría.</p>
+          <h3 class="lca-state-title">{{ t('ui.network.noFindings.title') }}</h3>
+          <p class="lca-state-desc">{{ t('ui.network.noFindings.desc') }}</p>
         </div>
 
         <!-- Footer -->
         <div class="report-foot" v-if="auditData.scanMeta">
           <div class="report-foot-item">
-            <span class="report-foot-key">Herramienta</span>
-            <span class="report-foot-val">LoCoAudit · auditoría de red</span>
+            <span class="report-foot-key">{{ t('ui.network.foot.tool') }}</span>
+            <span class="report-foot-val">{{ t('ui.network.foot.toolVal') }}</span>
           </div>
           <div class="report-foot-item">
-            <span class="report-foot-key">Fuentes</span>
-            <span class="report-foot-val">{{ etiquetaFuente }} · modo {{ etiquetaModo }}</span>
+            <span class="report-foot-key">{{ t('ui.network.foot.sources') }}</span>
+            <span class="report-foot-val">{{ t('ui.network.foot.sourcesVal', { source: etiquetaFuente, mode: etiquetaModo }) }}</span>
           </div>
           <div class="report-foot-item">
-            <span class="report-foot-key">Generado</span>
+            <span class="report-foot-key">{{ t('ui.network.foot.generated') }}</span>
             <span class="report-foot-val">{{ horaEscaneo }}</span>
           </div>
         </div>
@@ -494,6 +493,7 @@
 export default {
   data() {
     return {
+      /*LCA:I18N:START*/LCA_I18N: {"en":{"ui.network.aside.noServices":"No visible network services","ui.network.aside.notScanned":"Scan did not complete","ui.network.aside.openPorts":"Open ports","ui.network.bars.filterTitle":"Filter by this severity","ui.network.bars.title":"Exposure by severity","ui.network.chat.ask":"Ask the AI","ui.network.chat.close":"Close assistant","ui.network.chat.contactError":"Could not contact the assistant: {error}","ui.network.chat.foot":"A language model can be wrong. Check what it tells you against the finding evidence before running anything.","ui.network.chat.placeholder":"Type your question…","ui.network.chat.preset":"Explain this finding in simple terms: what it means, why it matters and how I fix it.","ui.network.chat.send":"Send","ui.network.chat.title":"Assistant","ui.network.chat.unknownError":"Unknown assistant error.","ui.network.copied":"Copied","ui.network.copy":"Copy","ui.network.cve.exploit":"public exploit","ui.network.cve.provenance":"Provenance.","ui.network.cve.record":"Details","ui.network.cve.unavailable":"not available","ui.network.cve.view":"View","ui.network.dateLocale":"en-GB","ui.network.detail.advertisedVersion":"Advertised version","ui.network.detail.cves":"Published CVEs","ui.network.detail.evidence":"Evidence","ui.network.detail.fix":"Resolution","ui.network.detail.maxCvss":"Max CVSS","ui.network.detail.service":"Service","ui.network.empty.sub1":"The scan found no open ports.","ui.network.empty.sub2":"Your machine has no visible network services.","ui.network.empty.title":"No exposed ports","ui.network.export.htmlTitle":"Download HTML report (printable to PDF)","ui.network.export.jsonTitle":"Download JSON data","ui.network.filterEmpty.clear":"Clear filter","ui.network.filterEmpty.pre":"No ports with severity ","ui.network.findings.title":"Findings","ui.network.foot.generated":"Generated","ui.network.foot.sources":"Sources","ui.network.foot.sourcesVal":"{source} · {mode} mode","ui.network.foot.tool":"Tool","ui.network.foot.toolVal":"LoCoAudit · network audit","ui.network.group.general":"General","ui.network.group.scanStatus":"Scan status","ui.network.group.unidentified":"unidentified service","ui.network.header.eyebrow":"LoCoAudit · Network audit","ui.network.idle.desc":"Press the start button in Node-RED to scan your machine's ports.","ui.network.idle.title":"Waiting for network audit…","ui.network.inconclusive.desc":"The scan did not finish (a firewall may be slowing it down). A result of 0 ports does NOT guarantee that the host is safe. Try Full mode or increase the timeout.","ui.network.inconclusive.title":"Inconclusive scan","ui.network.map.title":"Port map","ui.network.meta.duration":"Duration","ui.network.meta.export":"Export","ui.network.meta.mode":"Mode","ui.network.meta.name":"Name","ui.network.meta.platform":"Platform","ui.network.meta.ports":"Ports","ui.network.meta.scanned":"Scanned","ui.network.meta.source":"Source","ui.network.meta.target":"Target","ui.network.mode.custom":"Custom","ui.network.mode.full":"Full","ui.network.mode.quick":"Quick","ui.network.mode.standard":"Standard","ui.network.noDiscovery.desc":"It may be protected by a firewall. The node already uses -Pn; try Full mode for a wider port range.","ui.network.noDiscovery.title":"The host did not respond to discovery","ui.network.noFindings.desc":"No risky ports were found in this audit.","ui.network.noFindings.title":"No findings!","ui.network.noPortData":"No port data","ui.network.nofix.info":"This finding is informational. No immediate action is required.","ui.network.nofix.more":"More information","ui.network.nofix.noStep":"LoCoAudit has no specific step for this finding.","ui.network.notice.causes":"Possible causes: the machine is off, the IP address is wrong, there is no network route to it (another subnet) or a VPN is up that changes the path.","ui.network.notice.check":"First check that it responds: ping {host}","ui.network.notice.forced":" (It was scanned anyway because the \"Scan even if the machine does not respond\" option is enabled.)","ui.network.notice.noPorts":"No ports were scanned: the absence of findings does NOT mean the machine is protected.","ui.network.notice.noReply":"{host} did not respond to the preliminary check.","ui.network.notice.noRoute":"This machine does not know how to reach {host}: it is not that it fails to answer, there is no network route to it.","ui.network.notice.title":"Could not audit {host}","ui.network.openPorts.one":"{n} open port","ui.network.openPorts.other":"{n} open ports","ui.network.origin.lynis":"· from Lynis","ui.network.origin.native":"· LoCoAudit recommendation","ui.network.origin.nmap":"· from Nmap detection","ui.network.origin.trivy":"· from the Trivy analysis","ui.network.port.process":"Process","ui.network.port.proto":"Proto","ui.network.port.version":"Version","ui.network.portsOpenLabel.one":"open port","ui.network.portsOpenLabel.other":"open ports","ui.network.risk.critical":"Critical risk","ui.network.risk.high":"High risk","ui.network.risk.info":"No risk","ui.network.risk.low":"Low risk","ui.network.risk.medium":"Moderate risk","ui.network.risk.notAudited":"Not audited","ui.network.safety":"LoCoAudit does not run these commands: copy and review them before running them.","ui.network.safety.sudo":"They require administrator privileges.","ui.network.scanning":"Scanning ports…","ui.network.sev.critical":"Critical","ui.network.sev.high":"High","ui.network.sev.info":"Info","ui.network.sev.low":"Low","ui.network.sev.medium":"Medium","ui.network.simple.audit":"Audit","ui.network.simple.couldNotReach":"Could not reach","ui.network.simple.date":"Date","ui.network.simple.duration":"Duration","ui.network.simple.findings":"Findings","ui.network.simple.footer":"Generated by LoCoAudit · {date}","ui.network.simple.heading":"LoCoAudit · {type} audit","ui.network.simple.host":"Host","ui.network.simple.image":"Image","ui.network.simple.network":"Network","ui.network.simple.noPortsScanned":", so no ports were scanned. The absence of findings does NOT mean the machine is protected.","ui.network.simple.none":"No findings.","ui.network.simple.notAudited":"Audit not performed.","ui.network.simple.origin":"Source","ui.network.simple.recommendation":"Recommendation","ui.network.simple.titleCol":"Title","ui.network.source.noScan":"Nmap, no port scan","ui.network.suggestedCommand":"Suggested command","ui.network.table.port":"Port","ui.network.table.process":"Process","ui.network.table.service":"Service","ui.network.table.severity":"Severity","ui.network.table.title":"Port summary","ui.network.theTarget":"the target","ui.network.type.config":"Configuration","ui.network.type.exposure":"Exposure","ui.network.type.status":"Status","ui.network.unreachable.notSafe.no":"not","ui.network.unreachable.notSafe.post":" mean the machine is safe: it means it could not be checked.","ui.network.unreachable.notSafe.pre":"This does ","ui.network.unreachable.post":", so no ports were scanned.","ui.network.unreachable.pre":"Could not reach ","ui.network.unreachable.title":"Audit not performed","ui.report.copied":"Copied","ui.report.title.audit":"Audit","ui.report.title.host":"Host","ui.report.title.image":"Image","ui.report.title.network":"Network"},"es":{"ui.network.aside.noServices":"Sin servicios de red visibles","ui.network.aside.notScanned":"No se ha llegado a escanear","ui.network.aside.openPorts":"Puertos abiertos","ui.network.bars.filterTitle":"Filtrar por esta severidad","ui.network.bars.title":"Exposición por severidad","ui.network.chat.ask":"Preguntar a la IA","ui.network.chat.close":"Cerrar asistente","ui.network.chat.contactError":"No se pudo contactar con el asistente: {error}","ui.network.chat.foot":"Un modelo de lenguaje puede equivocarse. Contrasta lo que te diga con la evidencia del hallazgo antes de ejecutar nada.","ui.network.chat.placeholder":"Escribe tu pregunta…","ui.network.chat.preset":"Explícame este hallazgo de forma sencilla: qué significa, por qué importa y cómo lo soluciono.","ui.network.chat.send":"Enviar","ui.network.chat.title":"Asistente","ui.network.chat.unknownError":"Error desconocido del asistente.","ui.network.copied":"Copiado","ui.network.copy":"Copiar","ui.network.cve.exploit":"exploit público","ui.network.cve.provenance":"Procedencia.","ui.network.cve.record":"Ficha","ui.network.cve.unavailable":"no disponible","ui.network.cve.view":"Ver","ui.network.dateLocale":"es-ES","ui.network.detail.advertisedVersion":"Versión anunciada","ui.network.detail.cves":"CVE publicados","ui.network.detail.evidence":"Evidencia","ui.network.detail.fix":"Resolución","ui.network.detail.maxCvss":"CVSS máximo","ui.network.detail.service":"Servicio","ui.network.empty.sub1":"El escaneo no encontró puertos abiertos.","ui.network.empty.sub2":"Tu equipo no tiene servicios de red visibles.","ui.network.empty.title":"Sin puertos expuestos","ui.network.export.htmlTitle":"Descargar informe HTML (imprimible a PDF)","ui.network.export.jsonTitle":"Descargar datos JSON","ui.network.filterEmpty.clear":"Quitar filtro","ui.network.filterEmpty.pre":"Ningún puerto con severidad ","ui.network.findings.title":"Hallazgos","ui.network.foot.generated":"Generado","ui.network.foot.sources":"Fuentes","ui.network.foot.sourcesVal":"{source} · modo {mode}","ui.network.foot.tool":"Herramienta","ui.network.foot.toolVal":"LoCoAudit · auditoría de red","ui.network.group.general":"General","ui.network.group.scanStatus":"Estado del escaneo","ui.network.group.unidentified":"servicio no identificado","ui.network.header.eyebrow":"LoCoAudit · Auditoría de red","ui.network.idle.desc":"Pulsa el botón de inicio en Node-RED para escanear los puertos de tu equipo.","ui.network.idle.title":"Esperando auditoría de red…","ui.network.inconclusive.desc":"El escaneo no terminó (posible firewall que lo ralentiza). Un resultado de 0 puertos NO garantiza que el host sea seguro. Prueba el modo Completo o aumenta el timeout.","ui.network.inconclusive.title":"Escaneo no concluyente","ui.network.map.title":"Mapa de puertos","ui.network.meta.duration":"Duración","ui.network.meta.export":"Exportar","ui.network.meta.mode":"Modo","ui.network.meta.name":"Nombre","ui.network.meta.platform":"Plataforma","ui.network.meta.ports":"Puertos","ui.network.meta.scanned":"Análisis","ui.network.meta.source":"Fuente","ui.network.meta.target":"Objetivo","ui.network.mode.custom":"Personalizado","ui.network.mode.full":"Completo","ui.network.mode.quick":"Rápido","ui.network.mode.standard":"Estándar","ui.network.noDiscovery.desc":"Puede estar protegido por un firewall. El nodo ya usa -Pn; prueba el modo Completo para un rango de puertos mayor.","ui.network.noDiscovery.title":"El host no respondió al descubrimiento","ui.network.noFindings.desc":"No se encontraron puertos de riesgo en esta auditoría.","ui.network.noFindings.title":"¡Sin hallazgos!","ui.network.noPortData":"Sin datos de puertos","ui.network.nofix.info":"Este hallazgo es informativo. No requiere acción inmediata.","ui.network.nofix.more":"Más información","ui.network.nofix.noStep":"LoCoAudit no tiene un paso concreto para este hallazgo.","ui.network.notice.causes":"Causas posibles: el equipo está apagado, la dirección IP no es la correcta, no hay ruta de red hasta él (otra subred) o hay una VPN levantada que cambia el camino.","ui.network.notice.check":"Comprueba primero que responde: ping {host}","ui.network.notice.forced":" (Se ha escaneado de todas formas por tener activada la opción \"Escanear aunque el equipo no responda\".)","ui.network.notice.noPorts":"No se ha escaneado ningún puerto: la ausencia de hallazgos NO significa que el equipo esté protegido.","ui.network.notice.noReply":"{host} no ha respondido a la comprobación previa.","ui.network.notice.noRoute":"Este equipo no sabe por dónde llegar hasta {host}: no es que no conteste, es que no hay ruta de red hasta él.","ui.network.notice.title":"No se ha podido auditar {host}","ui.network.openPorts.one":"{n} puerto abierto","ui.network.openPorts.other":"{n} puertos abiertos","ui.network.origin.lynis":"· a partir de Lynis","ui.network.origin.native":"· recomendación de LoCoAudit","ui.network.origin.nmap":"· a partir de la detección de Nmap","ui.network.origin.trivy":"· a partir del análisis de Trivy","ui.network.port.process":"Proceso","ui.network.port.proto":"Proto","ui.network.port.version":"Versión","ui.network.portsOpenLabel.one":"puerto abierto","ui.network.portsOpenLabel.other":"puertos abiertos","ui.network.risk.critical":"Riesgo Crítico","ui.network.risk.high":"Riesgo Alto","ui.network.risk.info":"Sin Riesgo","ui.network.risk.low":"Riesgo Bajo","ui.network.risk.medium":"Riesgo Moderado","ui.network.risk.notAudited":"No auditado","ui.network.safety":"LoCoAudit no ejecuta estos comandos: cópialos y revísalos antes de ejecutarlos.","ui.network.safety.sudo":"Requieren privilegios de administrador.","ui.network.scanning":"Escaneando puertos…","ui.network.sev.critical":"Crítico","ui.network.sev.high":"Alto","ui.network.sev.info":"Info","ui.network.sev.low":"Bajo","ui.network.sev.medium":"Medio","ui.network.simple.audit":"Auditoría","ui.network.simple.couldNotReach":"No se pudo contactar con","ui.network.simple.date":"Fecha","ui.network.simple.duration":"Duración","ui.network.simple.findings":"Hallazgos","ui.network.simple.footer":"Generado por LoCoAudit · {date}","ui.network.simple.heading":"LoCoAudit · Auditoría de {type}","ui.network.simple.host":"Host","ui.network.simple.image":"Imagen","ui.network.simple.network":"Red","ui.network.simple.noPortsScanned":", por lo que no se escaneó ningún puerto. La ausencia de hallazgos NO indica que el equipo esté protegido.","ui.network.simple.none":"Sin hallazgos.","ui.network.simple.notAudited":"Auditoría no realizada.","ui.network.simple.origin":"Origen","ui.network.simple.recommendation":"Recomendación","ui.network.simple.titleCol":"Título","ui.network.source.noScan":"Nmap, sin escaneo de puertos","ui.network.suggestedCommand":"Comando sugerido","ui.network.table.port":"Puerto","ui.network.table.process":"Proceso","ui.network.table.service":"Servicio","ui.network.table.severity":"Severidad","ui.network.table.title":"Resumen de puertos","ui.network.theTarget":"el objetivo","ui.network.type.config":"Configuración","ui.network.type.exposure":"Exposición","ui.network.type.status":"Estado","ui.network.unreachable.notSafe.no":"no","ui.network.unreachable.notSafe.post":" quiere decir que el equipo esté seguro: quiere decir que no se ha podido comprobar.","ui.network.unreachable.notSafe.pre":"Esto ","ui.network.unreachable.post":", así que no se ha escaneado ningún puerto.","ui.network.unreachable.pre":"No se ha podido contactar con ","ui.network.unreachable.title":"Auditoría no realizada","ui.report.copied":"Copiado","ui.report.title.audit":"Auditoría","ui.report.title.host":"Host","ui.report.title.image":"Imagen","ui.report.title.network":"Red"}},/*LCA:I18N:END*/
       state: 'idle',
       auditData: null,
       openFindings: {},
@@ -523,6 +523,15 @@ export default {
   },
 
   computed: {
+    // Idioma de la vista: el del payload; si no, el del navegador/entorno; solo 'en' | 'es'.
+    lang() {
+      var l = this.auditData && this.auditData.language;
+      if (!l && typeof navigator !== 'undefined' && navigator.language) l = String(navigator.language).slice(0, 2);
+      if (!l && typeof process !== 'undefined' && process.env && process.env.LCAUDIT_LANG) l = process.env.LCAUDIT_LANG;
+      l = String(l || 'en').toLowerCase().slice(0, 2);
+      return (l === 'es' || l === 'en') ? l : 'en';
+    },
+
     severidadMaxima() {
       return (this.auditData && this.auditData.summary && this.auditData.summary.maxSeverity) || 'info';
     },
@@ -571,10 +580,10 @@ export default {
     },
 
     etiquetaRiesgo() {
-      if (this.noAuditado) return 'No auditado';
+      if (this.noAuditado) return this.t('ui.network.risk.notAudited');
       var MAP = {
-        critical: 'Riesgo Crítico', high: 'Riesgo Alto',
-        medium: 'Riesgo Moderado', low: 'Riesgo Bajo', info: 'Sin Riesgo'
+        critical: this.t('ui.network.risk.critical'), high: this.t('ui.network.risk.high'),
+        medium: this.t('ui.network.risk.medium'), low: this.t('ui.network.risk.low'), info: this.t('ui.network.risk.info')
       };
       return MAP[this.severidadMaxima] || this.severidadMaxima;
     },
@@ -594,28 +603,27 @@ export default {
       // 1. El objetivo no responde: no hay auditoría que interpretar.
       if (this.noAuditado) {
         var disc = (meta && meta.discovery) || {};
-        var host = this.etiquetaObjetivo || 'el objetivo';
+        var host = this.etiquetaObjetivo || this.t('ui.network.theTarget');
         // El motivo solo afina el texto; la decisión ya está tomada arriba.
         var causa;
         if (disc.reason === 'host-unreach' || disc.reason === 'net-unreach') {
-          causa = 'Este equipo no sabe por dónde llegar hasta ' + host + ': no es que no conteste, es que no hay ruta de red hasta él.';
+          causa = this.t('ui.network.notice.noRoute', { host: host });
         } else {
-          causa = host + ' no ha respondido a la comprobación previa.';
+          causa = this.t('ui.network.notice.noReply', { host: host });
         }
         let forzado;
         if (meta && meta.forceScan) {
-          forzado = ' (Se ha escaneado de todas formas por tener activada la opción "Escanear aunque el equipo no responda".)';
+          forzado = this.t('ui.network.notice.forced');
         } else {
           forzado = '';
         }
         return {
           neutral: true,
-          title: 'No se ha podido auditar ' + host,
+          title: this.t('ui.network.notice.title', { host: host }),
           desc: causa + '\n' +
-                'Causas posibles: el equipo está apagado, la dirección IP no es la correcta, ' +
-                'no hay ruta de red hasta él (otra subred) o hay una VPN levantada que cambia el camino.\n' +
-                'Comprueba primero que responde: ping ' + host + '\n' +
-                'No se ha escaneado ningún puerto: la ausencia de hallazgos NO significa que el equipo esté protegido.' +
+                this.t('ui.network.notice.causes') + '\n' +
+                this.t('ui.network.notice.check', { host: host }) + '\n' +
+                this.t('ui.network.notice.noPorts') +
                 forzado
         };
       }
@@ -623,23 +631,20 @@ export default {
       if (!st || st === 'ok') return null;
       if (st === 'inconclusive') {
         return {
-          title: 'Escaneo no concluyente',
-          desc: 'El escaneo no terminó (posible firewall que lo ralentiza). ' +
-                'Un resultado de 0 puertos NO garantiza que el host sea seguro. ' +
-                'Prueba el modo Completo o aumenta el timeout.'
+          title: this.t('ui.network.inconclusive.title'),
+          desc: this.t('ui.network.inconclusive.desc')
         };
       }
       return {
-        title: 'El host no respondió al descubrimiento',
-        desc: 'Puede estar protegido por un firewall. El nodo ya usa -Pn; ' +
-              'prueba el modo Completo para un rango de puertos mayor.'
+        title: this.t('ui.network.noDiscovery.title'),
+        desc: this.t('ui.network.noDiscovery.desc')
       };
     },
 
     horaEscaneo() {
       var ts = this.auditData && this.auditData.timestamp;
       if (!ts) return '—';
-      return new Date(ts).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' });
+      return new Date(ts).toLocaleString(this.t('ui.network.dateLocale'), { dateStyle: 'short', timeStyle: 'short' });
     },
 
     etiquetaDuracion() {
@@ -658,14 +663,14 @@ export default {
       if (src === 'nmap') {
         return 'Nmap';
       } else {
-        return 'Nmap, sin escaneo de puertos';
+        return this.t('ui.network.source.noScan');
       }
     },
 
     etiquetaModo() {
-      var MAP = { rapido: 'Rápido', standard: 'Estándar', full: 'Completo', custom: 'Personalizado' };
+      var MAP = { rapido: this.t('ui.network.mode.quick'), standard: this.t('ui.network.mode.standard'), full: this.t('ui.network.mode.full'), custom: this.t('ui.network.mode.custom') };
       var mode = this.auditData && this.auditData.scanMeta && this.auditData.scanMeta.scanMode;
-      return MAP[mode] || mode || 'Estándar';
+      return MAP[mode] || mode || this.t('ui.network.mode.standard');
     },
 
     etiquetaObjetivo() {
@@ -798,10 +803,10 @@ export default {
       var T = this.tok;
       // `color` rellena la barra; `textColor` (tono 700) pinta la cifra con contraste suficiente.
       var defs = [
-        { sev: 'high',   label: 'Alto',  color: T.high,   textColor: T.highText },
-        { sev: 'medium', label: 'Medio', color: T.medium, textColor: T.mediumText },
-        { sev: 'low',    label: 'Bajo',  color: T.low,    textColor: T.lowText },
-        { sev: 'info',   label: 'Info',  color: T.info,   textColor: T.infoText }
+        { sev: 'high',   label: this.t('ui.network.sev.high'),  color: T.high,   textColor: T.highText },
+        { sev: 'medium', label: this.t('ui.network.sev.medium'), color: T.medium, textColor: T.mediumText },
+        { sev: 'low',    label: this.t('ui.network.sev.low'),  color: T.low,    textColor: T.lowText },
+        { sev: 'info',   label: this.t('ui.network.sev.info'),  color: T.info,   textColor: T.infoText }
       ];
       var cols = defs.map(function(d) {
         var matching = ports.filter(function(p) {
@@ -857,6 +862,16 @@ export default {
   },
 
   methods: {
+    // Texto traducido: idioma activo, luego inglés, luego la clave. {param} se sustituye.
+    t(key, params) {
+      var cat = this.LCA_I18N || {};
+      var s = cat[this.lang] && cat[this.lang][key];
+      if (s == null) s = cat.en && cat.en[key];
+      if (s == null) s = key;
+      if (params) s = String(s).replace(/\{(\w+)\}/g, function (m, p) { return params[p] != null ? params[p] : m; });
+      return s;
+    },
+
     colorPunto(col) {
       if (col.count > 0) {
         return col.color;
@@ -941,15 +956,15 @@ export default {
     // Tipo según el prefijo del id; un id desconocido devuelve "" y no se pinta píldora.
     etiquetaTipo(f) {
       var M = {
-        'NET-PORT': 'Exposición',
+        'NET-PORT': this.t('ui.network.type.exposure'),
         'NET-VULN': 'CVE',
-        'NET-SVC':  'Configuración',
+        'NET-SVC':  this.t('ui.network.type.config'),
         'NET-TLS':  'TLS',
-        'NET-CFG':  'Configuración',
-        'NET-SCAN': 'Estado',
-        'NET-DEP':  'Estado',
-        'NET-HOST': 'Estado',
-        'NET-NSE':  'Estado'
+        'NET-CFG':  this.t('ui.network.type.config'),
+        'NET-SCAN': this.t('ui.network.type.status'),
+        'NET-DEP':  this.t('ui.network.type.status'),
+        'NET-HOST': this.t('ui.network.type.status'),
+        'NET-NSE':  this.t('ui.network.type.status')
       };
       return M[String((f && f.id) || '').split('-').slice(0, 2).join('-')] || '';
     },
@@ -996,12 +1011,12 @@ export default {
     // Origen del comando: lo genera LoCoAudit a partir del análisis de la herramienta.
     etiquetaOrigen(source) {
       var M = {
-        trivy: '· a partir del análisis de Trivy',
-        lynis: '· a partir de Lynis',
-        nmap:  '· a partir de la detección de Nmap',
-        native: '· recomendación de LoCoAudit',
+        trivy: this.t('ui.network.origin.trivy'),
+        lynis: this.t('ui.network.origin.lynis'),
+        nmap:  this.t('ui.network.origin.nmap'),
+        native: this.t('ui.network.origin.native'),
       };
-      return M[source] || '· recomendación de LoCoAudit';
+      return M[source] || this.t('ui.network.origin.native');
     },
 
     // ── Descarga de reporte (HTML imprimible + JSON) ──────────────────────────
@@ -1078,7 +1093,8 @@ export default {
         + '.scope-detail{display:block!important}'
         + '[data-lca-acc]{cursor:pointer}.command-btn,.ia-copy-btn{cursor:pointer}'
         + '@media print{[class*="finding-detail"],[class*="finding-body"],[class*="group-body"],[class*="group-findings"]{display:block!important;max-height:none!important;opacity:1!important;overflow:visible!important}}';
-      var toggleJs = "(function(){document.addEventListener('click',function(e){var cb=e.target.closest('.command-btn,.ia-copy-btn');if(cb){var box=cb.parentElement,c=box&&box.querySelector('code');var t='';if(c){t=c.textContent;}try{navigator.clipboard.writeText(t);}catch(_){}var o=cb.textContent;cb.textContent='\\u2713 Copiado';setTimeout(function(){cb.textContent=o;},1500);return;}var h=e.target.closest('[data-lca-acc]');if(!h)return;var b=h.nextElementSibling;if(!b)return;var willOpen=b.getAttribute('data-lca-open')==='0';if(willOpen){b.style.display='';}else{b.style.display='none';}b.classList.toggle('open',willOpen);if(willOpen){b.setAttribute('data-lca-open','1');}else{b.setAttribute('data-lca-open','0');}var cv=h.querySelector('[class*=chevron]');if(cv)cv.classList.toggle('open',willOpen);});})();";
+      var copiedTxt = String(this.t('ui.report.copied')).replace(/[\\'"<]/g, '');
+      var toggleJs = "(function(){document.addEventListener('click',function(e){var cb=e.target.closest('.command-btn,.ia-copy-btn');if(cb){var box=cb.parentElement,c=box&&box.querySelector('code');var t='';if(c){t=c.textContent;}try{navigator.clipboard.writeText(t);}catch(_){}var o=cb.textContent;cb.textContent='\\u2713 " + copiedTxt + "';setTimeout(function(){cb.textContent=o;},1500);return;}var h=e.target.closest('[data-lca-acc]');if(!h)return;var b=h.nextElementSibling;if(!b)return;var willOpen=b.getAttribute('data-lca-open')==='0';if(willOpen){b.style.display='';}else{b.style.display='none';}b.classList.toggle('open',willOpen);if(willOpen){b.setAttribute('data-lca-open','1');}else{b.setAttribute('data-lca-open','0');}var cv=h.querySelector('[class*=chevron]');if(cv)cv.classList.toggle('open',willOpen);});})();";
       var escapar = function (s) {
         var texto;
         if (s == null) {
@@ -1088,11 +1104,11 @@ export default {
         }
         return String(texto).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       };
-      var titleMap = { image: 'Imagen', host: 'Host', network: 'Red' };
+      var titleMap = { image: this.t('ui.report.title.image'), host: this.t('ui.report.title.host'), network: this.t('ui.report.title.network') };
       var hn = (payload.host && payload.host.hostname) || '';
-      return '<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">'
+      return '<!DOCTYPE html><html lang="' + this.lang + '"><head><meta charset="utf-8">'
         + '<meta name="viewport" content="width=device-width,initial-scale=1">'
-        + '<title>LoCoAudit — ' + escapar(titleMap[auditType] || 'Auditoria') + ' — ' + escapar(hn) + '</title>'
+        + '<title>LoCoAudit — ' + escapar(titleMap[auditType] || this.t('ui.report.title.audit')) + ' — ' + escapar(hn) + '</title>'
         // Etiqueta style partida: el editor de Node-RED busca bloques style en todo el texto y tomaría esta cadena por CSS.
         + '<' + 'style>' + css + '\n' + extra + '</style></head><body><div class="lca-export">'
         + clone.innerHTML + '</div><script>' + toggleJs + '<\/script></body></html>';
@@ -1110,7 +1126,8 @@ export default {
       var findings = a.findings || [];
       var meta = a.scanMeta || {};
       var sevOrder = { critical: 0, high: 1, medium: 2, low: 3, info: 4 };
-      var sevLabelMap = { critical: 'Crítico', high: 'Alto', medium: 'Medio', low: 'Bajo', info: 'Info' };
+      var t = this.t.bind(this);
+      var sevLabelMap = { critical: t('ui.network.sev.critical'), high: t('ui.network.sev.high'), medium: t('ui.network.sev.medium'), low: t('ui.network.sev.low'), info: t('ui.network.sev.info') };
       var sevColor = { critical: '#B91C1C', high: '#C2410C', medium: '#A16207', low: '#15803D', info: '#0369A1' };
 
       var rangoDe = function(f) {
@@ -1153,21 +1170,21 @@ export default {
       } else {
         dur = '—';
       }
-      var titleMap = { image: 'Imagen', host: 'Host', network: 'Red' };
-      var auditTitle = titleMap[a.auditType] || 'Auditoría';
+      var titleMap = { image: t('ui.network.simple.image'), host: t('ui.network.simple.host'), network: t('ui.network.simple.network') };
+      var auditTitle = titleMap[a.auditType] || t('ui.network.simple.audit');
 
       // Si el objetivo no respondió, el informe no puede leerse como "sin hallazgos = seguro".
       var notAudited = meta.targetState === 'unreachable';
       var notice;
       if (notAudited) {
-        notice = '<div class="notice"><b>Auditoría no realizada.</b> No se pudo contactar con ' +
-            escapar(meta.target || meta.customTarget || 'el objetivo') +
-            ', por lo que no se escaneó ningún puerto. La ausencia de hallazgos NO indica que el equipo esté protegido.</div>';
+        notice = '<div class="notice"><b>' + t('ui.network.simple.notAudited') + '</b> ' + t('ui.network.simple.couldNotReach') + ' ' +
+            escapar(meta.target || meta.customTarget || t('ui.network.theTarget')) +
+            t('ui.network.simple.noPortsScanned') + '</div>';
       } else {
         notice = '';
       }
 
-      return '<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">' +
+      return '<!DOCTYPE html><html lang="' + this.lang + '"><head><meta charset="utf-8">' +
         '<title>LoCoAudit — ' + escapar(auditTitle) + ' — ' + escapar(host.hostname || '') + '</title>' +
         '<' + 'style>' +
         'body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;color:#1e1b2e;margin:32px;background:#fff}' +
@@ -1183,15 +1200,15 @@ export default {
         '.notice{border:1px solid #cbd5e1;border-left:4px solid #64748b;background:#f8fafc;' +
         'color:#334155;padding:10px 12px;border-radius:6px;margin:0 0 16px;font-size:13px}' +
         '</style></head><body>' +
-        '<h1>LoCoAudit · Auditoría de ' + escapar(auditTitle) + '</h1>' +
+        '<h1>' + escapar(t('ui.network.simple.heading', { type: auditTitle })) + '</h1>' +
         '<p class="sub">' + escapar(host.hostname || '') + ' · ' + escapar(host.platform || '') + '</p>' +
         notice +
-        '<div class="meta">Fecha: <b>' + escapar(this.horaEscaneo || new Date().toLocaleString()) + '</b> · ' +
-        'Duración: <b>' + escapar(dur) + '</b> · Hallazgos: <b>' + findings.length + '</b></div>' +
+        '<div class="meta">' + t('ui.network.simple.date') + ': <b>' + escapar(this.horaEscaneo || new Date().toLocaleString()) + '</b> · ' +
+        t('ui.network.simple.duration') + ': <b>' + escapar(dur) + '</b> · ' + t('ui.network.simple.findings') + ': <b>' + findings.length + '</b></div>' +
         '<div class="chips">' + sumChips + '</div>' +
-        '<table><thead><tr><th>Severidad</th><th>ID</th><th>Origen</th><th>Título</th><th>Evidencia</th><th>Recomendación</th></tr></thead>' +
-        '<tbody>' + (rows || '<tr><td colspan="6">Sin hallazgos.</td></tr>') + '</tbody></table>' +
-        '<footer>Generado por LoCoAudit · ' + escapar(new Date().toISOString()) + '</footer>' +
+        '<table><thead><tr><th>' + t('ui.network.table.severity') + '</th><th>ID</th><th>' + t('ui.network.simple.origin') + '</th><th>' + t('ui.network.simple.titleCol') + '</th><th>' + t('ui.network.detail.evidence') + '</th><th>' + t('ui.network.simple.recommendation') + '</th></tr></thead>' +
+        '<tbody>' + (rows || '<tr><td colspan="6">' + t('ui.network.simple.none') + '</td></tr>') + '</tbody></table>' +
+        '<footer>' + escapar(t('ui.network.simple.footer', { date: new Date().toISOString() })) + '</footer>' +
         '</body></html>';
     },
 
@@ -1274,13 +1291,13 @@ export default {
     },
 
     etiquetaSeveridad(sev) {
-      var MAP = { high: 'Alto', medium: 'Medio', low: 'Bajo', info: 'Info', critical: 'Crítico' };
+      var MAP = { high: this.t('ui.network.sev.high'), medium: this.t('ui.network.sev.medium'), low: this.t('ui.network.sev.low'), info: this.t('ui.network.sev.info'), critical: this.t('ui.network.sev.critical') };
       return MAP[(sev || '').toLowerCase()] || (sev || '').toUpperCase();
     },
 
     formatearFecha(iso) {
       if (!iso) return '—';
-      return new Date(iso).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' });
+      return new Date(iso).toLocaleString(this.t('ui.network.dateLocale'), { dateStyle: 'short', timeStyle: 'short' });
     },
 
     async copiarComando(text) {
@@ -1360,7 +1377,7 @@ export default {
         if (!(prev && prev.length)) {
           self.chatModel = Object.assign({}, self.chatModel, { [findingKey]: model });
           self.enviarChat(findingKey, finding,
-            'Explícame este hallazgo de forma sencilla: qué significa, por qué importa y cómo lo soluciono.');
+            self.t('ui.network.chat.preset'));
         }
       });
     },
@@ -1406,10 +1423,10 @@ export default {
         if (data && data.ok) {
           reply = { role: 'assistant', content: data.content };
         } else {
-          reply = { role: 'assistant', content: (data && data.error) || 'Error desconocido del asistente.', error: true };
+          reply = { role: 'assistant', content: (data && data.error) || this.t('ui.network.chat.unknownError'), error: true };
         }
       } catch (e) {
-        reply = { role: 'assistant', content: 'No se pudo contactar con el asistente: ' + (e.message || e), error: true };
+        reply = { role: 'assistant', content: this.t('ui.network.chat.contactError', { error: e.message || e }), error: true };
       }
 
       // Llegó un escaneo nuevo mientras esperábamos: la respuesta ya no aplica.

@@ -9,6 +9,8 @@ const path = require("path");
 const { execSync, execFileSync } = require("child_process");
 const { ejecutarAFichero, ejecutar, existeComando } = require("../../../lib/executor");
 const { clasificarCarpeta } = require("./local-fs");
+const { t } = require("../../../lib/i18n");
+const { escanearReglasExtra } = require("./secret-rules");
 
 const TIMEOUT_MS = 120000;
 // Por hijo: así una carpeta que no responde se lleva su tiempo, no el del escaneo entero.
@@ -144,9 +146,7 @@ async function ejecutarTrivy(buildCmd, timeoutMs) {
     return {
       skipped: true,
       kind: "output-too-large",
-      reason:
-        "La salida de Trivy no cupo en el búfer de captura y el proceso se cortó a mitad. " +
-        `El resultado parcial se descarta: no se usa como si fuera un escaneo completo. ${parsed.reason}`,
+      reason: t("host.trivyFs.outputTooLarge", { detail: parsed.reason }),
     };
   }
 
@@ -160,7 +160,7 @@ async function ejecutarTrivy(buildCmd, timeoutMs) {
   // Una carpeta que no responde tiene mensaje propio: la acción es acotar la carpeta, no reinstalar.
   const detail = parsed.reason || "unknown error";
   if (WALK_ERROR_RE.test(detail)) return errorAlRecorrer(detail);
-  return { skipped: true, kind: parsed.kind || "error", reason: `Trivy terminó con error: ${detail}` };
+  return { skipped: true, kind: parsed.kind || "error", reason: t("host.trivyFs.failed", { detail }) };
 }
 
 /** Carpeta que no responde: mensaje propio, porque la acción del usuario es distinta. */
@@ -174,7 +174,7 @@ function errorAlRecorrer(stderr) {
     carpeta = m[1];
   } else {
     ruta = null;
-    carpeta = "una carpeta del ámbito";
+    carpeta = t("host.trivyFs.folderFallback");
   }
   // Una ruta que no existe no es una unidad colgada: el consejo sería el equivocado.
   if (/no such file or directory/i.test(stderr)) {
@@ -183,8 +183,7 @@ function errorAlRecorrer(stderr) {
       kind: "error",
       walkError: true,
       path: ruta,
-      reason: `Trivy no pudo recorrer ${carpeta}: la carpeta no existe ` +
-              `o desapareció durante el análisis. Detalle: ${stderr}`,
+      reason: t("host.trivyFs.walkMissing", { folder: carpeta, detail: stderr }),
     };
   }
   return {
@@ -192,11 +191,7 @@ function errorAlRecorrer(stderr) {
     kind: "error",
     walkError: true,
     path: ruta,
-    reason:
-      `Trivy no pudo recorrer ${carpeta}: la carpeta no responde ` +
-      "(unidad de red o almacenamiento en la nube montado) o no hay permisos. El escaneo se " +
-      "aborta por completo y --skip-dirs no lo evita. Indica una carpeta concreta en el campo " +
-      `"Carpeta a auditar" del nodo, o desmonta esa unidad. Detalle: ${stderr}`,
+    reason: t("host.trivyFs.walkUnresponsive", { folder: carpeta, detail: stderr }),
   };
 }
 
@@ -204,7 +199,7 @@ function errorAlRecorrer(stderr) {
 async function ejecutarTrivyFs(opts = {}) {
   const available = await existeComando("trivy");
   if (!available) {
-    return { skipped: true, kind: "not-installed", reason: "Trivy no está instalado en este equipo" };
+    return { skipped: true, kind: "not-installed", reason: t("host.trivyFs.notInstalled") };
   }
 
   const { target, resolvedFrom, home } = resolverObjetivo(opts.target);
@@ -212,8 +207,7 @@ async function ejecutarTrivyFs(opts = {}) {
     return {
       skipped: true,
       kind: "error",
-      reason: `La carpeta indicada en "Carpeta a auditar" no existe: ${target}. ` +
-              "Revisa la ruta en las opciones del nodo; recuerda que ~ es tu carpeta personal.",
+      reason: t("host.trivyFs.targetMissing", { target }),
     };
   }
   let skipDirs;
@@ -237,7 +231,19 @@ async function ejecutarTrivyFs(opts = {}) {
 /** Secretos y configuraciones inseguras en el mismo ámbito que ejecutarTrivyFs. Pasada aparte: si se corta,
  *  la de vulnerabilidades no pierde su resultado. */
 async function ejecutarTrivySecretos(opts = {}) {
-  return ejecutarTrivyFs({ skipDirs: SECRET_SKIP_DIRS, ...opts, scanners: "secret,misconfig" });
+  const res = await ejecutarTrivyFs({ skipDirs: SECRET_SKIP_DIRS, ...opts, scanners: "secret,misconfig" });
+  if (res.skipped || opts.extraRules === false) return res;
+
+  // Reglas propias para lo que Trivy no detecta (tokens de npm, claves de Google, auth de Docker…).
+  const { target } = resolverObjetivo(opts.target);
+  const skip = Array.isArray(opts.skipDirs) && opts.skipDirs.length ? opts.skipDirs : SECRET_SKIP_DIRS;
+  const extra = escanearReglasExtra(target, skip);
+  res.Results = (res.Results || []).concat(extra.Results);
+  res.scan = Object.assign(res.scan || {}, { extraRules: { filesScanned: extra.filesScanned, truncated: extra.truncated } });
+  if (extra.truncated && res.scan.children) {
+    res.scan.children.skipped.push({ name: "extra-rules", kind: "error", reason: t("host.trivyFs.extraRulesTruncated", { n: extra.filesScanned }) });
+  }
+  return res;
 }
 
 /** Orden de Trivy como array, sin shell; "--" evita que una carpeta que empiece por "-" se lea como opción.
@@ -352,7 +358,7 @@ async function escanearPorCarpetas(home, skipDirs, resolvedFrom, scanners = "vul
   try {
     entries = fs.readdirSync(home, { withFileTypes: true });
   } catch (err) {
-    return { skipped: true, kind: "error", reason: `no se pudo leer el home ${home}: ${err.message}` };
+    return { skipped: true, kind: "error", reason: t("host.trivyFs.homeUnreadable", { home, error: err.message }) };
   }
 
   const merged = { SchemaVersion: 2, ArtifactName: home, ArtifactType: "filesystem", Results: [] };
@@ -366,7 +372,7 @@ async function escanearPorCarpetas(home, skipDirs, resolvedFrom, scanners = "vul
 
     // Mismo criterio que --skip-dirs, sin llegar a entrar en el hijo.
     if (absSkip.includes(child)) {
-      skippedChildren.push({ name: entry.name, kind: "excluded", reason: "en la lista de exclusiones" });
+      skippedChildren.push({ name: entry.name, kind: "excluded", reason: t("host.trivyFs.excluded") });
       continue;
     }
 
@@ -393,6 +399,19 @@ async function escanearPorCarpetas(home, skipDirs, resolvedFrom, scanners = "vul
     concurrencia = SECRET_CONCURRENCY;
   }
   const porHijo = await escanearEnParalelo(pendientes, skipArgs, scanners, timeout, concurrencia);
+
+  // Secretos: en el primer arranque, varios Trivy a la vez descomprimen a la vez el paquete de comprobaciones de
+  // configuración y alguno falla con "init Rego scanner: load checks". Un fallo que no es de tiempo se reintenta
+  // una vez, de uno en uno: con el paquete ya descomprimido no hay carrera.
+  if (!isVuln) {
+    for (const p of pendientes) {
+      const hit = porHijo.get(p.name);
+      if (!hit.res.skipped || hit.res.kind !== "error") continue;
+      const t0 = Date.now();
+      const res = await ejecutarTrivy((file) => argumentosTrivyFs(file, p.child, skipArgs, scanners), timeout);
+      porHijo.set(p.name, { child: p.child, res, ms: Date.now() - t0 });
+    }
+  }
 
   // Secretos: una carpeta que agota el tiempo se reintenta por subcarpetas; sus ficheros sueltos van más abajo.
   if (!isVuln) {
@@ -454,7 +473,7 @@ async function escanearPorCarpetas(home, skipDirs, resolvedFrom, scanners = "vul
         skippedChildren.push({
           name: c.prefijo,
           kind: "error",
-          reason: `hay ${r.sobran} ficheros sueltos más del máximo que se revisa por carpeta (${MAX_SUELTOS})`,
+          reason: t("host.trivyFs.looseFiles", { n: r.sobran, max: MAX_SUELTOS }),
         });
       }
     }
@@ -477,9 +496,7 @@ async function escanearPorCarpetas(home, skipDirs, resolvedFrom, scanners = "vul
     return {
       skipped: true,
       kind: "error",
-      reason:
-        `Trivy falló en todas las carpetas del home (${fallidas.length}). ` +
-        `Primer error, en ${fallidas[0].name}: ${fallidas[0].reason}`,
+      reason: t("host.trivyFs.allFailed", { n: fallidas.length, name: fallidas[0].name, reason: fallidas[0].reason }),
     };
   }
 

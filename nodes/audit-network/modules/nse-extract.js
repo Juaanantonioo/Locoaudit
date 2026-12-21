@@ -5,9 +5,9 @@
 
 const { severidadCvss, severidadMaxima } = require("../../../lib/severity-map");
 const { buscarScript, tablasPorClave, valorElemento, listaElementos } = require("./nmap-xml");
-const {
-  TLS_GRADE_SEVERITY, severidadAlgoritmoSsh, tieneVersion, OFFERED_NOT_NEGOTIATED,
-} = require("./nse-catalog");
+const nseCatalog = require("./nse-catalog");
+const { TLS_GRADE_SEVERITY, severidadAlgoritmoSsh, tieneVersion } = nseCatalog;
+const { t } = require("../../../lib/i18n");
 
 // CVE de vulners por CPE. El grupo toma la severidad del peor CVE, no la media.
 // Los exploits no generan hallazgo propio, pero se cuentan porque cambian la urgencia.
@@ -110,9 +110,9 @@ function extraerTls(scripts) {
       sigAlgo: valorElemento(cert, "sig_algo") || null,
       notAfter: caducidad,
       issuer: (() => {
-        const t = tablasPorClave(cert, "issuer")[0];
-        if (t) {
-          return valorElemento(t, "commonName") || null;
+        const emisor = tablasPorClave(cert, "issuer")[0];
+        if (emisor) {
+          return valorElemento(emisor, "commonName") || null;
         } else {
           return null;
         }
@@ -131,11 +131,12 @@ function extraerTls(scripts) {
 }
 
 // Grupos de ssh2-enum-algos que se evalúan; compression no.
+// El segundo elemento es la clave del catálogo; la etiqueta se resuelve al usarla.
 const SSH_GRUPOS = [
-  ["kex_algorithms",              "intercambio de claves"],
-  ["server_host_key_algorithms",  "clave de servidor"],
-  ["encryption_algorithms",       "cifrado"],
-  ["mac_algorithms",              "integridad (MAC)"],
+  ["kex_algorithms",              "network.ssh.group.kex"],
+  ["server_host_key_algorithms",  "network.ssh.group.hostKey"],
+  ["encryption_algorithms",       "network.ssh.group.cipher"],
+  ["mac_algorithms",              "network.ssh.group.mac"],
 ];
 
 // Algoritmos SSH ofrecidos; sin débiles queda en 'info' como inventario.
@@ -147,7 +148,8 @@ function extraerSsh(scripts) {
   const grupos  = [];
   let total = 0;
 
-  for (const [clave, etiqueta] of SSH_GRUPOS) {
+  for (const [clave, claveEtiqueta] of SSH_GRUPOS) {
+    const etiqueta = t(claveEtiqueta);
     const tabla = tablasPorClave(node, clave)[0];
     if (!tabla) continue;
     const algos = listaElementos(tabla);
@@ -196,7 +198,7 @@ function resumirPuerto(p, opts = {}) {
     tls: extraerTls(scripts),
     ssh: extraerSsh(scripts),
     states: opts.states || null,
-    offeredText: OFFERED_NOT_NEGOTIATED,
+    offeredText: nseCatalog.OFFERED_NOT_NEGOTIATED,
   };
 }
 

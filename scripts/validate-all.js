@@ -64,7 +64,8 @@ function bloqueTests() {
   const tests = fs.readdirSync(dir).filter((f) => f.endsWith(".js")).sort();
   const malos = [];
   for (const t of tests) {
-    try { sh(process.execPath, [path.join("test", "manual", t)]); }
+    // Las aserciones comprueban el texto en castellano: se fija el idioma como hace test/run-all.js.
+    try { sh(process.execPath, [path.join("test", "manual", t)], { env: Object.assign({}, process.env, { LCAUDIT_LANG: "es" }) }); }
     catch (_) { malos.push(t); }
   }
   reg("", `suite completa (${tests.length} tests)`, malos.length === 0, malos.length ? "fallan: " + malos.join(", ") : "");

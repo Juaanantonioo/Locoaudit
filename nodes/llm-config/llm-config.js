@@ -10,6 +10,7 @@ const {
   promptDeSistema,
   promptDeSeguimiento,
 } = require("../../lib/llm-client");
+const { t } = require("../../lib/i18n");
 
 /** Timeout de una consulta al modelo, por debajo de los 300 s de headersTimeout del fetch de Node. */
 const CHAT_TIMEOUT_MS = 270000;
@@ -74,17 +75,17 @@ async function validarModelo(node) {
   node.modelCheck = result;
 
   if (result.ok) {
-    node.log(`[llm-config] Modelo "${node.model}" disponible en ${node.ollamaUrl}.`);
+    node.log(t("llm.log.modelAvailable", { model: node.model, url: node.ollamaUrl }));
     await consultarRazona(node);
     return;
   }
 
   if (result.kind === "unreachable") {
-    node.error(`[llm-config] Ollama no está accesible: ${result.error}`);
+    node.error(t("llm.log.unreachable", { error: result.error }));
   } else if (result.kind === "missing") {
-    node.error(`[llm-config] Modelo no instalado: ${result.error}`);
+    node.error(t("llm.log.missing", { error: result.error }));
   } else {
-    node.error(`[llm-config] No se pudo validar el modelo: ${result.error}`);
+    node.error(t("llm.log.cannotValidate", { error: result.error }));
   }
 }
 
@@ -159,7 +160,7 @@ function registrarChat(RED) {
       const context = { auditType: body.auditType, platform: body.platform };
 
       if (!question || typeof question !== "string") {
-        res.status(400).json({ ok: false, error: "Falta la pregunta (campo 'question')." });
+        res.status(400).json({ ok: false, error: t("llm.err.noQuestion") });
         return;
       }
       const historyChars = history.reduce(
@@ -175,7 +176,7 @@ function registrarChat(RED) {
       if (question.length > MAX_QUESTION_CHARS || history.length > MAX_HISTORY || historyChars > MAX_HISTORY_CHARS) {
         res.status(413).json({
           ok: false,
-          error: "La conversación es demasiado larga para el asistente. Cierra el chat y empieza uno nuevo.",
+          error: t("llm.err.tooLong"),
         });
         return;
       }
@@ -184,9 +185,7 @@ function registrarChat(RED) {
       if (!cfg) {
         res.status(503).json({
           ok: false,
-          error:
-            "No hay ningún nodo de configuración 'llm-config' desplegado. " +
-            "Añade y configura un nodo llm-config en tu flujo para activar el chat.",
+          error: t("llm.err.noConfig"),
         });
         return;
       }
@@ -218,9 +217,10 @@ function registrarChat(RED) {
         turno = "seguimiento";
       }
       cfg.log(
-        `[locoaudit/chat] turno=${turno} ` +
-          `history=${history.length} auditType=${context.auditType || "(derivado)"} ` +
-          `platform=${context.platform || "?"} · system(1ª línea)="${systemPrompt.split("\n")[0]}"`
+        t("llm.log.turn", {
+          turno, history: history.length, auditType: context.auditType || t("llm.log.derived"),
+          platform: context.platform || "?", system: systemPrompt.split("\n")[0],
+        })
       );
 
       const razona = await consultarRazona(cfg);
@@ -237,21 +237,21 @@ function registrarChat(RED) {
       const segundos = Math.round((Date.now() - inicio) / 100) / 10;
 
       if (result.ok) {
-        const t = result.tiempos || {};
+        const tm = result.tiempos || {};
         cfg.log(
-          `[locoaudit/chat] turno=${turno} total=${segundos}s carga=${valorLog(t.carga_s, "s")} ` +
-            `prompt=${valorLog(t.prompt_tok, " tok")}/${valorLog(t.prompt_s, "s")} ` +
-            `gen=${valorLog(t.gen_tok, " tok")}/${valorLog(t.gen_s, "s")} razona=${razona}`
+          `[locoaudit/chat] turno=${turno} total=${segundos}s carga=${valorLog(tm.carga_s, "s")} ` +
+            `prompt=${valorLog(tm.prompt_tok, " tok")}/${valorLog(tm.prompt_s, "s")} ` +
+            `gen=${valorLog(tm.gen_tok, " tok")}/${valorLog(tm.gen_s, "s")} razona=${razona}`
         );
       } else {
-        cfg.warn(`[locoaudit/chat] turno=${turno} falló tras ${segundos}s: ${result.error}`);
+        cfg.warn(t("llm.log.failed", { turno, secs: segundos, error: result.error }));
       }
 
       res.json(result);
     } catch (err) {
       res.status(500).json({
         ok: false,
-        error: "Error interno al procesar la consulta: " + ((err && err.message) || String(err)),
+        error: t("llm.err.internal", { detail: (err && err.message) || String(err) }),
       });
     }
   });

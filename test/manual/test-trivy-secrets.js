@@ -202,6 +202,23 @@ const sinMascara = desdeSecretosYConfig({
 ok(sinMascara.length === 1 && !JSON.stringify(sinMascara).includes("ghp_1234"),
    "un Match sin enmascarar no llega a la evidencia");
 
+// Regresión: Trivy puede enmascarar solo el prefijo y dejar a la vista el resto del valor (token de Slack).
+const mascaraParcial = desdeSecretosYConfig({
+  Results: [{ Target: "notas.txt", __root: "/home/ana", Secrets: [{
+    RuleID: "slack-access-token", Severity: "HIGH", Title: "Slack token", StartLine: 1,
+    Match: "slack bot: ***************-3991764397644-Exv6xhMPB0iiLJNCCJwNhtlJ",
+  }] }],
+  scan: { mode: "fs-by-children", target: "/home/ana" },
+}, { context: "host" });
+const txtParcial = JSON.stringify(mascaraParcial);
+ok(mascaraParcial.length === 1 && !txtParcial.includes("3991764397644") && !txtParcial.includes("Exv6x") && !txtParcial.includes("NhtlJ"),
+   "una máscara parcial de Trivy no deja a la vista el resto del valor");
+ok(/AWS_SECRET_ACCESS_KEY=\*+/.test(JSON.stringify(desdeSecretosYConfig({
+  Results: [{ Target: "e.env", __root: "/home/ana", Secrets: [{ RuleID: "aws-secret-access-key", Severity: "CRITICAL", Title: "AWS", StartLine: 3,
+    Match: "AWS_SECRET_ACCESS_KEY=****************************************" }] }],
+  scan: { mode: "fs-by-children", target: "/home/ana" } }, { context: "host" }))),
+   "el nombre de la variable se conserva junto a los asteriscos");
+
 const controlDesconocido = desdeSecretosYConfig({
   Results: [{ Target: "demo:1", __image: "demo:1", Misconfigurations: [{
     ID: "DS-9999", Severity: "MEDIUM", Title: "Some new check", Status: "FAIL",
@@ -305,8 +322,9 @@ console.log("\n── 5 · Las órdenes llevan los escáneres pedidos ───�
   const { ejecutarTrivyFs, ejecutarTrivySecretos } = require("../../nodes/audit-host/modules/trivy-fs");
   const { ejecutarTrivyImagen } = require("../../nodes/audit-image/modules/cve-checker");
 
-  await ejecutarTrivyFs({ target: "/tmp" });
-  await ejecutarTrivySecretos({ target: "/tmp" });
+  const CARPETA = require("os").tmpdir();   // una carpeta que exista en cualquier sistema
+  await ejecutarTrivyFs({ target: CARPETA });
+  await ejecutarTrivySecretos({ target: CARPETA });
   await ejecutarTrivyImagen([{ id: "demo:1", repository: "", tag: "" }]);
 
   const fsVuln = ordenes.find((o) => Array.isArray(o) && o.includes("vuln"));
@@ -316,7 +334,7 @@ console.log("\n── 5 · Las órdenes llevan los escáneres pedidos ───�
   ok(fsVuln && !fsVuln.includes("memory"), "la pasada de vulnerabilidades sigue igual", JSON.stringify(fsVuln));
   ok(fsSec && fsSec.includes("--cache-backend") && fsSec.includes("memory"),
      "la de secretos usa caché en memoria y no compite por la de disco", JSON.stringify(fsSec));
-  ok(fsSec && fsSec[fsSec.length - 2] === "--" && fsSec[fsSec.length - 1] === "/tmp",
+  ok(fsSec && fsSec[fsSec.length - 2] === "--" && fsSec[fsSec.length - 1] === CARPETA,
      "y conserva el -- antes de la carpeta", JSON.stringify(fsSec));
   ok(imagen && /--scanners vuln,secret/.test(imagen) && /--image-config-scanners misconfig,secret/.test(imagen),
      "trivy image busca vulnerabilidades, secretos y configuración de la imagen", imagen);
@@ -331,7 +349,7 @@ console.log("\n── 5 · Las órdenes llevan los escáneres pedidos ───�
   require.cache[EXEC_PATH].exports.ejecutarAFichero = async (build) => {
     const args = build("/tmp/salida.json");
     const target = args[args.length - 1];
-    vistos.push(path.relative(tmpHome, target));
+    vistos.push(path.relative(tmpHome, target).split(path.sep).join("/"));
     if (/Desktop$|enorme$/.test(target)) return { skipped: true, kind: "timeout", reason: "límite superado" };
     return { Results: [{ Target: ".env", Secrets: [] }] };
   };

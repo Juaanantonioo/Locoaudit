@@ -5,6 +5,7 @@
 
 const { ejecutar, existeComando } = require("../../../lib/executor");
 const { interfazParaObjetivo, errorFatalNmap } = require("./nmap-wrapper");
+const { t } = require("../../../lib/i18n");
 
 // Techo del executor; el --host-timeout de nmap corta antes, a los 8 s.
 const DISCOVERY_TIMEOUT_MS = 15000;
@@ -73,26 +74,21 @@ function describir(target, reachable, reason, durationMs, error) {
     } else {
       cierre = ".";
     }
-    return `${target} respondió al descubrimiento de red en ${secs} s` +
+    return t("network.disc.responded", { target, secs }) +
            cierre;
   }
   if (reachable === false) {
     // Sin ruta el problema es de este equipo, no de que el otro no conteste.
     if (reason === "host-unreach" || reason === "net-unreach") {
-      return `El sistema informó de que no hay ruta hasta ${target} ` +
-             `(${reason}, ${secs} s): no es que el equipo no conteste, es que ` +
-             "este equipo no sabe por dónde llegar hasta él.";
+      return t("network.disc.noRoute", { target, reason, secs });
     }
-    return `${target} no respondió al descubrimiento de red (nmap -sn, ${secs} s).`;
+    return t("network.disc.noReply", { target, secs });
   }
   if (error) {
     // Fallo de la herramienta y no del objetivo: el equipo puede estar perfectamente encendido.
-    return `No se ha podido comprobar si ${target} está accesible (${secs} s): ` +
-           `nmap terminó con error (${error}). No es un dato sobre el equipo, ` +
-           "es que la comprobación no se pudo hacer.";
+    return t("network.disc.toolError", { target, secs, error });
   }
-  return `No se pudo determinar si ${target} está accesible (${secs} s): ` +
-         "el descubrimiento no dio un resultado interpretable.";
+  return t("network.disc.undetermined", { target, secs });
 }
 
 // Con objetivo local no ejecuta nada: siempre es accesible.
@@ -106,7 +102,7 @@ async function comprobarAlcance(options = {}) {
       reachable:  true,
       method:     "local",
       reason:     "localhost",
-      detail:     "El objetivo es este mismo equipo: no hace falta descubrimiento de red.",
+      detail:     t("network.disc.local"),
       durationMs: 0,
       cmd:        null,
     };
@@ -118,7 +114,7 @@ async function comprobarAlcance(options = {}) {
       reachable:  null,
       method:     "error",
       reason:     null,
-      detail:     "Nmap no está instalado: no se ha podido comprobar si el equipo está accesible.",
+      detail:     t("network.disc.noNmap"),
       durationMs: Date.now() - started,
       cmd:        null,
     };
@@ -139,13 +135,10 @@ async function comprobarAlcance(options = {}) {
       let detalle;
       if (timedOut) {
         motivo = "timeout";
-        detalle = `El descubrimiento de ${target} no terminó en el límite de ${Math.round(timeout / 1000)} s ` +
-            "y se interrumpió. No se puede afirmar si el equipo está accesible.";
+        detalle = t("network.disc.timeout", { target, secs: Math.round(timeout / 1000) });
       } else {
         motivo = null;
-        detalle = `El descubrimiento de ${target} falló: ` +
-            `${(err.stderr || err.message || "sin detalle del sistema").trim()}. ` +
-            "No se puede afirmar si el equipo está accesible.";
+        detalle = t("network.disc.failed", { target, detail: (err.stderr || err.message || t("network.disc.noDetail")).trim() });
       }
       return {
         reachable:  null,
@@ -171,9 +164,7 @@ async function comprobarAlcance(options = {}) {
         method:      "nmap-sn",
         reason:      "echo-reply",
         error:       null,
-        detail:      `${target} no respondió a las sondas de Nmap, pero sí al ping del sistema ` +
-                     `(${secs} s en total). Sin privilegios de administrador Nmap no puede usar ICMP ` +
-                     "y solo prueba los puertos TCP 22, 80, 443 y 8080, que este equipo no atiende.",
+        detail:      t("network.disc.pingConfirmed", { target, secs }),
         durationMs,
         cmd,
         confirmedBy: "ping",
@@ -183,7 +174,7 @@ async function comprobarAlcance(options = {}) {
     const durationMs = Date.now() - started;
     let sufijo;
     if (ping.ran) {
-      sufijo = " Tampoco respondió al ping del sistema.";
+      sufijo = t("network.disc.pingNoReply");
     } else {
       sufijo = "";
     }

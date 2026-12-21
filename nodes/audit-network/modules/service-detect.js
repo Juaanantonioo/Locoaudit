@@ -3,6 +3,7 @@
 // Qué proceso tiene abierto cada puerto (lsof, netstat, tasklist). Si falla, el puerto sale sin enriquecer.
 
 const { ejecutar, existeComando } = require("../../../lib/executor");
+const { t } = require("../../../lib/i18n");
 
 const ENRICH_TIMEOUT_MS = 5000;
 
@@ -173,11 +174,11 @@ async function detectarFirewall(platform) {
       // firewalld avisa de "not running" por stderr.
       const active = leer(`${err.stdout || ""}\n${err.stderr || ""}`, true);
       if (active !== null) return { name, active };
-      return { name, active: null, error: String((err.stderr || err.message || "sin detalle")).trim().slice(0, 200) };
+      return { name, active: null, error: String((err.stderr || err.message || t("network.fw.noDetail"))).trim().slice(0, 200) };
     }
     const active = leer(String(out), false);
     if (active === null) {
-      return { name, active: null, error: "respuesta no reconocida" };
+      return { name, active: null, error: t("network.fw.unrecognized") };
     } else {
       return { name, active };
     }

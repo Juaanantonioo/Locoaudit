@@ -3,6 +3,7 @@
 // Las órdenes de parada salen de process-fix para no duplicarlas.
 const { desactivarSystemd, solucionProceso, unidadDe } = require("../../../lib/process-fix");
 const os = require("os");
+const { t } = require("../../../lib/i18n");
 
 // "80,443,8000-8080" a números ordenados; null si viene vacía.
 function leerPuertos(input) {
@@ -49,7 +50,7 @@ function validarPuertos(input) {
     valor = input;
   }
   const raw = String(valor).trim();
-  if (!raw) return { ok: false, empty: true, reason: "No se ha indicado ningún puerto." };
+  if (!raw) return { ok: false, empty: true, reason: t("network.val.ports.none") };
 
   const items = raw.split(",").map((x) => x.trim());
   const ranges = [];
@@ -58,8 +59,7 @@ function validarPuertos(input) {
     if (!m) {
       return {
         ok: false, empty: false,
-        reason: `«${item.slice(0, 30)}» no es un puerto ni un rango válido. Se admiten puertos ` +
-                "sueltos y rangos separados por comas, por ejemplo 22,80,443,8000-8080.",
+        reason: t("network.val.ports.badItem", { item: item.slice(0, 30) }),
       };
     }
     const a = Number(m[1]);
@@ -70,10 +70,10 @@ function validarPuertos(input) {
       b = a;
     }
     if (a > 65535 || b > 65535) {
-      return { ok: false, empty: false, reason: `«${item}»: los puertos van del 1 al 65535.` };
+      return { ok: false, empty: false, reason: t("network.val.ports.range", { item }) };
     }
     if (a > b) {
-      return { ok: false, empty: false, reason: `«${item}»: el inicio del rango es mayor que el final.` };
+      return { ok: false, empty: false, reason: t("network.val.ports.order", { item }) };
     }
     ranges.push([a, b]);
   }
@@ -126,36 +126,35 @@ function validarObjetivo(input, interfaces = os.networkInterfaces()) {
   }
   const raw = String(valor).trim();
   if (!raw) {
-    return { ok: false, reason: "No se ha indicado ninguna dirección IP." };
+    return { ok: false, reason: t("network.val.ip.none") };
   }
 
   const m = raw.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
   if (!m) {
     return {
       ok: false,
-      reason: "No es una dirección IPv4 de un solo equipo. Se admite una dirección con el formato " +
-              "192.168.1.10, sin rangos (/24, 1-20), listas, nombres de equipo ni otros caracteres.",
+      reason: t("network.val.ip.format"),
     };
   }
 
   const octets = m.slice(1);
   if (octets.some((o) => o.length > 1 && o.startsWith("0"))) {
-    return { ok: false, reason: "Los números de la dirección no pueden llevar ceros a la izquierda." };
+    return { ok: false, reason: t("network.val.ip.zeros") };
   }
   const n = octets.map(Number);
   if (n.some((o) => o > 255)) {
-    return { ok: false, reason: "Cada número de la dirección tiene que estar entre 0 y 255." };
+    return { ok: false, reason: t("network.val.ip.octet") };
   }
 
   const ip = n.join(".");
   if (n[0] === 0) {
-    return { ok: false, reason: `${ip} no es la dirección de un equipo (rango 0.0.0.0/8, reservado).` };
+    return { ok: false, reason: t("network.val.ip.zeroNet", { ip }) };
   }
   if (n[0] >= 224 && n[0] <= 239) {
-    return { ok: false, reason: `${ip} es una dirección de multidifusión, no la de un equipo.` };
+    return { ok: false, reason: t("network.val.ip.multicast", { ip }) };
   }
   if (n[0] >= 240) {
-    return { ok: false, reason: `${ip} es una dirección reservada o de difusión, no la de un equipo.` };
+    return { ok: false, reason: t("network.val.ip.reserved", { ip }) };
   }
 
   // /31 y /32 no tienen dirección de red ni de difusión (RFC 3021).
@@ -174,10 +173,10 @@ function validarObjetivo(input, interfaces = os.networkInterfaces()) {
       if (mask >= 0xFFFFFFFE) continue;
       const broadcast = (network | (~mask >>> 0)) >>> 0;
       if (target === network) {
-        return { ok: false, reason: `${ip} es la dirección de la red ${addr.cidr || ip} (interfaz ${name}), no la de un equipo.` };
+        return { ok: false, reason: t("network.val.ip.networkAddr", { ip, cidr: addr.cidr || ip, name }) };
       }
       if (target === broadcast) {
-        return { ok: false, reason: `${ip} es la dirección de difusión de la red ${addr.cidr || ""} (interfaz ${name}), no la de un equipo.`.replace(" ()", "") };
+        return { ok: false, reason: t("network.val.ip.broadcast", { ip, cidr: addr.cidr || "", name }).replace(" ()", "") };
       }
     }
   }
@@ -186,8 +185,7 @@ function validarObjetivo(input, interfaces = os.networkInterfaces()) {
   if (n[0] !== 127 && !inOwnSubnet) {
     return {
       ok: false,
-      reason: `${ip} no está en la misma red que este equipo. Solo se auditan equipos de una red a la que ` +
-              "esté conectado este equipo.",
+      reason: t("network.val.ip.foreign", { ip }),
     };
   }
 
@@ -196,8 +194,8 @@ function validarObjetivo(input, interfaces = os.networkInterfaces()) {
 
 // Si es este equipo se usa lsof y se omite el descubrimiento.
 function esObjetivoLocal(target) {
-  const t = (target || "").trim().toLowerCase();
-  return t === "127.0.0.1" || t === "localhost" || t === "::1";
+  const v = (target || "").trim().toLowerCase();
+  return v === "127.0.0.1" || v === "localhost" || v === "::1";
 }
 
 // URL base, sin el puerto si es el del protocolo.
@@ -221,7 +219,7 @@ function urlBase(protocol, host, port) {
 // Los textos de macOS de process-fix traen el comando en la primera línea y la nota detrás.
 function comandoYNota(texto) {
   const [cmd, ...resto] = String(texto || "").split("\n").map((l) => l.trim()).filter(Boolean);
-  const out = ["Identifica el servicio real y deshabilítalo:", `$ ${cmd}`];
+  const out = [t("network.fix.identifyDisable"), `$ ${cmd}`];
   resto.forEach((l) => out.push(`> ${l}`));
   return out.join("\n");
 }
@@ -249,83 +247,78 @@ function solucionPorPuerto(port, platform, pkgManager) {
   switch (port) {
     case 22: { // SSH
       if (plat === "win32") {
-        return "## SSH: si no necesitas el acceso remoto\n" +
-               "Desactiva el servicio OpenSSH en Servicios del sistema (services.msc → OpenSSH SSH " +
-               "Server → Detener y deshabilitar).";
+        return t("network.fix.ssh.noNeed.header") + "\n" + t("network.fix.ssh.win");
       }
       // Sin una clave ya configurada, `PasswordAuthentication no` deja fuera al usuario: por eso se avisa.
       // `sshd -T` muestra la configuración efectiva, incluida la de sshd_config.d/.
       const harden = [
-        "Edita /etc/ssh/sshd_config → PermitRootLogin no.",
-        "Si ya entras con clave SSH, añade PasswordAuthentication no. Sin una clave configurada, ese cambio te dejaría sin acceso.",
-        "Comprueba la configuración que queda en vigor:",
+        t("network.fix.ssh.harden.root"),
+        t("network.fix.ssh.harden.password"),
+        t("network.fix.ssh.harden.check"),
         "$ sudo sshd -T | grep -Ei 'permitrootlogin|passwordauthentication'",
       ];
       if (plat === "darwin") {
         return [
-          "## SSH: si no necesitas el acceso remoto",
-          "Desactiva la sesión remota:",
+          t("network.fix.ssh.noNeed.header"),
+          t("network.fix.ssh.mac.disable"),
           ...comandosYNotas(solucionProceso("sshd", "darwin")),
-          "## SSH: si lo necesitas, asegúralo",
+          t("network.fix.ssh.need.header"),
           ...harden,
-          "Aplica los cambios desactivando y volviendo a activar «Sesión remota» en Ajustes del Sistema → General → Compartido.",
+          t("network.fix.ssh.mac.apply"),
         ].join("\n");
       }
       const { unit } = unidadDe("ssh", m);
       return [
-        "## SSH: si no necesitas el acceso remoto",
-        "Deshabilita el servicio:",
+        t("network.fix.ssh.noNeed.header"),
+        t("network.fix.disableService"),
         ...comandosYNotas(solucionProceso("sshd", "linux", m)),
-        "## SSH: si lo necesitas, asegúralo",
+        t("network.fix.ssh.need.header"),
         ...harden,
-        "Reinicia el servicio:",
+        t("network.fix.restartService"),
         `$ sudo systemctl restart ${unit}`,
       ].join("\n");
     }
 
     case 21: // FTP
       if (plat === "win32") {
-        return "## FTP: si no lo necesitas\n" +
-               "Desactiva el servicio FTP en Panel de control → Características de Windows → " +
-               "IIS → Servidor FTP. Si no usas IIS, el puerto lo abre otro programa (por ejemplo, " +
-               "FileZilla Server): identifícalo con netstat -ano | findstr :21.";
+        return t("network.fix.ftp.header") + "\n" + t("network.fix.ftp.win");
       }
       if (plat === "darwin") {
         // macOS no trae servidor FTP, así que no se conoce el label real.
-        return "## FTP: si no lo necesitas\n" + comandoYNota(solucionProceso("vsftpd", "darwin"));
+        return t("network.fix.ftp.header") + "\n" + comandoYNota(solucionProceso("vsftpd", "darwin"));
       }
-      return "## FTP: si no lo necesitas\n" +
-             "Deshabilita el servicio:\n" +
+      return t("network.fix.ftp.header") + "\n" +
+             t("network.fix.disableService") + "\n" +
              "$ " + desactivarSystemd("vsftpd") + "\n" +
-             "> Si tu servidor FTP es otro (proftpd, pure-ftpd), cambia vsftpd por su nombre en el comando.";
+             "> " + t("network.fix.ftp.other");
 
     case 23: // Telnet
       if (plat === "darwin") {
-        return "## Telnet: si no lo necesitas\n" + comandoYNota(solucionProceso("telnetd", "darwin"));
+        return t("network.fix.telnet.header") + "\n" + comandoYNota(solucionProceso("telnetd", "darwin"));
       }
-      return ["## Telnet: si no lo necesitas", ...comandosYNotas(solucionProceso("telnetd", plat, m))].join("\n");
+      return [t("network.fix.telnet.header"), ...comandosYNotas(solucionProceso("telnetd", plat, m))].join("\n");
 
     case 80:  // HTTP
     case 443: // HTTPS
       if (plat === "win32") {
         return (
-          "## Servidor web: si no lo necesitas\n" +
-          "Detén el servicio web de Windows:\n" +
+          t("network.fix.web.noNeed.header") + "\n" +
+          t("network.fix.web.win.stop") + "\n" +
           "$ net stop w3svc\n" +
-          "> Si net stop dice que el servicio no existe, el puerto lo abre otro programa: identifícalo con netstat -ano | findstr :" + port + ".\n" +
-          "## Servidor web: si lo necesitas\n" +
-          "Asegúrate de tener certificado TLS válido y redirige todo HTTP a HTTPS."
+          "> " + t("network.fix.web.win.other", { port }) + "\n" +
+          t("network.fix.web.need.header") + "\n" +
+          t("network.fix.web.need.tls")
         );
       }
       if (plat === "darwin") {
         return (
-          "## Servidor web: si no lo necesitas\n" +
-          "Si es nginx instalado con Homebrew:\n" +
+          t("network.fix.web.noNeed.header") + "\n" +
+          t("network.fix.web.mac.nginx") + "\n" +
           "$ brew services stop nginx\n" +
-          "Si es el Apache que trae macOS:\n" +
+          t("network.fix.web.mac.apache") + "\n" +
           "$ " + solucionProceso("apache", "darwin") + "\n" +
-          "## Servidor web: si lo necesitas\n" +
-          "Asegúrate de tener certificado TLS válido y redirige todo HTTP a HTTPS."
+          t("network.fix.web.need.header") + "\n" +
+          t("network.fix.web.need.tls")
         );
       }
       {
@@ -337,27 +330,27 @@ function solucionPorPuerto(port, platform, pkgManager) {
           cierre = ".";
         }
         return (
-          "## Servidor web: si no lo necesitas\n" +
-          "Deshabilita el servidor web:\n" +
+          t("network.fix.web.noNeed.header") + "\n" +
+          t("network.fix.web.linux.disable") + "\n" +
           "$ " + desactivarSystemd("nginx") + "\n" +
-          `> Si el servidor es Apache, usa ${ap.unit} en vez de nginx en ese comando` +
+          "> " + t("network.fix.web.linux.apache", { unit: ap.unit }) +
           cierre + "\n" +
-          "## Servidor web: si lo necesitas\n" +
-          "Asegúrate de tener certificado TLS válido y redirige todo HTTP a HTTPS."
+          t("network.fix.web.need.header") + "\n" +
+          t("network.fix.web.need.tls")
         );
       }
 
     case 3306: // MySQL
-      return ["## MySQL: limita el acceso", ...comandosYNotas(solucionProceso("mysqld", plat, m))].join("\n");
+      return [t("network.fix.limit.mysql"), ...comandosYNotas(solucionProceso("mysqld", plat, m))].join("\n");
 
     case 5432: // PostgreSQL
-      return ["## PostgreSQL: limita el acceso", ...comandosYNotas(solucionProceso("postgres", plat, m))].join("\n");
+      return [t("network.fix.limit.postgres"), ...comandosYNotas(solucionProceso("postgres", plat, m))].join("\n");
 
     case 6379: // Redis
-      return ["## Redis: limita el acceso", ...comandosYNotas(solucionProceso("redis", plat, m))].join("\n");
+      return [t("network.fix.limit.redis"), ...comandosYNotas(solucionProceso("redis", plat, m))].join("\n");
 
     case 27017: // MongoDB
-      return ["## MongoDB: limita el acceso", ...comandosYNotas(solucionProceso("mongod", plat, m))].join("\n");
+      return [t("network.fix.limit.mongo"), ...comandosYNotas(solucionProceso("mongod", plat, m))].join("\n");
 
     default:
       // La guía genérica la arma solucionDePuerto() con el bind y el proceso reales.

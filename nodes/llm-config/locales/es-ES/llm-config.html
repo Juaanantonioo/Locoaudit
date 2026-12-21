@@ -1,0 +1,58 @@
+<script type="text/html" data-help-name="llm-config">
+    <p>
+        Nodo de configuración para el asistente de chat con un LLM local
+        (vía <a href="https://ollama.com/">Ollama</a>). Almacena la URL del
+        servidor y el modelo a usar.
+    </p>
+
+    <h3>Campos</h3>
+    <dl class="message-properties">
+        <dt>URL de Ollama <span class="property-type">string</span></dt>
+        <dd>URL base del servidor Ollama. Por defecto <code>http://127.0.0.1:11434</code>.</dd>
+
+        <dt>Modelo <span class="property-type">string</span></dt>
+        <dd>
+            Desplegable con los modelos instalados en el Ollama de la URL configurada,
+            consultados vía <code>/api/tags</code>. Se preselecciona el que ya estuviera
+            guardado. Por defecto <code>qwen3:8b</code>.
+        </dd>
+    </dl>
+
+    <h3>Lista de modelos</h3>
+    <p>
+        La lista se consulta al abrir el panel, al cambiar la URL, con el botón ↻
+        y al pulsar "Probar conexión". Usa ↻ después de un
+        <code>ollama pull &lt;modelo&gt;</code> para ver el modelo nuevo.
+    </p>
+    <p>
+        <b>Si no se puede obtener la lista</b> (Ollama apagado, URL errónea o sin
+        modelos instalados), el desplegable se sustituye por un campo de texto libre
+        y se muestra el aviso correspondiente. Así se puede configurar el nodo aunque
+        el servidor no esté disponible en ese momento. Al recuperarse la lista, vuelve
+        el desplegable.
+    </p>
+
+    <h3>Probar conexión</h3>
+    <p>
+        El botón consulta <code>GET /api/tags</code> de Ollama y distingue los dos
+        fallos posibles: <b>servidor inaccesible</b> (Ollama apagado o URL errónea)
+        y <b>modelo no instalado</b> (Ollama responde, pero ese modelo no está).
+    </p>
+    <p>
+        Elegir del desplegable no elimina la validación del runtime: el modelo se
+        vuelve a comprobar al desplegar y antes de cada consulta, porque puede
+        desinstalarse después de haber configurado el nodo.
+    </p>
+
+    <p>
+        El tiempo máximo de espera por respuesta es interno (270000 ms) y no se configura.
+    </p>
+
+    <h3>Endpoint</h3>
+    <p>
+        Al desplegar al menos un nodo <code>llm-config</code> se registra el endpoint
+        <code>POST /locoaudit/chat</code>, que recibe
+        <code>{ finding, question, history }</code> y responde
+        <code>{ ok, content }</code> o <code>{ ok:false, error }</code>.
+    </p>
+</script>

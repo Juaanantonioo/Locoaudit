@@ -17,7 +17,7 @@ function ok(cond, label, detail) {
 
 const ROOT = path.join(__dirname, "../..");
 const EXECUTOR = path.join(ROOT, "lib/executor.js");
-const launcher = fs.readFileSync(path.join(ROOT, "launcher/lcaudit_launcher.py"), "utf8");
+const launcher = fs.readFileSync(path.join(ROOT, "launcher/lcaudit_launcher.py"), "utf8").replace(/\r\n/g, "\n");
 
 console.log("\n── Sonda del asistente de instalación ─────────────────────────────\n");
 

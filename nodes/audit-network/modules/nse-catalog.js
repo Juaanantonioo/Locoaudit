@@ -1,5 +1,7 @@
 "use strict";
 
+const { t } = require("../../../lib/i18n");
+
 // Scripts NSE que lanza audit-network y a qué puertos aplica cada uno.
 // Lista por nombre, nunca por categorías: `vuln` arrastraría scripts intrusivos contra HTTP y SMB.
 
@@ -9,28 +11,28 @@ const NSE_SCRIPTS = [
     id: "vulners",
     categories: ["vuln", "safe", "external"],
     // Consulta vulners.com solo con el CPE y la versión de cada servicio.
-    what: "CVE conocidos para la versión que anuncia el servicio",
+    get what() { return t("network.nse.what.vulners"); },
   },
   {
     id: "ssl-cert",
     categories: ["default", "safe", "discovery"],
-    what: "certificado TLS: emisor, vigencia, algoritmo de firma",
+    get what() { return t("network.nse.what.sslCert"); },
   },
   {
     id: "ssl-enum-ciphers",
     categories: ["discovery", "intrusive"],
     // Intrusivo a sabiendas (negocia muchas suites): otro motivo para que NSE sea opcional.
-    what: "suites TLS aceptadas y su nota A-F",
+    get what() { return t("network.nse.what.sslEnum"); },
   },
   {
     id: "sslv2",
     categories: ["default", "safe"],
-    what: "SSLv2 residual",
+    get what() { return t("network.nse.what.sslv2"); },
   },
   {
     id: "ssh2-enum-algos",
     categories: ["safe", "discovery"],
-    what: "algoritmos SSH ofrecidos (intercambio, cifrado, MAC)",
+    get what() { return t("network.nse.what.ssh2"); },
   },
 ];
 
@@ -83,7 +85,7 @@ function aplicaA(scriptId, p) {
     } else {
       return {
             applies: false,
-            reason: "El servicio no anunció versión ni CPE: vulners no tiene con qué consultar.",
+            reason: t("network.nse.applies.noVersion"),
           };
     }
   }
@@ -100,9 +102,7 @@ function aplicaA(scriptId, p) {
     }
     return {
       applies: false,
-      reason: `El puerto ${port}/${service || "desconocido"} no parece servir TLS ` +
-              "(nmap no lo marcó como tunnel=\"ssl\" y ni el puerto ni el servicio están en la " +
-              "lista de TLS conocidos).",
+      reason: t("network.nse.applies.noTls", { port, service: service || t("network.nse.unknownService") }),
     };
   }
 
@@ -112,14 +112,14 @@ function aplicaA(scriptId, p) {
     }
     return {
       applies: false,
-      reason: `El puerto ${port}/${service || "desconocido"} no parece servir SSH.`,
+      reason: t("network.nse.applies.noSsh", { port, service: service || t("network.nse.unknownService") }),
     };
   }
 
   // Un script sin condición declarada no se interpreta a ciegas.
   return {
     applies: false,
-    reason: `No hay condición de aplicabilidad declarada para '${scriptId}'.`,
+    reason: t("network.nse.applies.undeclared", { id: scriptId }),
   };
 }
 
@@ -133,9 +133,8 @@ function tipoFuente(scriptId) {
 }
 
 // Va en la evidencia de NET-TLS-* y NET-SVC-*: ofrecer un algoritmo no es usarlo.
-const OFFERED_NOT_NEGOTIATED =
-  "el servicio OFRECE este algoritmo; un cliente actualizado negociará uno más fuerte. " +
-  "El riesgo es que un cliente antiguo acepte el débil.";
+// Getter del módulo (abajo): se resuelve al leerlo, no al importar.
+function textoOfrecidoNoNegociado() { return t("network.nse.offeredNotNegotiated"); }
 
 // SSH tiene techo 'medium' porque necesita un cliente que elija el algoritmo débil;
 // TLS llega a 'high' porque SSLv2/SSLv3, NULL y export se explotan sin el cliente (DROWN).
@@ -185,9 +184,9 @@ module.exports = {
   TLS_SCRIPTS,
   TLS_GRADE_SEVERITY,
   SSH_WEAK_ALGOS,
-  OFFERED_NOT_NEGOTIATED,
   tieneVersion,
   aplicaA,
   tipoFuente,
   severidadAlgoritmoSsh,
 };
+Object.defineProperty(module.exports, "OFFERED_NOT_NEGOTIATED", { enumerable: true, get: textoOfrecidoNoNegociado });

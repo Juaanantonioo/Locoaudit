@@ -5,6 +5,7 @@
 
 const { ejecutar }    = require("../../../lib/executor");
 const { crearHallazgo }  = require("../../../lib/finding-schema");
+const { t } = require("../../../lib/i18n");
 
 const INSPECT_TIMEOUT_MS = 8000;
 
@@ -78,12 +79,10 @@ function idHallazgo(base, n) {
 function hallazgoInspeccionFallida(name, idx, checks, reason) {
   return crearHallazgo({
     id:        idHallazgo("IMG-CFG-SKIP", idx),
-    title:     `Configuración del contenedor ${name}: no se ha podido comprobar`,
+    title:     t("image.cfg.skip.title", { name }),
     severity:  "info",
-    evidence:  `No se ha podido leer la configuración del contenedor (${checks.join(", ")}): ${reason}. ` +
-               "Que no aparezcan hallazgos de esa parte no significa que esté bien configurado.",
-    fix:       "Vuelve a lanzar la auditoría. Si se repite, comprueba que Docker responde.\n" +
-               `$ docker inspect ${name}`,
+    evidence:  t("image.cfg.skip.evidence", { checks: checks.join(", "), reason }),
+    fix:       t("image.cfg.skip.fix", { name }),
     category:  "image",
     source:    "native",
     isCommand: false,
@@ -106,23 +105,23 @@ async function auditarContenedor(container, idx) {
 
   // Sin dato no se afirma nada, ni root ni lo contrario. Un JSON ilegible cuenta como sin dato.
   const fallidas = [];
-  if (userOut === null)  fallidas.push("usuario");
-  if (envOut === null)   fallidas.push("variables de entorno");
-  if (bindsOut === null) fallidas.push("montajes");
+  if (userOut === null)  fallidas.push(t("image.cfg.check.user"));
+  if (envOut === null)   fallidas.push(t("image.cfg.check.env"));
+  if (bindsOut === null) fallidas.push(t("image.cfg.check.mounts"));
   const ilegibles = [];
-  if (envOut !== null && !esListaJson(envOut))     ilegibles.push("variables de entorno");
-  if (bindsOut !== null && !esListaJson(bindsOut)) ilegibles.push("montajes");
+  if (envOut !== null && !esListaJson(envOut))     ilegibles.push(t("image.cfg.check.env"));
+  if (bindsOut !== null && !esListaJson(bindsOut)) ilegibles.push(t("image.cfg.check.mounts"));
   if (fallidas.length) {
     let motivo;
     if (ilegibles.length) {
-      motivo = "docker inspect no respondió o devolvió datos ilegibles";
+      motivo = t("image.cfg.reason.unreadable");
     } else {
-      motivo = "docker inspect no respondió";
+      motivo = t("image.cfg.reason.noResponse");
     }
     findings.push(hallazgoInspeccionFallida(name, idx, [...fallidas, ...ilegibles],
       motivo));
   } else if (ilegibles.length) {
-    findings.push(hallazgoInspeccionFallida(name, idx, ilegibles, "docker inspect devolvió datos que no se pueden leer"));
+    findings.push(hallazgoInspeccionFallida(name, idx, ilegibles, t("image.cfg.reason.badData")));
   }
 
   const user = userOut ?? "";
@@ -132,15 +131,15 @@ async function auditarContenedor(container, idx) {
     let titulo;
     let severidad;
     if (enMarcha) {
-      titulo = `Contenedor ${name} ejecutándose como root`;
+      titulo = t("image.cfg.root.runningTitle", { name });
       severidad = "high";
     } else {
-      titulo = `Contenedor ${name} configurado para ejecutarse como root (está parado)`;
+      titulo = t("image.cfg.root.stoppedTitle", { name });
       severidad = "medium";
     }
     let usuario;
     if (user === "") {
-      usuario = "(no definido — default root)";
+      usuario = t("image.cfg.root.undefinedUser");
     } else {
       usuario = user;
     }
@@ -148,11 +147,9 @@ async function auditarContenedor(container, idx) {
       id:       idHallazgo("IMG-CFG-001", idx),
       title:    titulo,
       severity: severidad,
-      evidence: `Usuario del contenedor: ${usuario}`,
+      evidence: t("image.cfg.root.evidence", { user: usuario }),
       // Gramática del fix: "## " rama, "$ " comando, "> " nota, el resto pasos.
-      fix:      "Crea un usuario sin privilegios en el Dockerfile y declara USER antes del CMD.\n" +
-                "Reconstruye la imagen y vuelve a arrancar el contenedor.\n" +
-                "> El usuario tiene que existir dentro de la imagen: un USER que no está creado hace fallar el arranque.",
+      fix:      t("image.cfg.root.fix"),
       category: "image",
       source:   "native",
     }));
@@ -162,17 +159,11 @@ async function auditarContenedor(container, idx) {
   if (sensitiveVars.length > 0) {
     findings.push(crearHallazgo({
       id:       idHallazgo("IMG-CFG-002", idx),
-      title:    `Variables de entorno sensibles en ${name}: ${sensitiveVars.join(", ")}`,
+      title:    t("image.cfg.env.title", { name, vars: sensitiveVars.join(", ") }),
       severity: "high",
-      evidence: `Variables con nombres sensibles detectadas: ${sensitiveVars.join(", ")}`,
+      evidence: t("image.cfg.env.evidence", { vars: sensitiveVars.join(", ") }),
       // Dos ramas excluyentes según lo que contenga la variable.
-      fix:      "## Si el valor es un secreto\n" +
-                "Móntalo con Docker secrets o con un gestor de secretos, y retíralo del Dockerfile.\n" +
-                "Rota el valor: el anterior ya está expuesto.\n" +
-                "## Si el valor es configuración no sensible\n" +
-                "Pásalo en tiempo de ejecución desde un fichero de entorno que no se versione.\n" +
-                "$ docker run --env-file .env <imagen>\n" +
-                "> Un valor puesto con ENV en el Dockerfile queda grabado en la capa: borrarlo después no lo quita del historial de la imagen.",
+      fix:      t("image.cfg.env.fix"),
       category: "image",
       source:   "native",
     }));
@@ -181,18 +172,12 @@ async function auditarContenedor(container, idx) {
   if (container.ports && container.ports.includes("0.0.0.0:")) {
     // El binding se fija al arrancar el contenedor; por eso no se añade el fix de proceso del host.
     const portsFix =
-      "## Si el servicio solo se usa desde el propio equipo\n" +
-      "Publica el puerto únicamente en el bucle local y vuelve a arrancar el contenedor.\n" +
-      "$ docker run -p 127.0.0.1:<puerto>:<puerto> <imagen>\n" +
-      "En Docker Compose, el mapeo equivalente: ports: [\"127.0.0.1:<puerto>:<puerto>\"].\n" +
-      "## Si tiene que ser accesible desde fuera\n" +
-      "Déjalo publicado y protege el acceso con un cortafuegos o un proxy inverso con autenticación.\n" +
-      "> El binding se fija al arrancar el contenedor: no hay comando que lo corrija sobre uno ya en marcha.";
+      t("image.cfg.ports.fix");
     findings.push(crearHallazgo({
       id:       idHallazgo("IMG-CFG-003", idx),
-      title:    `Contenedor ${name} expone puertos en todas las interfaces`,
+      title:    t("image.cfg.ports.title", { name }),
       severity: "medium",
-      evidence: `Puertos publicados: ${container.ports}`,
+      evidence: t("image.cfg.ports.evidence", { ports: container.ports }),
       fix:      portsFix,
       category: "image",
       source:   "native",
@@ -207,12 +192,10 @@ async function auditarContenedor(container, idx) {
   if (hasSock) {
     findings.push(crearHallazgo({
       id:       idHallazgo("IMG-CFG-004", idx),
-      title:    `Contenedor ${name} monta el socket de Docker`,
+      title:    t("image.cfg.sock.title", { name }),
       severity: "medium",
-      evidence: `Bind mounts: ${binds.join(", ")}`,
-      fix:      "Quita el montaje de /var/run/docker.sock del docker run o del Compose y vuelve a arrancar el contenedor.\n" +
-                "Si el contenedor necesita hablar con Docker, ponle delante un proxy de socket que limite la API a lo imprescindible.\n" +
-                "> Montar el socket equivale a dar privilegios de root en el host: quien controle el contenedor controla el demonio.",
+      evidence: t("image.cfg.sock.evidence", { binds: binds.join(", ") }),
+      fix:      t("image.cfg.sock.fix"),
       category: "image",
       source:   "native",
     }));
@@ -236,8 +219,8 @@ async function auditarConfigDocker(dockerInfo) {
     if (r.status === "fulfilled") {
       return r.value;
     } else {
-      return [hallazgoInspeccionFallida(containers[i].name || containers[i].id, i, ["usuario", "variables de entorno", "montajes"],
-            String((r.reason && r.reason.message) || r.reason || "error inesperado"))];
+      return [hallazgoInspeccionFallida(containers[i].name || containers[i].id, i, [t("image.cfg.check.user"), t("image.cfg.check.env"), t("image.cfg.check.mounts")],
+            String((r.reason && r.reason.message) || r.reason || t("image.cfg.unexpectedError")))];
     }
   });
 }

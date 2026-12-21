@@ -1,0 +1,70 @@
+{
+  "audit-host": {
+    "ai": {
+      "label": "AI assistant",
+      "tip": "<strong>Optional.</strong> Configure a local model (Ollama) to ask questions about the findings from the dashboard. If left empty, the AI chat will not be available, but the audit works the same."
+    },
+    "language": {
+      "label": "Language",
+      "default": "Default (English)",
+      "en": "English",
+      "es": "Español",
+      "tip": "Language of the dashboard and the exported report. Defaults to English (or the LCAUDIT_LANG environment variable)."
+    },
+    "name": {
+      "label": "Name"
+    },
+    "modules": {
+      "label": "Active modules"
+    },
+    "native": "● native",
+    "cpu": {
+      "title": "CPU and memory",
+      "desc": "Measures current CPU usage (load average) and RAM usage. No additional installation required."
+    },
+    "disk": {
+      "title": "Disk",
+      "desc": "Analyzes free and used space on each system partition. Warns from 85 % usage (medium severity), 90 % (high) and 95 % (critical). No additional installation required."
+    },
+    "sw": {
+      "title": "Installed software",
+      "desc": "Lists the packages and applications installed on the system using the native manager (brew on macOS, dpkg/rpm on Linux; on Windows, the installed programs registry read with PowerShell). Useful for asset inventory."
+    },
+    "lynis": {
+      "title": "Lynis — system hardening",
+      "badge": "◌ optional · ~2 min",
+      "desc": "Reviews the system security configuration: SSH, firewall, file permissions, user accounts, etc. Produces a hardening index from 0 to 100. Requires <strong>Lynis</strong> to be installed; if you enable it and it is not available, the node will fail with an error. It does not run on Windows and shows as not applicable."
+    },
+    "updates": {
+      "title": "Pending system updates",
+      "badge": "◌ optional · ~10 s",
+      "desc": "Lists the updates the system has pending, and flags which ones are security updates <strong>only on systems that report it</strong> (Windows Update, dnf and zypper); macOS, apt, pacman and apk do not distinguish them, so there you are warned that all of them need review. <strong>It never installs anything</strong>: it only queries. If it cannot be queried, the node does not fail: it says so in an informational finding."
+    },
+    "trivy": {
+      "title": "Trivy — vulnerabilities (CVEs)",
+      "badge": "◌ optional · may take a while",
+      "desc": "Compares the packages of your projects against databases of known vulnerabilities (CVE). Detects dependencies with unpatched security flaws. Requires <strong>Trivy</strong> to be installed; if you enable it and it is not available, the node will fail with an error.",
+      "target": {
+        "label": "Folder to audit",
+        "placeholder": "Empty = user home folder",
+        "tip": "By default your home folder is audited. You can point it to a specific projects folder (accepts <code>~/path</code>). Caches (<code>.cache</code>, <code>.npm</code>, <code>.cargo/registry</code>, <code>go/pkg/mod</code>) and the trash are excluded; <code>node_modules</code> IS analyzed."
+      }
+    },
+    "sys": {
+      "title": "Also audit system packages",
+      "badge": "◌ slow · may take several minutes",
+      "desc": "Uses <code>trivy rootfs /</code> to analyze the packages installed by your operating system. It is a <strong>separate</strong> analysis from that of your home folder and does not replace it. Enabled by default: it is the part of the machine you cannot review on your own, and disabling it leaves a report that <em>looks</em> complete without being so. If your system has no packages Trivy can read (macOS, Windows, Arch), the report states it as a check not performed, never as zero vulnerabilities."
+    },
+    "secrets": {
+      "title": "Search for secrets and insecure configurations",
+      "badge": "◌ may take a while",
+      "desc": "Searches the same folder for passwords, tokens and keys stored in files, and reviews the Dockerfiles, Kubernetes manifests and Terraform files of your projects. The report never shows the full value of a secret: Trivy masks it. A private key inside <code>~/.ssh</code> is reported as informational, because that is its usual location."
+    },
+    "events": {
+      "title": "Security events",
+      "desc": "Snapshot of the host's recent security events: SSH logins (successful and failed), sudo/su usage and active sessions, within the configured time window. It is not continuous monitoring: it runs, collects and ends. It uses the system logs (journalctl/auth.log on Linux, macOS log); if they are not accessible, it says so in an informational finding without failing.",
+      "window": "Window (hours)"
+    },
+    "footer": "<em>Native</em> modules always work with no additional installation. <em>Optional</em> modules (Lynis, Trivy) require the tool to be installed on the system: if they are enabled and the tool is not found, the node will emit an <strong>error</strong>. Disable them if you do not have the tool installed."
+  }
+}

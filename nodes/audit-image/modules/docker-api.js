@@ -4,6 +4,7 @@
 // Sin docker o sin daemon devuelve { skipped, kind, reason }.
 
 const { ejecutar, existeComando } = require("../../../lib/executor");
+const { t } = require("../../../lib/i18n");
 
 // "45.2MB", "1.2GB", "512kB"… a bytes; lo que no se reconozca vale 0.
 function leerBytes(sizeStr) {
@@ -60,7 +61,7 @@ function leerContenedores(stdout) {
 async function infoDocker() {
   const available = await existeComando("docker");
   if (!available) {
-    return { skipped: true, kind: "not-installed", reason: "Docker no está instalado en este equipo" };
+    return { skipped: true, kind: "not-installed", reason: t("image.docker.notInstalled") };
   }
 
   // Sirve para saber si el daemon contesta y se guarda para poder reproducir el informe.
@@ -68,7 +69,7 @@ async function infoDocker() {
   try {
     serverVersion = String(await ejecutar('docker info --format "{{.ServerVersion}}"', 10000)).trim() || null;
   } catch (_) {
-    return { skipped: true, kind: "daemon-down", reason: "Docker está instalado pero su servicio no responde" };
+    return { skipped: true, kind: "daemon-down", reason: t("image.docker.daemonDown") };
   }
 
   // Si un listado falla se guarda el motivo: una lista vacía parecería "no hay nada".
@@ -80,7 +81,7 @@ async function infoDocker() {
       15000
     );
     images = leerImagenes(imgOut);
-  } catch (e) { imagesError = String((e && e.message) || e || "sin detalle"); }
+  } catch (e) { imagesError = String((e && e.message) || e || t("image.docker.noDetail")); }
 
   let containers = [];
   let containersError = null;
@@ -90,7 +91,7 @@ async function infoDocker() {
       15000
     );
     containers = leerContenedores(psOut);
-  } catch (e) { containersError = String((e && e.message) || e || "sin detalle"); }
+  } catch (e) { containersError = String((e && e.message) || e || t("image.docker.noDetail")); }
 
   return { skipped: false, images, containers, serverVersion, imagesError, containersError };
 }

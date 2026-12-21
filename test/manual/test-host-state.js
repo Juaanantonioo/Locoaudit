@@ -191,16 +191,19 @@ function testNeverGreenWhenDead() {
 /** Evalúa los computed del ui_template de red (examples/) como getters, sin Vue. */
 function loadDashboardVm(scanMeta, ports, summary) {
   const file = path.join(__dirname, "..", "..", "examples", "dashboard-network-template.html");
-  const html = fs.readFileSync(file, "utf8");
-  const from = html.indexOf("<script>\nexport default");
+  const html = fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n");
+  const from = html.indexOf("<script>");
   const to   = html.lastIndexOf("</script>");
   const body = html.slice(from + "<script>".length, to).replace("export default", "return");
   const comp = new Function(body)();          // eslint-disable-line no-new-func
 
   const vm = Object.assign({}, comp.data(), {
     state: "done",
+    t: comp.methods.t,
+    tn: comp.methods.tn,
     auditData: {
       auditType: "network",
+      language: "es",      // sin esto el panel toma el idioma del navegador (navigator.language) y el test depende de la máquina
       scanMeta,
       summary: summary || { maxSeverity: "info", counts: {} },
       raw: { ports: ports || [] },

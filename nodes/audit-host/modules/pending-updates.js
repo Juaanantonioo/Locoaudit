@@ -6,6 +6,7 @@
 const fs = require("fs");
 const path = require("path");
 const { ejecutar, existeComando, ejecutarPowerShell } = require("../../../lib/executor");
+const { t } = require("../../../lib/i18n");
 
 const MACOS_TIMEOUT_MS   = 90000;    // --no-scan no va a la red, pero softwareupdate arranca lento
 const LINUX_TIMEOUT_MS   = 60000;
@@ -38,16 +39,14 @@ function omisionPorError(err, cmd, what, timeoutMs) {
     return {
       skipped: true,
       kind: "timeout",
-      reason:
-        `LoCoAudit no ha podido consultar ${what}: el comando \`${cmd}\` superó el límite de ` +
-        `${timeoutMs / 1000} s sin terminar.`,
+      reason: t("host.updates.timeout", { what, cmd, seconds: timeoutMs / 1000 }),
     };
   }
   return {
     skipped: true,
     kind: "error",
     // Motivo legible para el usuario, sin la traza.
-    reason: `LoCoAudit no ha podido consultar ${what}: el comando \`${cmd}\` falló.`,
+    reason: t("host.updates.cmdFailed", { what, cmd }),
     // El volcado va aparte, para la exportación JSON.
     detail: primerasLineas(err && (err.stderr || err.message), RAW_DETAIL_LINES),
   };
@@ -58,11 +57,11 @@ const RAW_DETAIL_LINES = 40;
 
 /** Primeras N líneas no vacías de una salida, o null si no hay nada. */
 function primerasLineas(texto, n) {
-  const t = String(texto || "").trim();
-  if (!t) return null;
-  const lineas = t.split("\n").map((l) => l.trimEnd()).filter((l) => l.length);
+  const txt = String(texto || "").trim();
+  if (!txt) return null;
+  const lineas = txt.split("\n").map((l) => l.trimEnd()).filter((l) => l.length);
   const cortado = lineas.slice(0, n);
-  if (lineas.length > n) cortado.push(`… (${lineas.length - n} líneas más omitidas)`);
+  if (lineas.length > n) cortado.push(t("host.updates.moreLines", { n: lineas.length - n }));
   return cortado.join("\n");
 }
 
@@ -201,9 +200,7 @@ async function desdeSoftwareUpdate() {
     return {
       skipped: true,
       kind: "not-installed",
-      reason:
-        "LoCoAudit no ha encontrado el comando `softwareupdate`, que es la única fuente de " +
-        "actualizaciones pendientes en macOS.",
+      reason: t("host.updates.macNoSoftwareupdate"),
     };
   }
 
@@ -218,7 +215,7 @@ async function desdeSoftwareUpdate() {
     stdout = err.stdout || "";
     if (!stdout.trim()) {
       return omisionPorError(err, "softwareupdate -l --no-scan --include-config-data",
-        "las actualizaciones pendientes", MACOS_TIMEOUT_MS);
+        t("host.updates.what.pending"), MACOS_TIMEOUT_MS);
     }
   }
 
@@ -229,11 +226,7 @@ async function desdeSoftwareUpdate() {
     return {
       skipped: true,
       kind: "error",
-      reason:
-        "LoCoAudit no ha entendido la salida de `softwareupdate -l --no-scan " +
-        "--include-config-data`: no trae ninguna " +
-        "actualización ni el aviso de que no haya ninguna, así que no se puede afirmar que el " +
-        "equipo esté al día.",
+      reason: t("host.updates.macUnparsed"),
     };
   }
 
@@ -324,7 +317,7 @@ async function desdePacman() {
     if (!out && !errTxt && !esTimeout(err)) {
       stdout = "";
     } else if (!out) {
-      return omisionPorError(err, cmd, "las actualizaciones pendientes", LINUX_TIMEOUT_MS);
+      return omisionPorError(err, cmd, t("host.updates.what.pending"), LINUX_TIMEOUT_MS);
     } else {
       stdout = err.stdout;
     }
@@ -387,7 +380,7 @@ async function desdeApt() {
   } catch (err) {
     // La salida de un comando que falló solo vale si de ella sale al menos un paquete.
     if (!leerApt(err.stdout).length) {
-      return omisionPorError(err, cmd, "las actualizaciones pendientes", LINUX_TIMEOUT_MS);
+      return omisionPorError(err, cmd, t("host.updates.what.pending"), LINUX_TIMEOUT_MS);
     }
     stdout = err.stdout;
   }
@@ -448,7 +441,7 @@ async function desdeDnf(manager) {
     if (err.code === 100) {
       stdout = err.stdout || "";
     } else {
-      return omisionPorError(err, cmd, "las actualizaciones pendientes", LINUX_TIMEOUT_MS);
+      return omisionPorError(err, cmd, t("host.updates.what.pending"), LINUX_TIMEOUT_MS);
     }
   }
 
@@ -526,7 +519,7 @@ async function desdeZypper() {
   } catch (err) {
     // La salida de un comando que falló solo vale si de ella sale al menos un paquete.
     if (!leerZypper(err.stdout, 2, 3, 4).length) {
-      return omisionPorError(err, cmd, "las actualizaciones pendientes", LINUX_TIMEOUT_MS);
+      return omisionPorError(err, cmd, t("host.updates.what.pending"), LINUX_TIMEOUT_MS);
     }
     stdout = err.stdout;
   }
@@ -590,7 +583,7 @@ async function desdeApk() {
   } catch (err) {
     // La salida de un comando que falló solo vale si de ella sale al menos un paquete.
     if (!leerApk(err.stdout).length) {
-      return omisionPorError(err, cmd, "las actualizaciones pendientes", LINUX_TIMEOUT_MS);
+      return omisionPorError(err, cmd, t("host.updates.what.pending"), LINUX_TIMEOUT_MS);
     }
     stdout = err.stdout;
   }
@@ -649,14 +642,12 @@ async function desdeWindowsUpdate() {
     return {
       skipped: true,
       kind: "not-installed",
-      reason:
-        "LoCoAudit no ha encontrado PowerShell (`powershell` ni `pwsh`), que es la única vía " +
-        "nativa para consultar las actualizaciones pendientes de Windows.",
+      reason: t("host.updates.winNoPowershell"),
     };
   }
 
   // Etiqueta fija para los mensajes; el comando real va en `detail`.
-  const cmdLabel = `${shell} -File <consulta a Windows Update>`;
+  const cmdLabel = t("host.updates.winLabel", { shell });
   let stdout;
   try {
     stdout = await ejecutarPowerShell(shell, WINDOWS_PS_SCRIPT, WINDOWS_TIMEOUT_MS,
@@ -664,7 +655,7 @@ async function desdeWindowsUpdate() {
   } catch (err) {
     stdout = err.stdout || "";
     if (!stdout.trim()) {
-      return omisionPorError(err, cmdLabel, "las actualizaciones pendientes", WINDOWS_TIMEOUT_MS);
+      return omisionPorError(err, cmdLabel, t("host.updates.what.pending"), WINDOWS_TIMEOUT_MS);
     }
   }
 
@@ -675,9 +666,7 @@ async function desdeWindowsUpdate() {
     return {
       skipped: true,
       kind: "error",
-      reason:
-        "LoCoAudit no ha podido interpretar la respuesta de Windows Update: la salida de " +
-        "PowerShell no tiene el formato esperado.",
+      reason: t("host.updates.winBadFormat"),
       // Salida real recortada, para diagnosticar desde el JSON exportado.
       detail: primerasLineas(`${parseErr.message}\n---\n${stdout}`, RAW_DETAIL_LINES),
     };
@@ -689,19 +678,13 @@ async function desdeWindowsUpdate() {
       return {
         skipped: true,
         kind: "error",
-        reason:
-          "Windows no permite consultar las actualizaciones pendientes sin permisos de " +
-          "administrador en este equipo. LoCoAudit no se ejecuta elevado por decisión de diseño: " +
-          "si quieres ese dato, cierra Node-RED y vuelve a abrirlo como administrador. Que aquí " +
-          "no aparezca ninguna actualización no significa que el equipo esté al día.",
+        reason: t("host.updates.winNotElevated"),
       };
     }
     return {
       skipped: true,
       kind: "error",
-      reason:
-        "LoCoAudit no ha podido consultar las actualizaciones pendientes: Windows Update " +
-        `devolvió el error ${parsed.hresult || "sin código"}.`,
+      reason: t("host.updates.winError", { code: parsed.hresult || t("host.updates.noCode") }),
     };
   }
 
@@ -722,7 +705,7 @@ async function desdeWindowsUpdate() {
       .map((c) => String(c || "").trim())
       .filter(Boolean);
     const clas = clasificarWindowsUpdate(cats, u.Severity);
-    return actualizacion(u.Title || "actualización sin título", {
+    return actualizacion(u.Title || t("host.updates.untitled"), {
       security: clas.security,
       label: u.Severity || null,
       // Para poder revisar la clasificación desde el JSON exportado.
@@ -796,10 +779,7 @@ async function actualizacionesPendientes(options = {}) {
     return {
       skipped: true,
       kind: "unsupported",
-      reason:
-        `LoCoAudit no sabe consultar las actualizaciones pendientes en ${platform}. No es un ` +
-        "fallo de tu equipo: es un límite de LoCoAudit, y el resto de módulos de la auditoría no " +
-        "se ve afectado.",
+      reason: t("host.updates.unsupportedPlatform", { platform }),
     };
   }
 
@@ -809,11 +789,7 @@ async function actualizacionesPendientes(options = {}) {
     return {
       skipped: true,
       kind: "unsupported",
-      reason:
-        "LoCoAudit solo sabe consultar las actualizaciones pendientes con pacman, apt, dnf, yum, " +
-        "zypper y apk, y este sistema usa otro gestor de paquetes. No es un fallo de tu equipo " +
-        "ni le falta nada: es un límite de LoCoAudit, y el resto de módulos de la auditoría no " +
-        "se ve afectado.",
+      reason: t("host.updates.unsupportedManager"),
     };
   }
 

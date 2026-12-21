@@ -259,6 +259,7 @@ async function esperar() {
       auditData: { auditType: tipo, host: { platform: "linux" }, llmConfigId: "cfg-nuevo" },
       chatOpen: {}, chatMessages: {}, chatInput: {}, chatLoading: {}, chatEpoch: 0, chatModel: {},
       llmAvailable: null, llmModel: null,
+      t: (k) => k, tn: (k) => k,
     }, metodos(fetchFalso));
     const K = "k1";
     const F = { id: "X", title: "hallazgo" };

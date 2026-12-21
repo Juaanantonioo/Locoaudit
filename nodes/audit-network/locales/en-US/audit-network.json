@@ -1,0 +1,60 @@
+{
+  "audit-network": {
+    "ai": {
+      "label": "AI assistant",
+      "tip": "<strong>Optional.</strong> Configure a local model (Ollama) to ask questions about the findings from the dashboard. If left empty, the AI chat will not be available, but the audit works the same."
+    },
+    "language": {
+      "label": "Language",
+      "default": "Default (English)",
+      "en": "English",
+      "es": "Español",
+      "tip": "Language of the dashboard and the exported report. Defaults to English (or the LCAUDIT_LANG environment variable)."
+    },
+    "name": {
+      "label": "Name"
+    },
+    "scanner": {
+      "label": "Scanner"
+    },
+    "mode": {
+      "label": "Scan mode",
+      "rapido": "Quick — Ports 1-1024 + management services. Seconds locally. Does not cover high ports.",
+      "standard": "Standard — Ports 1-3000. Recommended.",
+      "full": "Full — All ports (1-65535). Very SLOW: can exceed an hour if the machine has a firewall.",
+      "custom": "Custom — Define yourself which ports to audit."
+    },
+    "ports": {
+      "label": "Ports to scan",
+      "placeholder": "E.g. 22,80,443 or ranges like 1-500",
+      "tip": "Separate ports with commas. You can use ranges (1-1024). From 1 to 65535.<br>Recommended maximum: 500 ports so the analysis is not slowed down."
+    },
+    "nse": {
+      "section": "Vulnerability and configuration analysis",
+      "label": "Look for known vulnerabilities and review services (Nmap NSE, querying the Vulners database)",
+      "tip": "Nmap looks up the known CVEs of each service in the Vulners database from its name and version, and reviews certificates, encryption and SSH algorithms. The query does not include the address of the audited machine or any other data about it. <strong>Only on machines you own:</strong> this option probes the services. It takes longer and, if it is off, this part is not checked: no vulnerabilities showing up does not mean there are none."
+    },
+    "nseTimeout": {
+      "label": "Extra time for the analysis (ms)",
+      "tip": "It is <strong>added</strong> to the scan mode time, it does not replace it: the analysis does not take margin away from port discovery. Defaults to 180000 ms (3 minutes). Raise it if the report warns that the scan did not finish."
+    },
+    "target": {
+      "section": "Target",
+      "label": "Which machine to audit",
+      "localhost": "This machine",
+      "custom": "Another machine on my network"
+    },
+    "ip": {
+      "label": "Machine IP address",
+      "placeholder": "E.g. 192.168.1.100",
+      "tip": "Enter the IPv4 address of a single machine, for example 192.168.1.10. Ranges (/24, 1-20), lists and host names are not accepted, and the machine must be on the same network as this machine.<br>Only audit machines you own."
+    },
+    "force": {
+      "label": "Scan even if the machine does not respond",
+      "tip": "Before scanning, the node checks within a few seconds whether the machine is reachable. If it does not respond, it does not scan: it tells you instead of returning &laquo;0 open ports&raquo;, which would look like it is secure when in fact it could not be analyzed.<br>Enable it only if you <strong>know the machine is powered on</strong> and its firewall ignores that check. The scan can take several minutes and still find nothing."
+    },
+    "nmap": {
+      "note": "<strong>Nmap is required</strong> for this node: it is the scanner that discovers open ports and their service versions. Install it with <code>brew install nmap</code> (macOS), <code>sudo apt install nmap</code> / <code>sudo pacman -S nmap</code> (Linux) or <code>winget install -e --id Insecure.Nmap</code> (Windows). If it is missing, the audit does not crash: it returns a finding with these instructions.<br><br>Process, PID and listening address identification (<code>lsof</code>/<code>netstat</code>) always runs on localhost: the remediation recommendations depend on that data."
+    }
+  }
+}

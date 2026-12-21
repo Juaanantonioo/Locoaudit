@@ -3,6 +3,7 @@
 /** Inventario de software instalado. Una fuente que no llega a mirar sale como { skipped, kind, reason }, no como lista vacía. */
 
 const { ejecutar, existeComando, ejecutarPowerShell } = require("../../../lib/executor");
+const { t } = require("../../../lib/i18n");
 
 const BREW_TIMEOUT_MS     = 15000;
 const PROFILER_TIMEOUT_MS = 30000;
@@ -21,17 +22,13 @@ function omisionPorError(err, cmd, what, timeoutMs) {
     return {
       skipped: true,
       kind: "timeout",
-      reason:
-        `No se ha podido obtener ${what}: el comando \`${cmd}\` superó el límite de ` +
-        `${timeoutMs / 1000} s sin terminar.`,
+      reason: t("host.sw.timeout", { what, cmd, seconds: timeoutMs / 1000 }),
     };
   }
   return {
     skipped: true,
     kind: "error",
-    reason:
-      `No se ha podido obtener ${what}: el comando \`${cmd}\` falló ` +
-      `(${(err && err.message) || "error desconocido"}).`,
+    reason: t("host.sw.cmdFailed", { what, cmd, error: (err && err.message) || t("host.sw.unknownError") }),
   };
 }
 
@@ -41,9 +38,7 @@ async function desdeBrew() {
     return {
       skipped: true,
       kind: "not-installed",
-      reason:
-        "Homebrew no está instalado en este equipo, así que no se han podido listar los paquetes " +
-        "que gestiona.",
+      reason: t("host.sw.brewMissing"),
     };
   }
   const cmd = "brew list --versions";
@@ -62,7 +57,7 @@ async function desdeBrew() {
         };
       });
   } catch (err) {
-    return omisionPorError(err, cmd, "los paquetes de Homebrew", BREW_TIMEOUT_MS);
+    return omisionPorError(err, cmd, t("host.sw.what.brew"), BREW_TIMEOUT_MS);
   }
 }
 
@@ -72,7 +67,7 @@ async function desdeSystemProfiler() {
   try {
     stdout = await ejecutar(cmd, PROFILER_TIMEOUT_MS);
   } catch (err) {
-    return omisionPorError(err, cmd, "las aplicaciones instaladas del sistema", PROFILER_TIMEOUT_MS);
+    return omisionPorError(err, cmd, t("host.sw.what.profiler"), PROFILER_TIMEOUT_MS);
   }
 
   // Parseo aparte del exec: no ejecutarse y responder algo ilegible son fallos distintos.
@@ -83,9 +78,7 @@ async function desdeSystemProfiler() {
     return {
       skipped: true,
       kind: "error",
-      reason:
-        `El comando \`${cmd}\` se ejecutó, pero su salida no es JSON válido, así que no se han ` +
-        `podido leer las aplicaciones instaladas (${parseErr.message}).`,
+      reason: t("host.sw.profilerBadJson", { cmd, error: parseErr.message }),
     };
   }
 
@@ -113,7 +106,7 @@ async function desdeDpkg() {
         return { name, version: rest.join(" ") || "unknown", source: "dpkg" };
       });
   } catch (err) {
-    return omisionPorError(err, "dpkg-query -W", "los paquetes instalados con dpkg", DPKG_TIMEOUT_MS);
+    return omisionPorError(err, "dpkg-query -W", t("host.sw.what.dpkg"), DPKG_TIMEOUT_MS);
   }
 }
 
@@ -131,7 +124,7 @@ async function desdeRpm() {
         return { name, version: rest.join(" ") || "unknown", source: "rpm" };
       });
   } catch (err) {
-    return omisionPorError(err, "rpm -qa", "los paquetes instalados con rpm", RPM_TIMEOUT_MS);
+    return omisionPorError(err, "rpm -qa", t("host.sw.what.rpm"), RPM_TIMEOUT_MS);
   }
 }
 
@@ -182,20 +175,18 @@ async function desdeRegistroWindows() {
     return {
       skipped: true,
       kind: "not-installed",
-      reason:
-        "LoCoAudit no ha encontrado PowerShell (`powershell` ni `pwsh`), que es la vía que usa " +
-        "para leer del registro el software instalado en Windows.",
+      reason: t("host.sw.noPowershell"),
     };
   }
 
   // Etiqueta fija para los mensajes, como en pending-updates.
-  const cmdLabel = `${shell} -File <lectura del registro Uninstall>`;
+  const cmdLabel = t("host.sw.registryLabel", { shell });
   let stdout;
   try {
     stdout = await ejecutarPowerShell(shell, WINDOWS_SW_PS_SCRIPT, REGISTRY_TIMEOUT_MS,
       { prefix: "lcaudit-swinv-" });
   } catch (err) {
-    return omisionPorError(err, cmdLabel, "el software instalado", REGISTRY_TIMEOUT_MS);
+    return omisionPorError(err, cmdLabel, t("host.sw.what.software"), REGISTRY_TIMEOUT_MS);
   }
 
   let programas;
@@ -205,9 +196,7 @@ async function desdeRegistroWindows() {
     return {
       skipped: true,
       kind: "error",
-      reason:
-        "PowerShell leyó el registro, pero su salida no es JSON válido, así que no se ha podido " +
-        `listar el software instalado (${parseErr.message}).`,
+      reason: t("host.sw.registryBadJson", { error: parseErr.message }),
     };
   }
 
@@ -216,9 +205,7 @@ async function desdeRegistroWindows() {
     return {
       skipped: true,
       kind: "error",
-      reason:
-        "La lectura del registro (claves Uninstall) no ha devuelto ningún programa. Una lista " +
-        "vacía no significa que no haya software instalado, así que el inventario queda sin hacer.",
+      reason: t("host.sw.registryEmpty"),
     };
   }
   return programas;
@@ -320,9 +307,7 @@ async function inventarioSoftware() {
   return {
     skipped: true,
     kind: "unsupported",
-    reason:
-      "LoCoAudit solo sabe leer dpkg y rpm, y no ha encontrado ninguno de los dos. Este sistema " +
-      "usa otro gestor de paquetes, así que no se ha podido inventariar el software instalado.",
+    reason: t("host.sw.unsupported"),
   };
 }
 
